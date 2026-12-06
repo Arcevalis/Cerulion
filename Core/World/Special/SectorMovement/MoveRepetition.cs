@@ -1,4 +1,4 @@
-namespace Helion.World.Special.SectorMovement;
+namespace Cerulion.World.Special.SectorMovement;
 
 /// <summary>
 /// Defines how sector movement repeats during it's lifetime.

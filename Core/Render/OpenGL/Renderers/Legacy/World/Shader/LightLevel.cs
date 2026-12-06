@@ -1,6 +1,6 @@
-﻿using Helion.Util;
+﻿using Cerulion.Util;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
 
 public enum LightLevelOptions
 {

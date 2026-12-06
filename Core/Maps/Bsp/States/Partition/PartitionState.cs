@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States.Partition;
+namespace Cerulion.Maps.Bsp.States.Partition;
 
 /// <summary>
 /// All the states the partitioner can be in.

@@ -1,4 +1,4 @@
-﻿namespace Helion.Audio.Sounds;
+﻿namespace Cerulion.Audio.Sounds;
 
 enum StopSoundOption
 {

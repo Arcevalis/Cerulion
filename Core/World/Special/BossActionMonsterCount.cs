@@ -1,14 +1,14 @@
-﻿using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public class BossActionMonsterCount : IMonsterCounterSpecial
 {

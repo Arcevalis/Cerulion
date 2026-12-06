@@ -1,4 +1,4 @@
-namespace Helion.Maps.Specials.ZDoom;
+namespace Cerulion.Maps.Specials.ZDoom;
 
 public enum ZDoomGenericDest
 {

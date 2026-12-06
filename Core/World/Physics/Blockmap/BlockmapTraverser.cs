@@ -1,15 +1,15 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.World.Blockmap;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.World.Blockmap;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Geometry.Sectors;
 using System;
 
-namespace Helion.World.Physics.Blockmap;
+namespace Cerulion.World.Physics.Blockmap;
 
 public delegate bool BlockmapTraverseAction(DynamicArray<BlockmapIntersect> intersections);
 

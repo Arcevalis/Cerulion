@@ -1,25 +1,25 @@
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Shared.World.ViewClipping;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Container;
-using Helion.Util.Profiling.Timers;
-using Helion.World;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Shared.World.ViewClipping;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Container;
+using Cerulion.Util.Profiling.Timers;
+using Cerulion.World;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Geometry.Sectors;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Entities;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
 
 public sealed class EntityRenderer : StyleRendererBase, IDisposable
 {

@@ -1,13 +1,13 @@
 ﻿using GlmSharp;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Framebuffer;
-using Helion.Render.OpenGL.Shader;
-using Helion.Window;
-using Helion.World;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Framebuffer;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Window;
+using Cerulion.World;
 using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers;
+namespace Cerulion.Render.OpenGL.Renderers;
 
 public class TransitionRenderer : IDisposable
 {

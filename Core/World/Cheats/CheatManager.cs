@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Strings;
-using Helion.Window;
-using Helion.World.Entities.Players;
+using Cerulion.Strings;
+using Cerulion.Window;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.Cheats;
+namespace Cerulion.World.Cheats;
 
 public class CheatManager
 {

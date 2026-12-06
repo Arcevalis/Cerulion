@@ -1,10 +1,10 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Graphics.ColorSpaces;
-using Helion.Resources.Archives.Entries;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics.ColorSpaces;
+using Cerulion.Resources.Archives.Entries;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Graphics.Palettes;
+namespace Cerulion.Graphics.Palettes;
 
 public enum TranslateColor { Gray, Brown, Red, Count }
 public enum ColorMapType { Default, SectorRgb }

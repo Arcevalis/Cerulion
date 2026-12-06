@@ -1,7 +1,7 @@
-using Helion.Graphics;
+using Cerulion.Graphics;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct ClearRenderCommand

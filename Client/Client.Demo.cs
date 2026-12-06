@@ -1,13 +1,13 @@
-﻿using Helion.Demo;
-using Helion.Layer.Worlds;
-using Helion.Models;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities.Players;
+﻿using Cerulion.Demo;
+using Cerulion.Layer.Worlds;
+using Cerulion.Models;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities.Players;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -15,7 +15,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {

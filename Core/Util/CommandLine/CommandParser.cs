@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Util.CommandLine;
+namespace Cerulion.Util.CommandLine;
 
 public class CommandParser
 {

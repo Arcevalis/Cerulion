@@ -1,7 +1,7 @@
 using GlmSharp;
-using Helion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
 
 public class PrimitiveShader : RenderProgram
 {

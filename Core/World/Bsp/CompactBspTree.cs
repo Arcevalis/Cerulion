@@ -1,20 +1,20 @@
 using System;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Maps;
-using Helion.Maps.Bsp;
-using Helion.Maps.Bsp.Node;
-using Helion.Maps.Components;
-using Helion.Util;
-using Helion.World.Geometry.Builder;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Subsectors;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps;
+using Cerulion.Maps.Bsp;
+using Cerulion.Maps.Bsp.Node;
+using Cerulion.Maps.Components;
+using Cerulion.Util;
+using Cerulion.World.Geometry.Builder;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Subsectors;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Bsp;
+namespace Cerulion.World.Bsp;
 
 /// <summary>
 /// The compiled BSP tree that condenses the builder data into a cache
@@ -220,7 +220,7 @@ public class CompactBspTree
     private BspCreateResultCompact RecursivelyCreateComponents(BspNode? node, GeometryBuilder builder)
     {
         if (node == null || node.IsDegenerate)
-            throw new HelionException("Should never recurse onto a null/degenerate node when composing a world BSP tree");
+            throw new CerulionException("Should never recurse onto a null/degenerate node when composing a world BSP tree");
 
         return node.IsSubsector ? CreateSubsector(node, builder) : CreateNode(node, builder);
     }
@@ -321,7 +321,7 @@ public class CompactBspTree
             return builder.Sectors[sectorId];
         }
 
-        throw new HelionException("BSP building malformed, subsector made up of only minisegs (or is a not a leaf)");
+        throw new CerulionException("BSP building malformed, subsector made up of only minisegs (or is a not a leaf)");
     }
 
     private BspCreateResultCompact CreateNode(BspNode node, GeometryBuilder builder)

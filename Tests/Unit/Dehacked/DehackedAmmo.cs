@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Dehacked;
+using Cerulion.Dehacked;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.Dehacked;
+namespace Cerulion.Tests.Unit.Dehacked;
 
 public class DehackedAmmo
 {

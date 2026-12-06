@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Audio;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
+using Cerulion.Audio;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.SoundInfo;
+namespace Cerulion.Tests.Unit.GameAction.SoundInfo;
 
 [Collection("GameActions")]
 public class AmbientSounds

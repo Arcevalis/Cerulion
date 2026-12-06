@@ -1,8 +1,8 @@
-using Helion.Util.Parser;
+using Cerulion.Util.Parser;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Intermission;
+namespace Cerulion.Resources.Definitions.Intermission;
 
 public static class IntermissionParser
 {

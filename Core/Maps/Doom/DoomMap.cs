@@ -1,22 +1,22 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Components.GL;
-using Helion.Maps.Doom.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Resources.Archives;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Resources.Definitions.Compatibility.Lines;
-using Helion.Resources.Definitions.Compatibility.Sides;
-using Helion.Util;
-using Helion.Util.Bytes;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Components.GL;
+using Cerulion.Maps.Doom.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Compatibility.Lines;
+using Cerulion.Resources.Definitions.Compatibility.Sides;
+using Cerulion.Util;
+using Cerulion.Util.Bytes;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Doom;
+namespace Cerulion.Maps.Doom;
 
 public class DoomMap : IMap
 {

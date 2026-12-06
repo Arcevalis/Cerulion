@@ -1,7 +1,7 @@
-using Helion.Models;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Models;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public class LightChangeSpecial : SectorSpecialBase
 {

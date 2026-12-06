@@ -1,13 +1,13 @@
-﻿using Helion.Resources.Archives.Locator;
+﻿using Cerulion.Resources.Archives.Locator;
 
-namespace Helion.Resources.Archives.Collection;
+namespace Cerulion.Resources.Archives.Collection;
 
 public enum LoadArchiveOptions
 {
     Default = 0,
     CalculateMd5 = 1,
     IgnoreLoadEvent = 2,
-    // If this file is bundled with Helion like assets.pk3. (i.e. we should restrict the search paths)
+    // If this file is bundled with Cerulion like assets.pk3. (i.e. we should restrict the search paths)
     IsBundled = 4,
     IgnoreError = 8
 }

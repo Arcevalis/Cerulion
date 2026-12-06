@@ -1,8 +1,8 @@
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.Hud;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
 
 /// <summary>
 /// Queues all the hud draw commands and merges ones that use the same

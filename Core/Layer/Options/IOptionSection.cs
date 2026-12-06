@@ -1,10 +1,10 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Render.Common.Renderers;
-using Helion.Util.Configs.Options;
-using Helion.Window;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Window;
 using System;
 
-namespace Helion.Layer.Options;
+namespace Cerulion.Layer.Options;
 
 public enum Lock
 {

@@ -1,31 +1,31 @@
-using Helion.Audio;
-using Helion.Dehacked;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Physics;
-using Helion.World.Sound;
-using Helion.World.Special;
+﻿using Cerulion.Audio;
+using Cerulion.Dehacked;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Physics;
+using Cerulion.World.Sound;
+using Cerulion.World.Special;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using static Helion.Dehacked.DehackedDefinition;
+using static Cerulion.Dehacked.DehackedDefinition;
 
-namespace Helion.World.Entities.Definition.States;
+namespace Cerulion.World.Entities.Definition.States;
 
 public static class EntityActionFunctions
 {
@@ -2922,27 +2922,24 @@ public static class EntityActionFunctions
         entity.AngleRadians = oldAngle;
     }
 
-    private static Line? DummyLine;
-    private static LineSpecial DummyLineSpecial = new(ZDoomLineSpecialType.None);
-    private static Sector DummySector = Sector.CreateDefault();
-
     public static void A_LineEffect(Entity entity)
     {
         SpecialArgs specialArgs = new();
-        if (!CreateLineEffectSpecial(entity.FrameState.Frame, DummyLineSpecial, out var flags, ref specialArgs))
+        var specialManager = WorldStatic.World.SpecialManager;
+        if (!CreateLineEffectSpecial(entity.FrameState.Frame, specialManager.DummyLineSpecial, out var flags, ref specialArgs))
             return;
 
-        // MBF used the first line in the map - this is a little too janky so instead create a dummy inaccessible one...
-        // Because the same line was reused single activations will be broken with further calls of A_LineEffect
-        DummyLine ??= SpecialManager.CreateDummyLine(flags, DummyLineSpecial, specialArgs, DummySector);
+        // MBF used the first line in the map - this is a little too janky so instead create a dummy inaccessible one.
+        // It lives on the world's SpecialManager: a shared static line kept its activation flags and fake sector
+        // across maps, so a single activation in one map silently suppressed every later A_LineEffect.
+        Line dummyLine = specialManager.DummyLine;
+        dummyLine.Special = specialManager.DummyLineSpecial;
+        dummyLine.Args = specialArgs;
+        dummyLine.Flags = flags;
 
-        DummyLine.Special = DummyLineSpecial;
-        DummyLine.Args = specialArgs;
-        DummyLine.Flags = flags;
-
-        EntityActivateSpecial args = new(ActivationContext.CrossLine, entity, DummyLine, true);
-        if (WorldStatic.World.SpecialManager.TryAddActivatedLineSpecial(args) && !DummyLine.Flags.Repeat)
-            DummyLine.SetActivated(false);
+        EntityActivateSpecial args = new(ActivationContext.CrossLine, entity, dummyLine, true);
+        if (specialManager.TryAddActivatedLineSpecial(args) && !dummyLine.Flags.Repeat)
+            dummyLine.SetActivated(false);
     }
 
     public static bool CreateLineEffectSpecial(EntityFrame frame, LineSpecial lineSpecial,

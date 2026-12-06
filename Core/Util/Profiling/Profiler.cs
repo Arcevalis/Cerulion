@@ -1,16 +1,16 @@
-using Helion.Util.Loggers;
-using Helion.Util.Profiling.Timers;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Profiling.Timers;
 using NLog;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Util.Profiling;
+namespace Cerulion.Util.Profiling;
 
 public readonly record struct ProfileTriggerTimeArgs(ProfilerPath Path);
 
 public sealed class Profiler : ProfileComponent<Profiler>
 {
-    private static readonly Logger ProfilerLog = LogManager.GetLogger(HelionLoggers.ProfilerLoggerName);
+    private static readonly Logger ProfilerLog = LogManager.GetLogger(CerulionLoggers.ProfilerLoggerName);
 
     public event EventHandler<ProfileTriggerTimeArgs>? TimeThresholdTriggered;
 

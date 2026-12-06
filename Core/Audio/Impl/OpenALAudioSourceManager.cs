@@ -1,20 +1,20 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Audio.Impl.Components;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Util.Configs;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
+using Cerulion.Audio.Impl.Components;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
 using NLog;
 using OpenTK.Audio.OpenAL;
 using OpenTK.Mathematics;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Impl;
+namespace Cerulion.Audio.Impl;
 
 public class OpenALAudioSourceManager : IAudioSourceManager
 {

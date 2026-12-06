@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class Friction

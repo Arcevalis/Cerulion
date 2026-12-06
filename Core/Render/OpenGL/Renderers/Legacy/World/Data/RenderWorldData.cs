@@ -1,10 +1,10 @@
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Legacy;
 using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public class RenderWorldData : IDisposable
 {

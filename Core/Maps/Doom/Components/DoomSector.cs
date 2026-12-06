@@ -1,7 +1,7 @@
-using Helion.Maps.Components;
-using Helion.World.Special.Specials;
+using Cerulion.Maps.Components;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.Maps.Doom.Components;
+namespace Cerulion.Maps.Doom.Components;
 
 public class DoomSector : ISector
 {

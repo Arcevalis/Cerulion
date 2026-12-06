@@ -1,42 +1,42 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Layer.Worlds.StatusBar;
-using Helion.Render;
-using Helion.Render.Common;
-using Helion.Render.Common.Context;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Texture.Fonts;
-using Helion.Render.OpenGL.Util;
-using Helion.Resources;
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.StatusBar;
-using Helion.Strings;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Extensions;
-using Helion.Util.Consoles;
-using Helion.Util.Extensions;
-using Helion.Util.Profiling.Timers;
-using Helion.Util.Timing;
-using Helion.World;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.StatusBar;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Layer.Worlds.StatusBar;
+using Cerulion.Render;
+using Cerulion.Render.Common;
+using Cerulion.Render.Common.Context;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Render.OpenGL.Util;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.StatusBar;
+using Cerulion.Strings;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Profiling.Timers;
+using Cerulion.Util.Timing;
+using Cerulion.World;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.StatusBar;
 using System;
 using System.Collections.Generic;
-using static Helion.Render.Common.RenderDimensions;
+using static Cerulion.Render.Common.RenderDimensions;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class WorldLayer
 {
@@ -548,7 +548,7 @@ public partial class WorldLayer
 
     private void DrawPosition(IHudRenderContext hud, ref int topRightY)
     {
-        if (!Player.Cheats.IsCheatActive(Helion.World.Cheats.CheatType.ShowPosition))
+        if (!Player.Cheats.IsCheatActive(Cerulion.World.Cheats.CheatType.ShowPosition))
             return;
 
         var player = Player.World.GetCameraPlayer();
@@ -1033,7 +1033,7 @@ public partial class WorldLayer
         }
     }
 
-    private static bool MessageTooOldToDraw(ConsoleMessage msg, WorldBase world, HelionConsole console, long optionsLastClosedNanos)
+    private static bool MessageTooOldToDraw(ConsoleMessage msg, WorldBase world, CerulionConsole console, long optionsLastClosedNanos)
     {
         if (optionsLastClosedNanos > msg.TimeNanos)
             return true;

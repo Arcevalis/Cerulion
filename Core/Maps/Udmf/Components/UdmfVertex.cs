@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
 
-namespace Helion.Maps.Udmf.Components;
+namespace Cerulion.Maps.Udmf.Components;
 
 public class UdmfVertex : IVertex
 {

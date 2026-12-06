@@ -1,11 +1,11 @@
-﻿using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Util;
+﻿using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 // See: https://gist.github.com/roxlu/5090067
 public class GLBufferTexture<T> : IDisposable where T : struct

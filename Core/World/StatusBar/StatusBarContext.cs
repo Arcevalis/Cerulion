@@ -1,9 +1,9 @@
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.StatusBar;
-using Helion.Strings;
-using Helion.World.Entities.Players;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.StatusBar;
+using Cerulion.Strings;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.StatusBar;
+namespace Cerulion.World.StatusBar;
 
 public readonly record struct StatusBarContext(
     IWorld World,

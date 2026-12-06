@@ -1,7 +1,7 @@
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
 
-namespace Helion.World.Physics;
+namespace Cerulion.World.Physics;
 
 /// <summary>
 /// How to activate a special.

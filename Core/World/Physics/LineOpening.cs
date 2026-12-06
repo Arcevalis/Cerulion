@@ -1,10 +1,10 @@
 using System;
-using Helion.Util.Assertion;
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Util.Assertion;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Physics;
+namespace Cerulion.World.Physics;
 
 /// <summary>
 /// Represents the opening space for a line segment.

@@ -3,12 +3,12 @@ using System.IO;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
-using Helion.Util.Extensions;
-using Helion.Util.SerializationContexts;
-using Helion.Geometry.Vectors;
-using Helion.Geometry;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.SerializationContexts;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Geometry;
 
-namespace Helion.Util.Configs.Values;
+namespace Cerulion.Util.Configs.Values;
 
 /// <summary>
 /// A collection of conversion functions that take some arbitrary input and

@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.Util.Container;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Shared.World.ViewClipping;
+namespace Cerulion.Render.OpenGL.Shared.World.ViewClipping;
 
 // TODO: Implement this with some kind of discrete fused interval tree for O(lg n).
 

@@ -1,13 +1,13 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using FluentAssertions;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Resources.Definitions.Language;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.IWad;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Resources.Definitions.Language;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.IWad;
 using Xunit;
 
-namespace Helion.Tests.Unit.ParseMapInfo;
+namespace Cerulion.Tests.Unit.ParseMapInfo;
 
 public class UMapInfo
 {

@@ -1,20 +1,20 @@
-using Helion.Audio.Sounds;
-using Helion.Layer.Options;
-using Helion.Menus;
-using Helion.Menus.Impl;
-using Helion.Render.Common.Renderers;
-using Helion.Resources.Archives.Collection;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Consoles;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.World.Save;
+using Cerulion.Audio.Sounds;
+using Cerulion.Layer.Options;
+using Cerulion.Menus;
+using Cerulion.Menus.Impl;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.World.Save;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace Helion.Layer.Menus;
+namespace Cerulion.Layer.Menus;
 
 public partial class MenuLayer : IGameLayer, IAnimationLayer
 {
@@ -22,7 +22,7 @@ public partial class MenuLayer : IGameLayer, IAnimationLayer
     internal readonly GameLayerManager Manager;
     private readonly IWindow m_window;
     private readonly IConfig m_config;
-    private readonly HelionConsole m_console;
+    private readonly CerulionConsole m_console;
     private readonly ArchiveCollection m_archiveCollection;
     private readonly SoundManager m_soundManager;
     private readonly SaveGameManager m_saveGameManager;
@@ -34,7 +34,7 @@ public partial class MenuLayer : IGameLayer, IAnimationLayer
     private readonly MouseMenu m_mouseMenu;
     private bool m_disposed;
 
-    public MenuLayer(GameLayerManager manager, IWindow window, IConfig config, HelionConsole console,
+    public MenuLayer(GameLayerManager manager, IWindow window, IConfig config, CerulionConsole console,
         ArchiveCollection archiveCollection, SoundManager soundManager, SaveGameManager saveGameManager, OptionsLayer optionsLayer, IScreenshotGenerator screenshotGenerator)
     {
         Manager = manager;

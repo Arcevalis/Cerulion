@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Demo;
-using Helion.Models;
-using Helion.Util.SerializationContexts;
+using Cerulion.Demo;
+using Cerulion.Models;
+using Cerulion.Util.SerializationContexts;
 using System.Text.Json;
 using Xunit;
 
 
-namespace Helion.Tests.Unit.Util.Demo
+namespace Cerulion.Tests.Unit.Util.Demo
 {
     public class DemoSerializerTest
     {

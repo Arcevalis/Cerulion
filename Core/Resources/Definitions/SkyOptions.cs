@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Resources.Definitions;
+namespace Cerulion.Resources.Definitions;
 
 [Flags]
 public enum SkyOptions

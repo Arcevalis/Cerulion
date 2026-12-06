@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.World.Cheats;
+namespace Cerulion.World.Cheats;
 
 public class MultiCodeCheat : ICheat
 {

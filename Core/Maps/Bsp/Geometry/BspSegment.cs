@@ -1,8 +1,8 @@
-using Helion.Geometry.Segments;
-using Helion.Maps.Components;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Components;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 /// <summary>
 /// A BSP segment that contains extra line information in addition to a

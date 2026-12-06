@@ -1,10 +1,10 @@
 ﻿using FluentAssertions;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.Util.Configs.Components;
-using Helion.World.Entities.Players;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World.Entities.Players;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public partial class Inventory
 {

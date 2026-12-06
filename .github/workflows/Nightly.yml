@@ -1,4 +1,4 @@
-# This workflow will build, publish, and update the "nightly" tag of Helion.
+# This workflow will build, publish, and update the "nightly" tag of Cerulion.
 # GitHub is supposed to use UTC time; 7:35 UTC is 2:35 AM EST
 
 name: Nightly Prerelease
@@ -48,21 +48,21 @@ jobs:
         if: ${{ matrix.rid != 'win-x64' }}
         run: |
           cd Publish/${{ matrix.rid }}_SelfContained
-          zip -r ../../output/Helion-${{ github.ref_name }}-${{ matrix.rid }}_SelfContained.zip *
+          zip -r ../../output/Cerulion-${{ github.ref_name }}-${{ matrix.rid }}_SelfContained.zip *
           cd ../${{ matrix.rid }}_AOT
-          zip -r ../../output/Helion-${{ github.ref_name }}-${{ matrix.rid }}_AOT.zip *
+          zip -r ../../output/Cerulion-${{ github.ref_name }}-${{ matrix.rid }}_AOT.zip *
 
       - name: Zip Build Artifacts (Windows)
         if: ${{ matrix.rid == 'win-x64' }}
         run: |
-          Compress-Archive -Path .\Publish\win-x64_SelfContained\* -DestinationPath output\Helion-${{ github.ref_name }}-win-x64_SelfContained.zip
-          Compress-Archive -Path .\Publish\win-x64_AOT\* -DestinationPath output\Helion-${{ github.ref_name }}-win-x64_AOT.zip
+          Compress-Archive -Path .\Publish\win-x64_SelfContained\* -DestinationPath output\Cerulion-${{ github.ref_name }}-win-x64_SelfContained.zip
+          Compress-Archive -Path .\Publish\win-x64_AOT\* -DestinationPath output\Cerulion-${{ github.ref_name }}-win-x64_AOT.zip
 
       - name: Make Additional packages (Linux)
         if: ${{ matrix.rid == 'linux-x64' }}
         run: |
           Scripts/buildAndPackageAppImage.sh
-          mv Helion.AppImage output/Helion-${{ github.ref_name }}.AppImage
+          mv Cerulion.AppImage output/Cerulion-${{ github.ref_name }}.AppImage
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7

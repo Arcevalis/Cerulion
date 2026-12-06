@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Render.OpenGL.Shader;
+namespace Cerulion.Render.OpenGL.Shader;
 
 public interface IRenderProgramHandle
 {

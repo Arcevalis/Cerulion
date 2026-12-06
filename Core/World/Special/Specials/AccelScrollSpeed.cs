@@ -1,8 +1,8 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials.ZDoom;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public class AccelScrollSpeed
 {

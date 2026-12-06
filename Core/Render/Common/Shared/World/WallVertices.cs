@@ -1,4 +1,4 @@
-namespace Helion.Render.OpenGL.Shared.World;
+namespace Cerulion.Render.OpenGL.Shared.World;
 
 public struct WallVertices
 {

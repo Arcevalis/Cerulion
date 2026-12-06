@@ -2,10 +2,10 @@ using System;
 using System.Globalization;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
-using static Helion.Util.Configs.Values.ConfigConverters;
-namespace Helion.Util.Configs.Values;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
+using static Cerulion.Util.Configs.Values.ConfigConverters;
+namespace Cerulion.Util.Configs.Values;
 
 public class ConfigValue<T> : IConfigValue where T : notnull
 {

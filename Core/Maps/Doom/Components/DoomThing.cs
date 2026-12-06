@@ -1,11 +1,11 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Maps.Specials;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Maps.Specials;
 
-namespace Helion.Maps.Doom.Components;
+namespace Cerulion.Maps.Doom.Components;
 
 public class DoomThing : IThing
 {

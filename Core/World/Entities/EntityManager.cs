@@ -1,24 +1,24 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps;
-using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Models;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Players;
-using Helion.World.Entities.Spawn;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Stats;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Models;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Entities.Spawn;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Stats;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.World.Entities;
+namespace Cerulion.World.Entities;
 
 public class EntityManager : IDisposable
 {
@@ -176,7 +176,7 @@ public class EntityManager : IDisposable
         if (playerDefinition == null)
         {
             Log.Error("Missing player definition class {0}, cannot create player {1}", Constants.PlayerClass, playerIndex);
-            throw new HelionException("Missing the default player class, should never happen");
+            throw new CerulionException("Missing the default player class, should never happen");
         }
                 
         var addedPlayer = Players.Count <= playerIndex;
@@ -212,7 +212,7 @@ public class EntityManager : IDisposable
         if (playerDefinition == null)
         {
             Log.Error("Missing player definition class {0}, cannot create player", Constants.PlayerClass);
-            throw new HelionException("Missing the default player class, should never happen");
+            throw new CerulionException("Missing the default player class, should never happen");
         }
 
         Vec3D position = spawnSpot.Position;

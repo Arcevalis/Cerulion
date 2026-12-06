@@ -1,7 +1,7 @@
-﻿using Helion.Audio;
-using Helion.Resources.Archives.Entries;
+﻿using Cerulion.Audio;
+using Cerulion.Resources.Archives.Entries;
 
-namespace Helion.Audio.Impl
+namespace Cerulion.Audio.Impl
 {
     public class MockMusicPlayer : IMusicPlayer
     {

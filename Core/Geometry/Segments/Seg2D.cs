@@ -5,12 +5,12 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Segments
+namespace Cerulion.Geometry.Segments
 {
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public struct Seg2D : IEquatable<Seg2D>

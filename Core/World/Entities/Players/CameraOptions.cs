@@ -1,7 +1,7 @@
 ﻿
 using System;
 
-namespace Helion.World.Entities.Players;
+namespace Cerulion.World.Entities.Players;
 
 [Flags]
 public enum CameraOptions

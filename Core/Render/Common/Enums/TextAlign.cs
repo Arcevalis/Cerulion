@@ -1,4 +1,4 @@
-namespace Helion.Render.Common.Enums;
+namespace Cerulion.Render.Common.Enums;
 
 /// <summary>
 /// How to align text.

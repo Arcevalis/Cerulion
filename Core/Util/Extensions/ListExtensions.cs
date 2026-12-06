@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Util.Extensions;
+namespace Cerulion.Util.Extensions;
 
 /// <summary>
 /// A list of extensions for ILists.

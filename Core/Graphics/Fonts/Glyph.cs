@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Graphics.Fonts;
+namespace Cerulion.Graphics.Fonts;
 
 /// <summary>
 /// Information for some character inside an image.

@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
-using Helion.Models;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Entities.Definition.Properties.Components;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
+using Cerulion.Models;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Entities.Definition.Properties.Components;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.Entities.Inventories;
+namespace Cerulion.World.Entities.Inventories;
 
 public sealed class Inventory
 {

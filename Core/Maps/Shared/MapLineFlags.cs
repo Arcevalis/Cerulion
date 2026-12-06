@@ -1,7 +1,7 @@
-using Helion.Maps.Hexen;
-using Helion.Maps.Specials;
+using Cerulion.Maps.Hexen;
+using Cerulion.Maps.Specials;
 
-namespace Helion.Maps.Shared;
+namespace Cerulion.Maps.Shared;
 
 public class MapLineFlags
 {

@@ -1,7 +1,7 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Maps.Bsp.Builder.GLBSP;
+namespace Cerulion.Maps.Bsp.Builder.GLBSP;
 
 public struct GLVertex
 {

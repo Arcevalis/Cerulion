@@ -1,8 +1,8 @@
 using FluentAssertions;
-using Helion.Util.CommandLine;
+using Cerulion.Util.CommandLine;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.CommandLine;
+namespace Cerulion.Tests.Unit.Util.CommandLine;
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1861:Avoid constant arrays as arguments", Justification = "Ease of test code maintenance")]
 public class CommandLineArgsTest

@@ -1,15 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Audio;
-using Helion.Models;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special.SectorMovement;
-using Helion.World.Static;
+using Cerulion.Audio;
+using Cerulion.Models;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special.SectorMovement;
+using Cerulion.World.Static;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public class StairSpecial : SectorMoveSpecial
 {

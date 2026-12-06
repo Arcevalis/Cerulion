@@ -1,11 +1,11 @@
-﻿using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
+﻿using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 // Check null texture handle for rendering tricks. Not blocked if missing texture.
 // Works around issue the original game had not adding blocking lines to view clipper.

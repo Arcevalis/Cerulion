@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Helion.Resources.Archives.Entries;
+namespace Cerulion.Resources.Archives.Entries;
 
 /// <summary>
 /// The base class for every entry.

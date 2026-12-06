@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Helion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Geometry;
 
-namespace Helion.Maps.Bsp.States.Partition;
+namespace Cerulion.Maps.Bsp.States.Partition;
 
 /// <summary>
 /// Stateful information for the partitioner.

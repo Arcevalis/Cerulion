@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.World.Physics.Blockmap;
+namespace Cerulion.World.Physics.Blockmap;
 
 [Flags]
 public enum BlockmapTraverseEntityFlags

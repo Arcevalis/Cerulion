@@ -1,6 +1,6 @@
-using Helion.Util.RandomGenerators;
+using Cerulion.Util.RandomGenerators;
 
-namespace Helion.World.Entities.Definition.Properties.Components;
+namespace Cerulion.World.Entities.Definition.Properties.Components;
 
 public struct DamageRangeProperty
 {

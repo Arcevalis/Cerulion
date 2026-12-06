@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.StatusBar.Enums;
+namespace Cerulion.Resources.Definitions.StatusBar.Enums;
 
 public enum StatusBarComponentType
 {

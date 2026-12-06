@@ -1,4 +1,4 @@
-namespace Helion.Render.OpenGL.Renderers.Legacy.Hud;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
 
 public readonly struct HudQuad
 {

@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using Helion.Util.Extensions;
-using Helion.World.Sound;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Sound;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 /// <summary>
 /// A collection of constants used throughout the application.
@@ -88,7 +88,7 @@ public static class Constants
 
     public const string DefaultSkyTextureName = "SKY1";
 
-    public const string DefaultBackgroundImage = "helion-background";
+    public const string DefaultBackgroundImage = "cerulion-background";
     public const string Endoom = "ENDOOM";
 
     public static readonly string[] Id24PickupLookup =

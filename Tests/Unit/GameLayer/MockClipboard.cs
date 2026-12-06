@@ -1,6 +1,6 @@
-﻿using Helion.Util;
+﻿using Cerulion.Util;
 
-namespace Helion.Tests.Unit.GameLayer;
+namespace Cerulion.Tests.Unit.GameLayer;
 
 internal sealed class MockClipboard : IClipboard
 {

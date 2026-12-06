@@ -1,7 +1,7 @@
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 
-namespace Helion.Resources.Definitions.Zdoom;
+namespace Cerulion.Resources.Definitions.Zdoom;
 
 /// <summary>
 /// ZDOOM GAMEINFO lump, only used here to get the WAD title (uncommon)

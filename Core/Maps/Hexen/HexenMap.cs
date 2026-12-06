@@ -1,22 +1,22 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Components.GL;
-using Helion.Maps.Doom;
-using Helion.Maps.Doom.Components;
-using Helion.Maps.Hexen.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Archives;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Resources.Definitions.Compatibility.Lines;
-using Helion.Util.Bytes;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Components.GL;
+using Cerulion.Maps.Doom;
+using Cerulion.Maps.Doom.Components;
+using Cerulion.Maps.Hexen.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Compatibility.Lines;
+using Cerulion.Util.Bytes;
 using NLog;
 using System.Collections.Generic;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Hexen;
+namespace Cerulion.Maps.Hexen;
 
 public class HexenMap : IMap
 {

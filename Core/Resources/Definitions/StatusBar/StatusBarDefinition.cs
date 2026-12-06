@@ -3,11 +3,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Helion.Layer.Worlds.StatusBar;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+using Cerulion.Layer.Worlds.StatusBar;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 
-namespace Helion.Resources.Definitions.StatusBar;
+namespace Cerulion.Resources.Definitions.StatusBar;
 
 public enum FontType
 {

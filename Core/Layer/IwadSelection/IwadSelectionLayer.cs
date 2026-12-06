@@ -1,23 +1,23 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Extensions;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.Window.Input;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
-namespace Helion.Layer.IwadSelection;
+namespace Cerulion.Layer.IwadSelection;
 
 public readonly struct IwadSelection(string iwad, string pwad)
 {
@@ -75,7 +75,7 @@ public class IwadSelectionLayer : IGameLayer
             y += spacer * 3;
             hud.Text($"No IWADs found :(", ConsoleFont, fontSize, (0, y), out dim, both: Align.Center);
             y += dim.Height + spacer;
-            hud.Text($"Copy DOOM2.WAD to the Helion directory or launch with -iwad [wadpath]", ConsoleFont, fontSize, (0, y), out dim, both: Align.Center);
+            hud.Text($"Copy DOOM2.WAD to the Cerulion directory or launch with -iwad [wadpath]", ConsoleFont, fontSize, (0, y), out dim, both: Align.Center);
             y += dim.Height + spacer;
             hud.Text("Press any key to exit", ConsoleFont, fontSize, (0, y), both: Align.Center);
             return;
@@ -110,7 +110,7 @@ public class IwadSelectionLayer : IGameLayer
             m_stopwatch.Restart();
         }
 
-        hud.Image("helion-arrow-right", (-maxWidth / 2 - (fontSize / 2) - spacer, selectedY), both: Align.Center, scale: fontSize / 100.0f,
+        hud.Image("cerulion-arrow-right", (-maxWidth / 2 - (fontSize / 2) - spacer, selectedY), both: Align.Center, scale: fontSize / 100.0f,
             alpha: m_indicator ? 1.0f : 0.5f);
     }
 

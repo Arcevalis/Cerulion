@@ -1,18 +1,18 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Maps.Bsp.Node;
-using Helion.Maps.Components;
-using Helion.Maps.Components.GL;
-using Helion.Util.Assertion;
-using Helion.Util.Extensions;
-using Helion.World.Bsp;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Node;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Components.GL;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Bsp;
 using NLog;
 using System;
 using System.Collections.Generic;
-using GLBspNode = Helion.Maps.Components.GL.GLNode;
+using GLBspNode = Cerulion.Maps.Components.GL.GLNode;
 
-namespace Helion.Maps.Bsp.Builder.GLBSP;
+namespace Cerulion.Maps.Bsp.Builder.GLBSP;
 
 /// <summary>
 /// An implementation of a BSP builder that takes GL nodes from the GLBSP

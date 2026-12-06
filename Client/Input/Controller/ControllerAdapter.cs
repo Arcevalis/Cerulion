@@ -1,10 +1,10 @@
-﻿namespace Helion.Client.Input.Controller
+﻿namespace Cerulion.Client.Input.Controller
 {
     using System;
     using System.Linq;
-    using Helion.Audio.Sounds;
-    using Helion.Geometry.Vectors;
-    using Helion.Window.Input;
+    using Cerulion.Audio.Sounds;
+    using Cerulion.Geometry.Vectors;
+    using Cerulion.Window.Input;
     using SDLControllerWrapper;
 
     public class ControllerAdapter : IGameControlAdapter, IDisposable
@@ -307,7 +307,7 @@
             }
         }
 
-        public bool TryGetGyroAbsolute(Helion.Window.Input.GyroAxis axis, out double value)
+        public bool TryGetGyroAbsolute(Cerulion.Window.Input.GyroAxis axis, out double value)
         {
             if (!m_enabled || !m_gyroEnabled || m_activeController == null || !m_activeController.HasGyro)
             {

@@ -1,4 +1,4 @@
-namespace Helion.World.Physics;
+namespace Cerulion.World.Physics;
 
 public enum Thrust
 {

@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Enums;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Enums;
 
-namespace Helion.Render.Common;
+namespace Cerulion.Render.Common;
 
 /// <summary>
 /// Cached information that lets a HUD renderer apply transformations for

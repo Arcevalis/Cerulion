@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Helion.Audio.Impl
+namespace Cerulion.Audio.Impl
 {
     public class MockAudioSystem : IAudioSystem
     {

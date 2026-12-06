@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Util.RandomGenerators;
+namespace Cerulion.Util.RandomGenerators;
 
 /// <summary>
 /// Implements a true randomness (unlike the Doom version which loops every

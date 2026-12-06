@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Util.Sounds.Mus;
+namespace Cerulion.Util.Sounds.Mus;
 
 [Flags]
 public enum MidiEvent : byte

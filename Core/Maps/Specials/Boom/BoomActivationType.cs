@@ -1,4 +1,4 @@
-namespace Helion.Maps.Specials.Boom;
+namespace Cerulion.Maps.Specials.Boom;
 
 public enum BoomActivationType
 {

@@ -1,10 +1,10 @@
 using System;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Util.Atlas;
+namespace Cerulion.Util.Atlas;
 
 /// <summary>
 /// A binary tree node which either represents a cut (and thus has two

@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States.Split;
+namespace Cerulion.Maps.Bsp.States.Split;
 
 /// <summary>
 /// All the states for a split calculator object.

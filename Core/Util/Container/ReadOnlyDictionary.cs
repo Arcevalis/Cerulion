@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 public class ReadOnlyDictionary<K, V> : ICovariantReadOnlyDictionary<K, V> where V : class
 {

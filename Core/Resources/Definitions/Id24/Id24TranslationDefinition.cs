@@ -1,11 +1,11 @@
-﻿using Helion.Resources.Archives.Entries;
+﻿using Cerulion.Resources.Archives.Entries;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Text.Json;
-using Helion.Util.SerializationContexts;
+using Cerulion.Util.SerializationContexts;
 
-namespace Helion.Resources.Definitions.Id24;
+namespace Cerulion.Resources.Definitions.Id24;
 
 public class Id24TranslationDefinition
 {

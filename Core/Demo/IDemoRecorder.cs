@@ -1,7 +1,7 @@
-﻿using Helion.World.Entities.Players;
+﻿using Cerulion.World.Entities.Players;
 using System;
 
-namespace Helion.Demo;
+namespace Cerulion.Demo;
 
 public interface IDemoRecorder : IDisposable
 {

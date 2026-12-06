@@ -1,9 +1,9 @@
-using Helion.World;
-using Helion.World.Special;
+using Cerulion.World;
+using Cerulion.World.Special;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct StairSpecialModel : ISpecialModel
 {

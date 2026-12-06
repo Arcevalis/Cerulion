@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Definitions.Id24;
+﻿namespace Cerulion.Resources.Definitions.Id24;
 using System.Text.Json.Serialization;
 
 public class TranslationData

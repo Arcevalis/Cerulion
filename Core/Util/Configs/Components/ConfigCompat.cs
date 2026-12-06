@@ -1,9 +1,9 @@
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using Helion.Resources.Definitions;
-using Helion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util.Configs.Impl;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public class ConfigCompat: ConfigElement<ConfigCompat>
 {

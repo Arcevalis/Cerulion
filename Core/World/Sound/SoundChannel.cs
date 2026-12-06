@@ -1,4 +1,4 @@
-namespace Helion.World.Sound;
+namespace Cerulion.World.Sound;
 
 /// <summary>
 /// All the different sound channels that are supported on some entity.

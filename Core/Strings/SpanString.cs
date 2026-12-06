@@ -1,7 +1,7 @@
-﻿using Helion.Util.Container;
+﻿using Cerulion.Util.Container;
 using System;
 
-namespace Helion.Strings;
+namespace Cerulion.Strings;
 
 public partial class SpanString
 {

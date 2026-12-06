@@ -3,24 +3,24 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Animdefs;
-using Helion.Resources.Definitions.Animdefs.Textures;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.Texture;
-using Helion.Resources.Definitions.ZDoom;
-using Helion.Resources.Images;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.World;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Animdefs;
+using Cerulion.Resources.Definitions.Animdefs.Textures;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.Texture;
+using Cerulion.Resources.Definitions.ZDoom;
+using Cerulion.Resources.Images;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.World;
 using NLog;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public partial class TextureManager : ITickable
 {
@@ -585,7 +585,7 @@ public partial class TextureManager : ITickable
 
             if (animTexture.Components[0].TextureIndex == Constants.NoTextureIndex)
             {
-                HelionLog.Warn($"Bad animdefs texture {animTexture.Name}");
+                CerulionLog.Warn($"Bad animdefs texture {animTexture.Name}");
                 continue;
             }
 

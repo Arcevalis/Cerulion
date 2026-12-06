@@ -1,20 +1,20 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Maps.Specials;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Container;
-using Helion.World;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Container;
+using Cerulion.World;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
 
 public partial class GeometryRenderer
 {

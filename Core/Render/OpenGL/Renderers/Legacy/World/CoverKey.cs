@@ -1,10 +1,10 @@
-﻿using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Walls;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 readonly struct CoverKey(int key1, int key2) : IEquatable<CoverKey>
 {

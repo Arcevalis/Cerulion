@@ -1,13 +1,13 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 using NLog;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Texture
+namespace Cerulion.Resources.Definitions.Texture
 {
     public class TexturesDefinition
     {

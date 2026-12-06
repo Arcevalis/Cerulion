@@ -1,7 +1,7 @@
 using System;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 /// <summary>
 /// An instantiation of a contextual component for some apparatus, to which

@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Util.Configs.Values;
+namespace Cerulion.Util.Configs.Values;
 
 /// <summary>
 /// Metadata for a config component or value.

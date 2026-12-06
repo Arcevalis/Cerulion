@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Entities.Definition.Properties.Components;
+namespace Cerulion.World.Entities.Definition.Properties.Components;
 
 public class PlayerColorSetProperty
 {

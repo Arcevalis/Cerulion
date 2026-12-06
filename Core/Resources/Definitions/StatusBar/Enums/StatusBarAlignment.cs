@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Resources.Definitions.StatusBar.Enums;
+namespace Cerulion.Resources.Definitions.StatusBar.Enums;
 
 [Flags]
 public enum StatusBarAlignment

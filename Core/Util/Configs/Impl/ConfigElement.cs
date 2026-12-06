@@ -1,11 +1,11 @@
-﻿namespace Helion.Util.Configs.Impl
+﻿namespace Cerulion.Util.Configs.Impl
 {
-    using Helion.Util.Configs.Options;
-    using Helion.Util.Configs.Values;
+    using Cerulion.Util.Configs.Options;
+    using Cerulion.Util.Configs.Values;
     using System.Collections.Generic;
     using System.Diagnostics.CodeAnalysis;
     using System.Reflection;
-    using Helion.Util.Configs.Components;
+    using Cerulion.Util.Configs.Components;
     using System;
 
 

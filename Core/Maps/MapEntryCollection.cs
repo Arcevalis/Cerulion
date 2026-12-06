@@ -1,9 +1,9 @@
-using Helion.Resources.Archives.Entries;
-using Helion.Util;
-using Helion.Util.Bytes;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util;
+using Cerulion.Util.Bytes;
 using System.IO;
 
-namespace Helion.Maps;
+namespace Cerulion.Maps;
 
 /// <summary>
 /// Contains all the entries that belong to a map collection. This is *not*

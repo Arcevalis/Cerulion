@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Util.Configs.Values;
+namespace Cerulion.Util.Configs.Values;
 
 /// <summary>
 /// A value that can be read and written to in a config.

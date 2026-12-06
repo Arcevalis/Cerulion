@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Shared;
-using Helion.Resources.IWad;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Shared;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Id24;
+namespace Cerulion.Tests.Unit.GameAction.Id24;
 
 [Collection("GameActions")]
 public class Respawn

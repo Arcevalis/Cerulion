@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Entries;
 
-namespace Helion.Resources.Archives.Collection;
+namespace Cerulion.Resources.Archives.Collection;
 
 /// <summary>
 /// Tracks all the entries in a collection by both name and namespace for

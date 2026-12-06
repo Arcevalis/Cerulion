@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public class SampleWindow
 {

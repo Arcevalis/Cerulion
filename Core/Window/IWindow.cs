@@ -1,9 +1,9 @@
 using System;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Render;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render;
 
-namespace Helion.Window;
+namespace Cerulion.Window;
 
 /// <summary>
 /// A window that reads input and renders.

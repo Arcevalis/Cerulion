@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public static partial class WinNative
 {

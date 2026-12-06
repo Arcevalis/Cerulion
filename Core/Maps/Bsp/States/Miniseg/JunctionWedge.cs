@@ -1,8 +1,8 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Bsp.Geometry;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Bsp.Geometry;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// A helper object which contains a pair of one-sided segments that is

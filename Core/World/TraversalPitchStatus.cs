@@ -1,4 +1,4 @@
-﻿namespace Helion.World;
+﻿namespace Cerulion.World;
 
 internal enum TraversalPitchStatus
 {

@@ -1,6 +1,6 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public struct ScrollAccumulator(Vec2D speed, Vec2I count)
 {

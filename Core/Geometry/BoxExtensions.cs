@@ -1,13 +1,13 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Helion.Geometry;
+namespace Cerulion.Geometry;
 
 public static class BoxExtensions
 {

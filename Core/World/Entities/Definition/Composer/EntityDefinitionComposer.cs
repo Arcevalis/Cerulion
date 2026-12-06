@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Decorate;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.World.Entities.Inventories;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Decorate;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities.Inventories;
 using NLog;
 
-namespace Helion.World.Entities.Definition.Composer;
+namespace Cerulion.World.Entities.Definition.Composer;
 
 /// <summary>
 /// Responsible for building up entity definitions from existing decorate
@@ -203,7 +203,7 @@ public class EntityDefinitionComposer
         // the very end. It is a critical error for this not to exist.
         ActorDefinition? baseActorClass = m_archiveCollection.Definitions.Decorate[Constants.BaseActorClass];
         if (baseActorClass == null)
-            throw new HelionException($"Missing base decorate actor definition {Constants.BaseActorClass}");
+            throw new CerulionException($"Missing base decorate actor definition {Constants.BaseActorClass}");
         
         definitions.AddFirst(baseActorClass);
         actorDefinitions = definitions.ToArray();

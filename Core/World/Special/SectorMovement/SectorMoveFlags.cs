@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World.Special.SectorMovement
+namespace Cerulion.World.Special.SectorMovement
 {
     [Flags]
     public enum SectorMoveFlags

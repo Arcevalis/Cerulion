@@ -1,7 +1,7 @@
 using NLog;
 using System.Diagnostics;
 
-namespace Helion.Util.Assertion;
+namespace Cerulion.Util.Assertion;
 
 /// <summary>
 /// A collection of assertion methods that only work in debug mode.

@@ -1,12 +1,12 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Util.Configs.Components;
-using Helion.World.Entities;
-using Helion.World.Geometry.Sectors;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Sectors;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Shared;
+namespace Cerulion.Render.OpenGL.Shared;
 
 public struct RenderInfoOptions
 {

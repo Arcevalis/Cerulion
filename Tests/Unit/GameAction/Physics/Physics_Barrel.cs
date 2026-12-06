@@ -1,10 +1,10 @@
 ﻿using FluentAssertions;
-using Helion.World;
-using Helion.World.Physics;
+using Cerulion.World;
+using Cerulion.World.Physics;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Physics
     {

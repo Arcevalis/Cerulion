@@ -1,10 +1,10 @@
 using GlmSharp;
-using Helion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shader;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Linq;
 
-namespace Helion.Render.OpenGL.Renderers;
+namespace Cerulion.Render.OpenGL.Renderers;
 
 /// <summary>
 /// Base class for level/screen transitions

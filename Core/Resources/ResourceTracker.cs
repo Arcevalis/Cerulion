@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Util.Container;
+using Cerulion.Util.Container;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 /// <summary>
 /// Tracks a specific resource by a namespace and name combination.

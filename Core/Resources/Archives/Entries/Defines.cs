@@ -1,4 +1,4 @@
-namespace Helion.Resources.Archives.Entries;
+namespace Cerulion.Resources.Archives.Entries;
 
 /// <summary>
 /// A Collection of common definitions for entries.

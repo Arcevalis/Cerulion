@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Shared.World.ViewClipping;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Shared.World.ViewClipping;
 
-namespace Helion.Tests.Unit.Render.Shared.World.ViewClipping;
+namespace Cerulion.Tests.Unit.Render.Shared.World.ViewClipping;
 
 public static class ViewClipperExtensions
 {

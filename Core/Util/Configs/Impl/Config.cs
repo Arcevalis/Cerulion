@@ -1,7 +1,7 @@
-using Helion.Models;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
+using Cerulion.Models;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
-namespace Helion.Util.Configs.Impl;
+namespace Cerulion.Util.Configs.Impl;
 
 /// <summary>
 /// A basic config file.

@@ -1,10 +1,10 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Dehacked;
+namespace Cerulion.Tests.Unit.GameAction.Dehacked;
 
 [Collection("GameActions")]
 public class FrameStates

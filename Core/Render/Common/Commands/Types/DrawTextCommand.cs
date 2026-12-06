@@ -1,8 +1,8 @@
-using Helion.Graphics.Geometry;
-using Helion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Graphics.Geometry;
+using Cerulion.Render.OpenGL.Texture.Fonts;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct DrawTextCommand

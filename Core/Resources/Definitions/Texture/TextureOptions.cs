@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 using System;
 
-namespace Helion.Resources.Definitions.Texture
+namespace Cerulion.Resources.Definitions.Texture
 {
     [Flags]
     public enum TextureOptionFlags

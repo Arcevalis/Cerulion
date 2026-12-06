@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Helion.Resources.Definitions.Animdefs.Textures;
-using Helion.Resources.IWad;
-using Helion.Util.Parser;
+using Cerulion.Resources.Definitions.Animdefs.Textures;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Parser;
 
-namespace Helion.Resources.Definitions.Animdefs;
+namespace Cerulion.Resources.Definitions.Animdefs;
 
 public class AnimatedDefinitions
 {

@@ -1,13 +1,13 @@
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Models;
-using Helion.Util;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Models;
+using Cerulion.Util;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 using System;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
 
-namespace Helion.World.Entities.Definition.States;
+namespace Cerulion.World.Entities.Definition.States;
 
 [Flags]
 public enum FrameStateOptions

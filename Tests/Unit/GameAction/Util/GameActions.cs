@@ -1,25 +1,25 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Shared;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.World;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Physics;
-using Helion.World.Physics.Blockmap;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Shared;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.World;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Physics;
+using Cerulion.World.Physics.Blockmap;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Reflection;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public record struct HitScanData(Vec3D Intersect, Entity? HitEntity, Line? HitLine, Sector? HitSector, SectorPlane? HitSectorPlane3D);
 

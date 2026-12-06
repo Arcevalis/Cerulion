@@ -1,8 +1,8 @@
-﻿using Helion.Graphics.Palettes;
-using Helion.Render.OpenGL.Textures;
+﻿using Cerulion.Graphics.Palettes;
+using Cerulion.Render.OpenGL.Textures;
 using System.Collections.Generic;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 public static class ColorMapBuffer
 {

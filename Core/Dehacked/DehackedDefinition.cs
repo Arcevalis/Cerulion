@@ -1,9 +1,9 @@
-using Helion.Graphics.Palettes;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Helion.Dehacked;
+namespace Cerulion.Dehacked;
 
 public partial class DehackedDefinition
 {

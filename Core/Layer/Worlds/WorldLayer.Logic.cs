@@ -1,11 +1,11 @@
-using Helion.Demo;
-using Helion.Util;
-using Helion.Util.Timing;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities.Players;
+using Cerulion.Demo;
+using Cerulion.Util;
+using Cerulion.Util.Timing;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class WorldLayer
 {

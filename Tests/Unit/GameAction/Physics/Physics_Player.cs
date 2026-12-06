@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
-using Helion.World.Entities;
-using Helion.World.Physics;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities;
+using Cerulion.World.Physics;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Physics
     {

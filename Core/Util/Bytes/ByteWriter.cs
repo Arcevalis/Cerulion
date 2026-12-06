@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using System.Text;
 
-namespace Helion.Util.Bytes;
+namespace Cerulion.Util.Bytes;
 
 /// <summary>
 /// A helper class for writing bytes.

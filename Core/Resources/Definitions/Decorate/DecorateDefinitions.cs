@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Helion.Graphics.Palettes;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Decorate.Parser;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Decorate.Parser;
 
-namespace Helion.Resources.Definitions.Decorate;
+namespace Cerulion.Resources.Definitions.Decorate;
 
 public class DecorateDefinitions
 {

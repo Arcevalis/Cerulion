@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public static class GCUtil
 {

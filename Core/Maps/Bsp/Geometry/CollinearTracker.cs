@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Helion.Geometry.Grids;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Grids;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 /// <summary>
 /// Responsible for assigning all segments to a unique index where any line

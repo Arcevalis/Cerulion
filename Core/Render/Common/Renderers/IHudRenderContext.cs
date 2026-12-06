@@ -1,21 +1,21 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Geometry;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Texture.Fonts;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Util;
-using Helion.Util.Profiling;
-using Helion.Util.Profiling.Timers;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Geometry;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Util;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.Profiling.Timers;
 using System;
 
-namespace Helion.Render.Common.Renderers;
+namespace Cerulion.Render.Common.Renderers;
 
 /// <summary>
 /// Performs HUD drawing commands.

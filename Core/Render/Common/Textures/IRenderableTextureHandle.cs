@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Render.Common.Textures;
+namespace Cerulion.Render.Common.Textures;
 
 /// <summary>
 /// A texture handle that can be rendered with.

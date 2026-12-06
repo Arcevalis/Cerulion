@@ -1,4 +1,4 @@
-﻿namespace Helion.World.Entities;
+﻿namespace Cerulion.World.Entities;
 
 public interface IFloorCeilingAnchor
 {

@@ -1,12 +1,12 @@
 using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Util.Container;
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Container;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System.Threading;
 using Xunit;
 
-namespace Helion.Tests.Unit.Window.Input;
+namespace Cerulion.Tests.Unit.Window.Input;
 
 public class InputManagerTest
 {

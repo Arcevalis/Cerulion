@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World.Entities;
-using Helion.World.Geometry.Islands;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Islands;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World
 {
     struct RenderBlockMapData
     {

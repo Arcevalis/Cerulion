@@ -1,9 +1,9 @@
-using Helion.Audio;
-using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.World.Entities;
+using Cerulion.Audio;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.World.Entities;
 
-namespace Helion.World.Sound;
+namespace Cerulion.World.Sound;
 
 public interface ISoundSource
 {

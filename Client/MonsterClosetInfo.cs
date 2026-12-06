@@ -1,6 +1,6 @@
-﻿using Helion.Geometry.Boxes;
+﻿using Cerulion.Geometry.Boxes;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 struct MonsterClosetInfo
 {

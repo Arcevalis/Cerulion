@@ -3,10 +3,10 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
 using FluentAssertions;
-using Helion.Util.Timing;
+using Cerulion.Util.Timing;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Time;
+namespace Cerulion.Tests.Unit.Util.Time;
 
 public class TickerTest
 {

@@ -1,12 +1,12 @@
 using System;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Assertion;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Assertion;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public sealed class RenderWorldDataManager : StyleRendererBase, IDisposable
 {

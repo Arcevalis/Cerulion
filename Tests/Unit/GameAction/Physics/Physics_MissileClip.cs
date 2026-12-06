@@ -1,10 +1,10 @@
 ﻿using System;
 using FluentAssertions;
-using Helion.Util;
+using Cerulion.Util;
 using Xunit;
-using Helion.Util.Configs.Components;
+using Cerulion.Util.Configs.Components;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public partial class Physics
 {

@@ -1,12 +1,12 @@
-﻿using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
+﻿using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public class RenderData<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TVertex> : IDisposable where TVertex : struct
 {

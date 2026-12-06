@@ -1,11 +1,11 @@
-﻿using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util.Assertion;
+﻿using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Util.Assertion;
 using System;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public class RenderDataManager<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TVertex> : IDisposable where TVertex : struct
 {

@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 using System;
 
-namespace Helion.Audio.Impl;
+namespace Cerulion.Audio.Impl;
 
 internal sealed class MockAudioSource : IAudioSource
 {

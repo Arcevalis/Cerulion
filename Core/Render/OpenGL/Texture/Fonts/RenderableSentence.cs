@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Util.Container;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Container;
 
-namespace Helion.Render.OpenGL.Texture.Fonts;
+namespace Cerulion.Render.OpenGL.Texture.Fonts;
 
 /// <summary>
 /// A single sentence. We define a sentence as a single line of horizontal

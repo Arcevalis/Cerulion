@@ -1,9 +1,9 @@
-﻿using Helion.Models;
-using Helion.Resources.Archives.Collection;
-using Helion.Util;
-using Helion.Util.SerializationContexts;
-using Helion.World;
-using Helion.World.Util;
+﻿using Cerulion.Models;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util;
+using Cerulion.Util.SerializationContexts;
+using Cerulion.World;
+using Cerulion.World.Util;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
 
-namespace Helion.Demo;
+namespace Cerulion.Demo;
 
 public static class DemoArchive
 {

@@ -1,8 +1,8 @@
 using FluentAssertions;
-using Helion.Util.RandomGenerators;
+using Cerulion.Util.RandomGenerators;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.RandomGenerators;
+namespace Cerulion.Tests.Unit.Util.RandomGenerators;
 
 public class DoomRandomTest
 {

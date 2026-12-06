@@ -1,8 +1,8 @@
-using Helion.Geometry.Boxes;
-using Helion.Graphics;
-using Helion.Graphics.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Geometry;
 
-namespace Helion.Render.OpenGL.Texture.Fonts;
+namespace Cerulion.Render.OpenGL.Texture.Fonts;
 
 /// <summary>
 /// A glyph to be rendered.

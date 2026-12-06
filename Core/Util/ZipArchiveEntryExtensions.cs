@@ -2,7 +2,7 @@
 using System.IO.Compression;
 using System.Text;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public static class ZipArchiveEntryExtensions
 {

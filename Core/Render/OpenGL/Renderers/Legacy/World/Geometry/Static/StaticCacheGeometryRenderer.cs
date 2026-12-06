@@ -1,26 +1,26 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals.FloodFill;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Texture;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.Archives.Collection;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Container;
-using Helion.Util.Profiling.Timers;
-using Helion.World;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Static;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals.FloodFill;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Texture;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Container;
+using Cerulion.Util.Profiling.Timers;
+using Cerulion.World;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Static;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
@@ -28,7 +28,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public partial class StaticCacheGeometryRenderer : StyleRendererBase, IDisposable
 {

@@ -1,13 +1,13 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.Common;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Util.Consoles;
-using Helion.Util.Timing;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.Common;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Timing;
 
-namespace Helion.Layer.Consoles;
+namespace Cerulion.Layer.Consoles;
 
 public partial class ConsoleLayer
 {

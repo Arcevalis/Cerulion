@@ -1,14 +1,14 @@
-﻿using Helion.Util.Consoles.Commands;
-using Helion.Util.Consoles;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Consoles;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Sectors;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Util.Loggers;
-using Helion.World;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Util.Loggers;
+using Cerulion.World;
+using Cerulion.World.Impl.SinglePlayer;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {
@@ -56,17 +56,17 @@ public partial class Client
 
         string stringType = type == ClosetType.Monster ? "monster" : "voodoo";
 
-        HelionLog.Info($"Total {stringType} closets: {count}");
+        CerulionLog.Info($"Total {stringType} closets: {count}");
         if (type == ClosetType.Monster)
-            HelionLog.Info($"Total monsters: {infoList.Sum(x => x.MonsterCount)}");
+            CerulionLog.Info($"Total monsters: {infoList.Sum(x => x.MonsterCount)}");
 
         foreach (var info in infoList)
         {
-            HelionLog.Info($"{stringType} closet {info.Id}");
+            CerulionLog.Info($"{stringType} closet {info.Id}");
             if (type == ClosetType.Monster)
-                HelionLog.Info($"Monster count: {info.MonsterCount}");
-            HelionLog.Info($"Bounds: {info.Box}");
-            HelionLog.Info($"Sectors: {info.Sectors}");
+                CerulionLog.Info($"Monster count: {info.MonsterCount}");
+            CerulionLog.Info($"Bounds: {info.Box}");
+            CerulionLog.Info($"Sectors: {info.Sectors}");
         }
     }
 

@@ -1,8 +1,8 @@
-﻿using Helion.Graphics;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Resources.Images;
+﻿using Cerulion.Graphics;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Resources.Images;
 
-namespace Helion.Resources.Definitions.ZDoom;
+namespace Cerulion.Resources.Definitions.ZDoom;
 
 public static class BrightmapExtensions
 {

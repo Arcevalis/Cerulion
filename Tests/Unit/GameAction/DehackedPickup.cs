@@ -1,15 +1,15 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.Util;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.Util;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class DehackedPickup : IDisposable
@@ -70,7 +70,7 @@ public class DehackedPickup : IDisposable
             var droppedAmmoDef = droppedAmmo.Definition;
             droppedAmmo.Flags.SetDropped();
             World.PerformItemPickup(Player, droppedAmmo);
-            var baseDef = Helion.World.Entities.Inventories.Inventory.GetBaseAmmoDef(droppedAmmoDef);
+            var baseDef = Cerulion.World.Entities.Inventories.Inventory.GetBaseAmmoDef(droppedAmmoDef);
             InventoryUtil.AssertAmount(Player, baseDef.Name, droppedAmmoDef.Properties.Inventory.Amount);
         }
     }

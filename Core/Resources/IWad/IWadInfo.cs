@@ -1,10 +1,10 @@
-using Helion.Resources.Archives;
-using Helion.Util.Bytes;
+using Cerulion.Resources.Archives;
+using Cerulion.Util.Bytes;
 using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Helion.Resources.IWad;
+namespace Cerulion.Resources.IWad;
 
 public enum IWadInfoOptions
 {

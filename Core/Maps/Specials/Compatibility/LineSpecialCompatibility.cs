@@ -1,4 +1,4 @@
-namespace Helion.Maps.Specials.Compatibility;
+namespace Cerulion.Maps.Specials.Compatibility;
 
 public class LineSpecialCompatibility
 {

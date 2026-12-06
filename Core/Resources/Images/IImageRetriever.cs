@@ -1,8 +1,8 @@
-using Helion.Graphics;
+using Cerulion.Graphics;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Images;
+namespace Cerulion.Resources.Images;
 
 /// <summary>
 /// Responsible for retrieving images from some source.

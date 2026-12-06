@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Util.Configs.Options;
+namespace Cerulion.Util.Configs.Options;
 
 [AttributeUsage(AttributeTargets.Field)]
 public class OptionMenuAttribute(OptionSectionType section, string name, bool disabled = false, bool spacer = false,

@@ -1,7 +1,7 @@
 ﻿using BenchmarkDotNet.Attributes;
-using Helion.Tests.Unit.GameAction;
-using Helion.World.Entities;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Tests.Unit.GameAction;
+using Cerulion.World.Entities;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using System.Collections.Generic;
 
@@ -14,7 +14,7 @@ public class EntityMoveGeneral3D
 
     public EntityMoveGeneral3D()
     {
-        World = WorldAllocator.LoadMap("Resources/helion-castle.zip", "helion-castle.wad", "MAP01", Guid.NewGuid().ToString(), (world) =>
+        World = WorldAllocator.LoadMap("Resources/cerulion-castle.zip", "cerulion-castle.wad", "MAP01", Guid.NewGuid().ToString(), (world) =>
         {
             foreach (var entity in world.GetMonstersNoCloset())
             {

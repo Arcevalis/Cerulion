@@ -1,12 +1,12 @@
-﻿using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using Helion.World.Entities.Definition;
+﻿using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using Cerulion.World.Entities.Definition;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public enum WeaponSwitch
 {

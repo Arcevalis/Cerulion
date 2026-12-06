@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Layer.Worlds
+namespace Cerulion.Layer.Worlds
 {
     [Flags]
     public enum RenderHudOptions

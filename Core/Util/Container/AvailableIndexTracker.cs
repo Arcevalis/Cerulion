@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 /// <summary>
 /// Tracks used indices so that a fresh index can always be retrieved. Also

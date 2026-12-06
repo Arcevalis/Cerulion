@@ -1,16 +1,16 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Extensions;
-using Helion.World.Cheats;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     [Collection("GameActions")]
     public partial class Inventory : IDisposable

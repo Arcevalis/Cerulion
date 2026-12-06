@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Helion.Util;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 /// <summary>
 /// A table that allows quick lookups based on two vertex indices.

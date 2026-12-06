@@ -1,6 +1,6 @@
-﻿using Helion.Render.OpenGL.Shader;
+﻿using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
 
 internal sealed class StaticPlaneClipAlphaShader : StaticShader
 {

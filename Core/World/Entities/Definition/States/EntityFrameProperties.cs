@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.Decorate.States;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.Decorate.States;
 
-namespace Helion.World.Entities.Definition.States;
+namespace Cerulion.World.Entities.Definition.States;
 
 public struct EntityFrameProperties
 {

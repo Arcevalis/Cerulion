@@ -1,13 +1,13 @@
-﻿using Helion.Graphics;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Render.Common.Textures;
-using Helion.Resources;
-using Helion.Strings;
+﻿using Cerulion.Graphics;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Resources;
+using Cerulion.Strings;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Util.Extensions;
+namespace Cerulion.Util.Extensions;
 
 public static class HudExtensions
 {

@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 public enum PlaneFace3D { Top, Bottom }
 

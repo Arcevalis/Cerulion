@@ -1,11 +1,11 @@
-﻿using Helion.Render.OpenGL.Context;
+﻿using Cerulion.Render.OpenGL.Context;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 using System;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public class GlVersionTest
 {

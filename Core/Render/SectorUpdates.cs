@@ -1,7 +1,7 @@
-﻿using Helion.Util.Container;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Util.Container;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 internal sealed class SectorUpdates
 {

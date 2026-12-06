@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System.Collections.Generic;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.ACS;
+namespace Cerulion.Tests.Unit.GameAction.ACS;
 
 [Collection("GameActions")]
 public class AcsScriptTypes

@@ -1,4 +1,4 @@
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 /// <summary>
 /// Indicates an object can be ticked, which means some kind of action is

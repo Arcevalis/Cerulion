@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Menus.Base;
+namespace Cerulion.Menus.Base;
 
 public interface IMenuComponent
 {

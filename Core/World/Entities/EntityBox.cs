@@ -1,11 +1,11 @@
 using System;
 using System.Runtime.CompilerServices;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Models;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Models;
+using Cerulion.Util.Extensions;
 
-namespace Helion.World.Entities;
+namespace Cerulion.World.Entities;
 
 public partial class Entity
 {

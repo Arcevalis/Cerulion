@@ -1,7 +1,7 @@
 using System;
-using Helion.Geometry;
+using Cerulion.Geometry;
 
-namespace Helion.Render.Common.Renderers;
+namespace Cerulion.Render.Common.Renderers;
 
 /// <summary>
 /// An object that acts as a place where commands can be issued to render

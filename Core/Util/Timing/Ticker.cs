@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using NLog;
 
-namespace Helion.Util.Timing;
+namespace Cerulion.Util.Timing;
 
 // Fraction is always between [0, 1).
 public readonly record struct TickerInfo(int Ticks, float Fraction);

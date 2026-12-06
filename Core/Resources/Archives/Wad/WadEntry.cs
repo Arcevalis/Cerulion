@@ -1,7 +1,7 @@
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Entries;
 using System.IO;
 
-namespace Helion.Resources.Archives;
+namespace Cerulion.Resources.Archives;
 
 public class WadEntry : Entry
 {

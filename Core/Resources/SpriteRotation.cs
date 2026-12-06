@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Util.Container;
+using Cerulion.Geometry;
+using Cerulion.Util.Container;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public class SpriteRotation(Texture texture, bool mirror, bool brightmapNoFullbright = false)
 {

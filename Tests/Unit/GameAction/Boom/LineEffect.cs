@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Special.SectorMovement;
-using Helion.World.Special.Specials;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Special.SectorMovement;
+using Cerulion.World.Special.Specials;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class LineEffect

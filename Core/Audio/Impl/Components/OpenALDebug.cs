@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Helion.Audio.Impl.Components;
+namespace Cerulion.Audio.Impl.Components;
 
 /// <summary>
 /// A helper class for running OpenAL code to assist in debugging.

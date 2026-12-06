@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Vertex;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Vertex;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
 
 public readonly struct PrimitiveVertex
 {

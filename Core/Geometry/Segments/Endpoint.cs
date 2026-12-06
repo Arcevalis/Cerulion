@@ -1,4 +1,4 @@
-namespace Helion.Geometry.Segments;
+namespace Cerulion.Geometry.Segments;
 
 /// <summary>
 /// A simple enumeration for representing endpoints of a segment.

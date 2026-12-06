@@ -1,4 +1,4 @@
-﻿namespace Helion.Client.Music
+﻿namespace Cerulion.Client.Music
 {
     public enum PlaybackState
     {

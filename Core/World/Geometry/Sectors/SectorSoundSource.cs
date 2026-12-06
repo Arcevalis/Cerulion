@@ -1,12 +1,12 @@
-﻿using Helion.Audio;
-using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Util.Extensions;
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
-using Helion.World.Sound;
+﻿using Cerulion.Audio;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Sound;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 public abstract class SectorSoundSource : ISoundSource
 {

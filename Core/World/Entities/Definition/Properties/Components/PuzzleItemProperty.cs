@@ -1,4 +1,4 @@
-namespace Helion.World.Entities.Definition.Properties.Components;
+namespace Cerulion.World.Entities.Definition.Properties.Components;
 
 public struct PuzzleItemProperty
 {

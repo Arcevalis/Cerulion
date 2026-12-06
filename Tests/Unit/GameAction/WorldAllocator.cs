@@ -1,30 +1,30 @@
 ﻿using FluentAssertions;
-using Helion.Audio.Impl;
-using Helion.Layer.Worlds;
-using Helion.Maps.Shared;
-using Helion.Models;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Locator;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Extensions;
-using Helion.Util.Profiling;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Audio.Impl;
+using Cerulion.Layer.Worlds;
+using Cerulion.Maps.Shared;
+using Cerulion.Models;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Locator;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.IO.Compression;
-using Helion.Maps.Bsp.Zdbsp;
+using Cerulion.Maps.Bsp.Zdbsp;
 using NLog;
-using Helion.Resources.Archives;
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Archives.Entries;
 using System.Collections.Generic;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public static class WorldAllocator
 {

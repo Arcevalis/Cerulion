@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Archives.Locator;
+﻿namespace Cerulion.Resources.Archives.Locator;
 
 public enum ArchiveLocatorOptions
 {

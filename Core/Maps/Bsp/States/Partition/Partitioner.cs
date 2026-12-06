@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Maps.Bsp.States.Miniseg;
-using Helion.Util;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.States.Miniseg;
+using Cerulion.Util;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Partition;
+namespace Cerulion.Maps.Bsp.States.Partition;
 
 public class Partitioner
 {

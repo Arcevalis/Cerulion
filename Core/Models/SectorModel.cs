@@ -1,8 +1,8 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct SectorModel
 {

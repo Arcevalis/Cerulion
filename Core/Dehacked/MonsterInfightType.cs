@@ -1,4 +1,4 @@
-namespace Helion.Dehacked;
+namespace Cerulion.Dehacked;
 
 public enum MonsterInfightType
 {

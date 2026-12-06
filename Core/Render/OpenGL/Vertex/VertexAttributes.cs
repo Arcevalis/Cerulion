@@ -1,7 +1,7 @@
 ﻿using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Vertex;
+namespace Cerulion.Render.OpenGL.Vertex;
 
 public class VertexAttributeAttribute : Attribute
 {

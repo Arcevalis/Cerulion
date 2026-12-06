@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace Helion.Demo;
+namespace Cerulion.Demo;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct DemoCommand

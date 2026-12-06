@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using System.Text;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 /// <summary>
 /// Supports tokenizing a stream of characters into a list of tokens.

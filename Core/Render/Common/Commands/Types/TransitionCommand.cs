@@ -1,7 +1,7 @@
-using Helion.World;
+using Cerulion.World;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct TransitionCommand(TransitionType type, float? progress, bool? init)

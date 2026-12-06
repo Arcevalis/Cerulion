@@ -1,7 +1,7 @@
 using System;
-using Helion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Geometry;
 
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// A simple wrapper around the time that a vertex was created.

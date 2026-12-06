@@ -1,9 +1,9 @@
 using System;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Render.Common;
+namespace Cerulion.Render.Common;
 
 public readonly struct HudBox
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.World.Geometry.Sides;
+namespace Cerulion.World.Geometry.Sides;
 
 [Flags]
 public enum SideDataTypes

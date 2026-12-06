@@ -2,7 +2,7 @@
 using System;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Queries;
+namespace Cerulion.Render.OpenGL.Queries;
 
 public class GLElapsedTimeQuery : GLQuery
 {

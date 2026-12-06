@@ -1,7 +1,7 @@
-﻿using Helion.World.Entities;
-using Helion.World.Physics;
+﻿using Cerulion.World.Entities;
+using Cerulion.World.Physics;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 internal struct RadiusExplosionData
 {

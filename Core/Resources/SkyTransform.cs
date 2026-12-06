@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.Id24;
-using Helion.Util;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.Id24;
+using Cerulion.Util;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public enum SkyTransformType
 {

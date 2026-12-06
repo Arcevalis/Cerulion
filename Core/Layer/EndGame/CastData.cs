@@ -1,4 +1,4 @@
-﻿namespace Helion.Layer.EndGame
+﻿namespace Cerulion.Layer.EndGame
 {
     public class CastData
     {

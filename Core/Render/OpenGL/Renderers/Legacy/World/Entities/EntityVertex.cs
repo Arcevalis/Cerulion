@@ -1,8 +1,8 @@
 ﻿using System.Runtime.InteropServices;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Vertex;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Vertex;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Entities;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct EntityVertex

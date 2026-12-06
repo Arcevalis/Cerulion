@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Helion.Resources.Archives;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 
-namespace Helion.Resources.Definitions.Zdoom;
+namespace Cerulion.Resources.Definitions.Zdoom;
 
 public class BrightmapDefinitions
 {

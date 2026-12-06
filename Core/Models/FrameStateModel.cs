@@ -1,4 +1,4 @@
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct FrameStateModel
 {

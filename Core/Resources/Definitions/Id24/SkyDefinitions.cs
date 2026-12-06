@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Id24;
+namespace Cerulion.Resources.Definitions.Id24;
 
 public class SkyFlatMapping
 {

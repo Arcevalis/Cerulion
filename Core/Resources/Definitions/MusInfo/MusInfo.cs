@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.MusInfo;
+namespace Cerulion.Resources.Definitions.MusInfo;
 
 public class MusInfoDef
 {

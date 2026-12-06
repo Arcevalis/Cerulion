@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using Helion.Util;
+using Cerulion.Util;
 
-namespace Helion.Maps.Shared;
+namespace Cerulion.Maps.Shared;
 
 /// <summary>The mapped value of a UDMF user property, which can unconditionally be accessed as an integer, decimal or text.</summary>
 readonly struct MapUserValue {

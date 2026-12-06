@@ -1,4 +1,4 @@
-﻿namespace Helion.Util;
+﻿namespace Cerulion.Util;
 
 public interface IClipboard
 {

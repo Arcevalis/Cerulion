@@ -1,8 +1,8 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Maps.Components;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Components;
 
-namespace Helion.Maps.Doom.Components;
+namespace Cerulion.Maps.Doom.Components;
 
 public class DoomNode : INode
 {

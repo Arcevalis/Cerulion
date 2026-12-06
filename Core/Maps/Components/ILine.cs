@@ -1,7 +1,7 @@
-using Helion.Maps.Bsp.Geometry;
-using Helion.Maps.Shared;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Shared;
 
-namespace Helion.Maps.Components;
+namespace Cerulion.Maps.Components;
 
 /// <summary>
 /// A line in a map.

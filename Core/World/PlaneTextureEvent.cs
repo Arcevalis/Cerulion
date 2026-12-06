@@ -1,6 +1,6 @@
-﻿using Helion.World.Geometry.Sectors;
+﻿using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public readonly struct PlaneTextureEvent
 {

@@ -1,9 +1,9 @@
-﻿namespace Helion.Util.SerializationContexts
+﻿namespace Cerulion.Util.SerializationContexts
 {
-    using Helion.Maps.Shared;
-    using Helion.Models;
-    using Helion.Util.Configs.Components;
-    using Helion.Util.RandomGenerators;
+    using Cerulion.Maps.Shared;
+    using Cerulion.Models;
+    using Cerulion.Util.Configs.Components;
+    using Cerulion.Util.RandomGenerators;
     using System.Text.Json.Serialization;
 
     [JsonSourceGenerationOptions(

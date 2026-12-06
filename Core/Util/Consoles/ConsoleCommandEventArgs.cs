@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Util.Consoles;
+namespace Cerulion.Util.Consoles;
 
 /// <summary>
 /// An event fired by a console when the user submits an 'enter' character.

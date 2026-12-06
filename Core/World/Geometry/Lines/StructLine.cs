@@ -1,11 +1,11 @@
-﻿using Helion.Geometry.Segments;
-using Helion.Maps.Specials;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special;
+﻿using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Specials;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Geometry.Lines;
+namespace Cerulion.World.Geometry.Lines;
 
 [Flags]
 public enum StructLineFlags

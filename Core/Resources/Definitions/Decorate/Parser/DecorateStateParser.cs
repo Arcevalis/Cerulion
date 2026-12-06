@@ -2,13 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Helion.Maps.Specials;
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Util;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Maps.Specials;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Decorate.Parser;
+namespace Cerulion.Resources.Definitions.Decorate.Parser;
 
 /// <summary>
 /// Handles parsing of the states section of a definition.

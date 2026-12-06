@@ -1,7 +1,7 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
 
-namespace Helion.Maps.Components;
+namespace Cerulion.Maps.Components;
 
 /// <summary>
 /// Represents a node in a BSP tree for some map.

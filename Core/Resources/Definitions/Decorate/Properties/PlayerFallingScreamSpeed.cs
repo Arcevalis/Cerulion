@@ -1,6 +1,6 @@
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Decorate.Properties;
+namespace Cerulion.Resources.Definitions.Decorate.Properties;
 
 public class PlayerFallingScreamSpeed
 {

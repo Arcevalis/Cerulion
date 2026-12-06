@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Render.OpenGL.Shared.World;
+namespace Cerulion.Render.OpenGL.Shared.World;
 
 public struct WallUV
 {

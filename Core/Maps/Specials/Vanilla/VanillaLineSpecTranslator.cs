@@ -1,14 +1,14 @@
-using Helion.Maps.Components;
-using Helion.Maps.Specials.Boom;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Util;
-using Helion.World;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Specials.Boom;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Util;
+using Cerulion.World;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special;
 
-namespace Helion.Maps.Specials.Vanilla;
+namespace Cerulion.Maps.Specials.Vanilla;
 
 public static class VanillaLineSpecTranslator
 {

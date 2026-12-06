@@ -1,12 +1,12 @@
 ﻿using System.Collections.Generic;
-using Helion.Graphics;
-using Helion.Resources.Textures.Animations;
-using Helion.Resources.Textures.Sprites;
-using Helion.Util.Configs;
+using Cerulion.Graphics;
+using Cerulion.Resources.Textures.Animations;
+using Cerulion.Resources.Textures.Sprites;
+using Cerulion.Util.Configs;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Textures;
+namespace Cerulion.Resources.Textures;
 
 /// <summary>
 /// A concrete implementation of a resource texture manager.

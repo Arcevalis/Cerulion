@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
+using Cerulion.Resources.IWad;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class BoomAnimatedRanges

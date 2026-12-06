@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Archives;
+﻿namespace Cerulion.Resources.Archives;
 
 public interface IIndexGenerator
 {

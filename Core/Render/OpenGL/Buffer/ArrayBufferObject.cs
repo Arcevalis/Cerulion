@@ -1,8 +1,8 @@
 using System;
-using Helion.Util.Assertion;
+using Cerulion.Util.Assertion;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Buffer.Array;
+namespace Cerulion.Render.OpenGL.Buffer.Array;
 
 public abstract class ArrayBufferObject<T> : BufferObject<T> where T : struct
 {

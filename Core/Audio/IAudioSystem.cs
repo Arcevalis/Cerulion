@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 /// <summary>
 /// The main top level audio system that delivers all of the audio to the

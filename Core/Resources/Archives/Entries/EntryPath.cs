@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Helion.Resources.Archives.Entries;
+namespace Cerulion.Resources.Archives.Entries;
 
 /// <summary>
 /// Represents a path for an entry inside of an archive.

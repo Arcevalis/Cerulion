@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Util;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Shader;
+namespace Cerulion.Render.OpenGL.Shader;
 
 public class ProgramUniforms
 {

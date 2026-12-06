@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using Xunit;
-using Helion.Util.Configs.Components;
+using Cerulion.Util.Configs.Components;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class VileGhostCompat

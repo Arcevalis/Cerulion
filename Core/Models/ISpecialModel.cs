@@ -1,8 +1,8 @@
-using Helion.World;
-using Helion.World.Special;
+using Cerulion.World;
+using Cerulion.World.Special;
 using System.Text.Json.Serialization;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 [JsonConverter(typeof(SpecialModelConverter))]
 public interface ISpecialModel

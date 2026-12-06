@@ -1,6 +1,6 @@
-﻿using Helion.World.Entities;
+﻿using Cerulion.World.Entities;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public interface IMonsterCounterSpecial
 {

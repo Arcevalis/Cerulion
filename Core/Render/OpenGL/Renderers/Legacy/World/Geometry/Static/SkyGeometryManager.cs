@@ -1,13 +1,13 @@
-﻿using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public class StaticSkyGeometryData
 {

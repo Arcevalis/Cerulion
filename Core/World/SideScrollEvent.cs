@@ -1,7 +1,7 @@
-﻿using Helion.World.Geometry.Sides;
-using Helion.World.Static;
+﻿using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Static;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public readonly struct SideScrollEvent
 {

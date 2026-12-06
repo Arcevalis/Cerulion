@@ -1,7 +1,7 @@
-﻿using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Locator;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
+﻿using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Locator;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
 using NLog;
 using System;
 using System.Diagnostics;
@@ -9,7 +9,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using zdbspSharp;
 
-namespace Helion.Maps.Bsp.Zdbsp;
+namespace Cerulion.Maps.Bsp.Zdbsp;
 
 public class Zdbsp
 {

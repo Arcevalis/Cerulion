@@ -1,29 +1,29 @@
-using Helion.Geometry;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Maps;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Container;
-using Helion.Util.RandomGenerators;
-using Helion.World.Blockmap;
-using Helion.World.Bsp;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Subsectors;
-using Helion.World.Physics.Blockmap;
-using Helion.World.Special.SectorMovement;
-using Helion.World.Special.Specials;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Container;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Blockmap;
+using Cerulion.World.Bsp;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Subsectors;
+using Cerulion.World.Physics.Blockmap;
+using Cerulion.World.Special.SectorMovement;
+using Cerulion.World.Special.Specials;
 using System;
 using System.Runtime.CompilerServices;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Physics;
+namespace Cerulion.World.Physics;
 
 public struct MoveFactor(double moveFactor, double friction)
 {

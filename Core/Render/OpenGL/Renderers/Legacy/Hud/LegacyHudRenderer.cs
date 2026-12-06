@@ -1,23 +1,23 @@
 using System;
 using System.Runtime.CompilerServices;
 using GlmSharp;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Geometry;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Fonts;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Util.Configs;
-using Helion.Util.Profiling.Timers;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Geometry;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Profiling.Timers;
 using OpenTK.Graphics.OpenGL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.Hud;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
 
 public class LegacyHudRenderer : HudRenderer
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 [Flags]
 public enum LineActivationType

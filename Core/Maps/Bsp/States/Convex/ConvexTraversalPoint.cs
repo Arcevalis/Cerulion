@@ -1,7 +1,7 @@
-using Helion.Geometry.Segments;
-using Helion.Maps.Bsp.Geometry;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Bsp.Geometry;
 
-namespace Helion.Maps.Bsp.States.Convex;
+namespace Cerulion.Maps.Bsp.States.Convex;
 
 /// <summary>
 /// A single point which contains information on how the segment was

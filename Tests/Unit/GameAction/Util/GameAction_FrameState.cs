@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
-using Helion.Util.Extensions;
-using Helion.World.Entities;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class GameActions
     {

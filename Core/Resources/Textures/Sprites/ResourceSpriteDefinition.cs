@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Textures.Sprites;
+﻿namespace Cerulion.Resources.Textures.Sprites;
 
 public class ResourceSpriteDefinition
 {

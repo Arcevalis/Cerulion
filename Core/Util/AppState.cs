@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using System.Text.Json;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public class AppState<T>(IAppStateFactory factory, string filePath)
 {

@@ -1,4 +1,4 @@
-﻿namespace Helion.Maps.Udmf;
+﻿namespace Cerulion.Maps.Udmf;
 
 public enum UdmfNamespace
 {
@@ -7,5 +7,5 @@ public enum UdmfNamespace
     Dsda,
     Eternity,
     ZDoom,
-    Helion
+    Cerulion
 }

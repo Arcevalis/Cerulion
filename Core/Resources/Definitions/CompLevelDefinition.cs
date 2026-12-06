@@ -1,9 +1,9 @@
-﻿using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Loggers;
+﻿using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Loggers;
 using System;
 
-namespace Helion.Resources.Definitions;
+namespace Cerulion.Resources.Definitions;
 
 public enum CompLevel
 {
@@ -86,7 +86,7 @@ public class CompLevelDefinition
                 break;
         }
 
-        HelionLog.Info($"Comp level set to {CompLevel}");
+        CerulionLog.Info($"Comp level set to {CompLevel}");
     }
 
     private static void SetBoomCompat(ConfigCompat compat, bool mbf21, bool mbfTelefrag, bool mbfPlayerMovement)

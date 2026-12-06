@@ -1,8 +1,8 @@
-using Helion.Util;
-using Helion.Window;
+using Cerulion.Util;
+using Cerulion.Window;
 using System;
 
-namespace Helion.Layer.EndGame;
+namespace Cerulion.Layer.EndGame;
 
 public partial class EndGameLayer
 {

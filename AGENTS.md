@@ -1,0 +1,154 @@
+# Cerulion Agent Guide
+
+Cerulion is a Doom engine written in C#/.NET 10, a rebranded fork of [Helion](https://github.com/Helion-Engine/Helion)
+(same engine, new identity), GPL-3.0. It is a source port, not a mod: IWADs/PWADs are user-supplied and are not in the repo.
+
+Everything the project owns is `Cerulion` (`Cerulion.*` namespaces, `Cerulion` assembly/executable, `cerulion.*` runtime
+files). The only `Helion` spellings left are third-party identifiers and upstream links. See [Rebranding](#rebranding).
+
+## Orientation
+
+| Area | Where | What lives there |
+|---|---|---|
+| Simulation | `Core/World/` | `WorldBase`/`SinglePlayerWorld`, sectors/lines/sides/subsectors, entities + definitions, physics, blockmap/BSP traversal, specials (`Special/`), save games (`Save/`). |
+| Renderer | `Core/Render/` | OpenGL 3.3: static geometry + dynamic reconciliation, flood-fill portals, 3D sectors, sprites, sky spheres, HUD, transitions, profiling counts. |
+| Resources | `Core/Resources/` | `Wad`/`PK3`/`DirectoryArchive`, `ArchiveCollection`, texture/flat management, definition parsers (DEHACKED, DECORATE, MAPINFO, ZMAPINFO, UMAPINFO, ANIMDEFS, gameconf, …). |
+| Maps | `Core/Maps/` | Doom/Hexen/UDMF parsing, `UdmfMapWriter`, BSP construction (bundled zdbsp-sharp), GL nodes. |
+| Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
+| Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~1745 tests). |
+| Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
+| Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
+| Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
+
+## Build
+
+- Requires the .NET 10 SDK (`global.json`, roll-forward latestMinor); every project targets `net10.0`.
+- `dotnet build` at the repo root builds all four projects through `Cerulion.slnx` and regenerates `assets.pk3`.
+- `Core`/`Client` Release builds set `WarningLevel=0`; use Debug to see warnings. Nullable enabled, unsafe allowed.
+- Root path property is `$(CerulionRootDir)` (`Directory.Build.targets`); use it instead of `..\` in csproj paths.
+- RID-only defines: `LINUX`/`WINDOWS`/`MACOS` exist only with `-r <rid>`; `AOT` only with `-p:AOT=true`. A plain build defines none.
+- Publishing goes to `Publish/<rid>_SelfContained` or `Publish/<rid>_AOT` (gitignored):
+
+```sh
+cd Client
+dotnet publish -c Release -r linux-x64 -p:SelfContainedRelease=true
+dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the target OS
+```
+
+- Native deps are declared in `Client/Client.csproj` (`DirectPInvoke`, `LinkerArg`). Add a new P/Invoke there too or AOT linking breaks.
+- Linux packaging scripts consume the AOT publish: `Scripts/buildAndPackageAppImage.sh` → `Cerulion.AppImage`;
+  `Scripts/buildAndPackageDeb.sh <version>` → `Cerulion-<version>.deb`. `Justfile` wraps build + installs.
+- If Core fails on missing `HelionACS`/`ThreadHandle`, the restore is stale: `dotnet restore`.
+
+## Verify
+
+| Goal | Command | Notes |
+|---|---|---|
+| Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
+| Full test suite | `dotnet test` | ~2.5 min, 1745 tests. Needs `assets.pk3`, so build first if assets changed. |
+| One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
+| One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
+| Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
+| Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
+
+`--no-build` is only safe right after a successful `dotnet build`; editing anything under `Assets/Assets/` requires a
+rebuild so `assets.pk3` (and the copy in `Tests/bin`) is refreshed.
+
+## Test harness
+
+The suite runs the real engine against real maps. Know these three rules before touching it:
+
+1. **One cached world per class.** `WorldAllocator.LoadMap(zip, wad, map, testKey, …)` keeps a single static world keyed by
+   `testKey` (usually `GetType().Name`). Every test in a class reuses it, so state written by one test is visible to the next.
+2. **Order is pinned, not incidental.** `Tests/TestCaseOrdering.cs` sorts test cases by (class, method) and collections by name.
+   xunit otherwise derives order from framework internals, which shifts whenever types are renamed. That used to flip ~12
+   state-dependent tests and produce an infinite loop. Keep the orderer.
+3. **Isolate anything that mutates.** Either reset mutated state in `Dispose`, or pass `cacheWorld: false` to `LoadMap` when a
+   class asserts pristine state (that reloads the map per test; it costs ~0.5 s each, so only use it where needed).
+
+```csharp
+[Collection("GameActions")]                 // required for anything that calls WorldAllocator
+public class MyTests
+{
+    private readonly SinglePlayerWorld World;
+
+    public MyTests() => World = WorldAllocator.LoadMap("Resources/my.zip", "my.WAD", "MAP01", GetType().Name,
+        (world) => { }, IWadType.Doom2, cacheWorld: false);
+}
+```
+
+- Classes that call `WorldAllocator` must be in `[Collection("GameActions")]`; the collection serialises them.
+- Zips under `Tests/Resources/*` are copied to the test output dir and extracted at runtime.
+- Drive the map with `GameActions` helpers (`GetSector`, `GetLine`, `GetEntity`, `EntityCrossLine`, `TickWorld`, …) rather
+  than ad-hoc physics; `TickWorld` with a predicate has a 60 s watchdog and throws instead of hanging.
+- Simulation is 35 tics/second (`Constants.TicksPerSecond`); one `world.Tick()` is one tic.
+- Flaky-looking physics is usually leaked state, not physics: run the test alone, then the class, then the folder, and compare.
+
+## Runtime invariants
+
+- **35 tics/second, single simulation thread.** Rendering interpolates between tics; nothing in `Core` knows about a window.
+- **Static geometry + dynamic state.** The world builds static buffers once and reconciles sector/line changes; sector data
+  changes are tracked with `LineDataTypes`/`SectorDataTypes` flags and `DataChanges`. Anything that changes world geometry must
+  go through the special/`SectorPlane` APIs so reconciliation sees it.
+- **`WorldStatic` is a snapshot of the current world**, not a cache: `WorldStatic.World`, `.DataCache`, `.EntityManager`,
+  `.SoundManager`, `.Frames`, `.Random` plus per-world flags (`IsFastMonsters`, `MissileClip`, `Sector3D`, …) are assigned when a
+  world is constructed. Never store a world-owned object (line, sector, entity, special) in a `static` field: it will outlive
+  its world and silently affect the next map. `A_LineEffect` did exactly that with a shared dummy line; single-use activations
+  then leaked across maps. Per-world state belongs on `WorldBase`, `SpecialManager` or `EntityManager`.
+- **Definitions are per-`ArchiveCollection`**, i.e. per world: `Definitions.EntityFrameTable` etc. are rebuilt when a world
+  loads, and DEHACKED/DECORATE patches are applied to them. Don't cache a `EntityDefinition`, `EntityFrame` or `LineSpecial`
+  across worlds either.
+- **Config** is an INI (`config.ini`) driving `Core/Util/Configs`; keys are dot-separated (`files.directories`). Options UI
+  sections come from `OptionSectionType` (Keys, Mouse, Controller, General, Player, Video, Render, Audio, Hud, Automap, Compat, Misc).
+- **Console commands** are private `[ConsoleCommand("name", "help")]` methods on `partial Client` classes, registered by
+  reflection in `Client.cs`.
+- **User data** lives under `Cerulion` (`Saved Games\Cerulion`, `$XDG_CONFIG_HOME/Cerulion`, `~/Library/Application Support/Cerulion`),
+  or beside the binary in portable mode (`config.ini` present or `-portable`). Logs: `cerulion.log`, `errorlog.txt`.
+
+## Conventions
+
+- Private instance fields use `m_camelCase`. Newer files use file-scoped namespaces, older ones block namespaces; match the file.
+- Match the surrounding style; the codebase uses collection expressions, `DynamicArray`, and `Vec2D/Vec3D` value types heavily.
+- Engine logic in `Core`, presentation/IO in `Client`. If a test needs it, it belongs in `Core`.
+- Keep public surface small; `Core` is the engine and `Client` is a consumer of it.
+- ACS/UDMF feature support is documented in `ACS.md` / `UDMF.md`. Update them when you add support, not after.
+
+## Gotchas
+
+- **Renaming a type changes xunit's order** (see Test harness). If a rename suddenly reddens unrelated tests, suspect shared
+  world state, not your rename.
+- **`assets.pk3` is generated.** It is gitignored; both `Tests` and `Client` post-build targets zip `Assets/Assets` into
+  `bin/.../assets.pk3`. A stale copy makes tests fail in confusing ways (missing sprites/definitions).
+- **UID/entry order matters** inside `assets.pk3` only for duplicate names; the zip is rebuilt from the source tree.
+- **AOT**: any new native call needs `DirectPInvoke` (and `LinkerArg` when linking statically); AOT builds are single-file and
+  cannot cross-compile. `Publish/` is gitignored output.
+- **`$(RuntimeIdentifier)`-only defines** (`LINUX`, `WINDOWS`, `MACOS`) mean `#if` code paths are invisible to a plain build.
+- **The UDMF namespace** token is `cerulion`; `UdmfMap.ParseNamespace` also accepts the legacy `helion` token so pre-rename maps
+  keep loading. Many `Tests/Resources/*.zip` maps still declare `helion`.
+- **Save files record the engine version** (`SaveGameModel.AppVersion`); format changes are not backward compatible.
+- **Benchmark resource** `BenchmarkSuite/Resources/cerulion-castle.zip` must keep its inner `cerulion-castle.wad` name, because the code
+  passes both names to `WorldAllocator.LoadMap`.
+
+## Rebranding
+
+The fork was renamed Helion → Cerulion. Keep it consistent:
+
+- **Do not rename** these third-party/upstream identifiers:
+  - NuGet packages `Helion.HelionACS`, `Helion.ZMusic`, `Helion.GLFW`, `Helion.OpenALSoft`, `Helion.SDLControllerWrapper`.
+  - The `HelionACS` CLR namespace (`using HelionACS;`) and the `HelionACS-native` `DirectPInvoke` entry.
+  - Upstream links (`github.com/Helion-Engine/Helion`, the Doomworld thread) and the GPLv3 attribution in `README.md`.
+  - The legacy `helion` UDMF namespace token accepted in `Core/Maps/Udmf/UdmfMap.cs`.
+- Everything else uses `Cerulion`/`cerulion`: namespaces, `RootNamespace`/`AssemblyName`, MSBuild properties, file names,
+  packaging scripts, CI artifact names, docs.
+- Logo assets are generated from `Assets/Misc/Cerulion.png`: `Client/cerulion.ico` (16–256 px), `Scripts/appImageResources/Cerulion.png`
+  and `Scripts/packageResources/Cerulion.png` (256 px), and the `CerulionIcon.Pixels` RGBA literal (100×100) in
+  `Client/CerulionIcon.cs`. Regenerate all of them on logo change and keep the literal's RGBA byte order.
+- Shipping names: `Cerulion.AppImage`, `Cerulion-<version>.deb`, `Cerulion-<tag>-<rid>_{SelfContained,AOT}.zip` (`.gitignore` matches them).
+
+## Release
+
+1. Bump `AssemblyVersion`/`FileVersion` in `Directory.Build.props`.
+2. Update `RELEASENOTES.md` (it becomes the release body).
+3. Commit, then push a tag. Any tag runs `.github/workflows/Release.yml` (Linux/Windows/macOS matrix, self-contained + AOT,
+   AppImage, GitHub release). `.github/workflows/Nightly.yml` updates the `nightly` tag from `dev`.

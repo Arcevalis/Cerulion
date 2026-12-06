@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Util;
-using static Helion.Util.Assertion.Assert;
-using static Helion.World.Entities.Definition.States.EntityActionFunctions;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Util;
+using static Cerulion.Util.Assertion.Assert;
+using static Cerulion.World.Entities.Definition.States.EntityActionFunctions;
 
-namespace Helion.World.Entities.Definition.States;
+namespace Cerulion.World.Entities.Definition.States;
 
 public class EntityFrame
 {

@@ -1,5 +1,5 @@
 
-namespace Helion.Resources.Definitions.Zdoom;
+namespace Cerulion.Resources.Definitions.Zdoom;
 
 public class SkyboxDefinition
 {

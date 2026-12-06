@@ -1,9 +1,9 @@
-﻿using Helion.Util.Container;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special.SectorMovement;
-using Helion.World.Special.Specials;
+﻿using Cerulion.Util.Container;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special.SectorMovement;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.World.Physics;
+namespace Cerulion.World.Physics;
 
 public sealed partial class PhysicsManager
 {

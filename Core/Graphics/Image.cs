@@ -1,15 +1,15 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics.Palettes;
-using Helion.Resources;
-using Helion.Util.Assertion;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Resources;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
 using SixLabors.ImageSharp.PixelFormats;
 using System;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Graphics;
+namespace Cerulion.Graphics;
 
 
 /// <summary>

@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// A single image in a TextureX data structure.

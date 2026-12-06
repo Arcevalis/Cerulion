@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Compatibility;
+namespace Cerulion.Resources.Definitions.Compatibility;
 
 public class CompatibilityDefinition
 {

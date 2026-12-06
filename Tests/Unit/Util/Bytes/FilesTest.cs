@@ -1,10 +1,10 @@
 using System.IO;
 using FluentAssertions;
-using Helion.Tests.Helpers;
-using Helion.Util.Bytes;
+using Cerulion.Tests.Helpers;
+using Cerulion.Util.Bytes;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Bytes;
+namespace Cerulion.Tests.Unit.Util.Bytes;
 
 public class FilesTest
 {

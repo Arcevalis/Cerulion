@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using Helion.Resources.Definitions.Compatibility.Lines;
-using Helion.Resources.Definitions.Compatibility.Sides;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+using Cerulion.Resources.Definitions.Compatibility.Lines;
+using Cerulion.Resources.Definitions.Compatibility.Sides;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 using NLog;
 
-namespace Helion.Resources.Definitions.Compatibility;
+namespace Cerulion.Resources.Definitions.Compatibility;
 
 public class CompatibilityParser : ParserBase
 {

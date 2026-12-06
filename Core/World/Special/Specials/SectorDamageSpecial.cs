@@ -1,10 +1,10 @@
-using Helion.Maps.Specials;
-using Helion.Models;
-using Helion.World.Entities;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Maps.Specials;
+using Cerulion.Models;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public enum DamageTickOptions
 {

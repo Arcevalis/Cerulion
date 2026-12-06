@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class TeleportHeight

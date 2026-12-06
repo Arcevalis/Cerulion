@@ -6,11 +6,11 @@ using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using GlmSharp;
-using Helion.Geometry.Boxes;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Vectors
+namespace Cerulion.Geometry.Vectors
 {
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     public struct Vec3F(float x, float y, float z)

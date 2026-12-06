@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
-using Helion.Util;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Textures.Animations;
+namespace Cerulion.Resources.Textures.Animations;
 
 /// <summary>
 /// An animation is meant to be a collection of textures that are cycled through

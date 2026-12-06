@@ -1,10 +1,10 @@
-using Helion.Graphics;
-using Helion.Maps.Specials.ZDoom;
+using Cerulion.Graphics;
+using Cerulion.Maps.Specials.ZDoom;
 using System.Collections.Generic;
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Resources.Definitions.Locks;
+namespace Cerulion.Resources.Definitions.Locks;
 
 public class LockDefinitions
 {

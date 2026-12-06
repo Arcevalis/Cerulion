@@ -1,4 +1,4 @@
-namespace Helion.World.Entities.Spawn;
+namespace Cerulion.World.Entities.Spawn;
 
 public enum SpawnLocationType
 {

@@ -1,15 +1,15 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Layer.Options;
-using Helion.Render.Common.Renderers;
-using Helion.Resources;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Extensions;
-using Helion.Window;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Layer.Options;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Window;
 
-namespace Helion.Menus;
+namespace Cerulion.Menus;
 
 public class MouseMenu
 {
@@ -87,7 +87,7 @@ public class MouseMenu
         }
 
         var hover = m_boxList.GetIndex(m_cursorPos, out _);
-        var cursor = hover ? "helion-pointer" : "helion-cursor";
+        var cursor = hover ? "cerulion-pointer" : "cerulion-cursor";
         if (hud.Textures.TryGet(cursor, out var cursorHandle, ResourceNamespace.Graphics))
         {
             var size = hover ? 32 : 24;

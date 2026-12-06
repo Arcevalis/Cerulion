@@ -1,7 +1,7 @@
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Entries;
 using System;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 [Flags]
 public enum MusicPlayerOptions

@@ -1,4 +1,4 @@
-﻿namespace Helion.Graphics.Palettes;
+﻿namespace Cerulion.Graphics.Palettes;
 
 public enum PaletteColor
 {

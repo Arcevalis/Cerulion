@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Util.Consoles.Commands;
+namespace Cerulion.Util.Consoles.Commands;
 
 public class ConsoleCommandArgAttribute : Attribute
 {

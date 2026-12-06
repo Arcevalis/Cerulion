@@ -1,12 +1,12 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.World.Entities.Players;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World.Entities.Players;
 using OpenTK.Windowing.Common;
 using System;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {

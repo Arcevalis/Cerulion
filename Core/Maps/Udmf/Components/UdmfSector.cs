@@ -1,8 +1,8 @@
-﻿using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Util;
+﻿using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Util;
 
-namespace Helion.Maps.Udmf.Components;
+namespace Cerulion.Maps.Udmf.Components;
 
 public class UdmfSector : ISector
 {

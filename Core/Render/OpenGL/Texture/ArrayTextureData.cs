@@ -1,11 +1,11 @@
-﻿using Helion.Util.Assertion;
-using Helion.Util.Container;
+﻿using Cerulion.Util.Assertion;
+using Cerulion.Util.Container;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render.OpenGL.Texture;
+namespace Cerulion.Render.OpenGL.Texture;
 
 internal readonly struct LookupKey(TextureFlags textureFlags, int textureHandle) : IEquatable<LookupKey>
 {

@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public enum RenderDataCollectionMode
 {

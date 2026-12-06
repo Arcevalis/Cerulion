@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.World;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.World;
 
-namespace Helion.Render.Common.Context;
+namespace Cerulion.Render.Common.Context;
 
 public class WorldRenderContext
 {

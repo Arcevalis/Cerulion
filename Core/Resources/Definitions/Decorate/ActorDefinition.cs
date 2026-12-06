@@ -1,9 +1,9 @@
-using Helion.Resources.Definitions.Decorate.Flags;
-using Helion.Resources.Definitions.Decorate.Properties;
-using Helion.Resources.Definitions.Decorate.States;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Resources.Definitions.Decorate.Flags;
+using Cerulion.Resources.Definitions.Decorate.Properties;
+using Cerulion.Resources.Definitions.Decorate.States;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Decorate;
+namespace Cerulion.Resources.Definitions.Decorate;
 
 public class ActorDefinition
 {

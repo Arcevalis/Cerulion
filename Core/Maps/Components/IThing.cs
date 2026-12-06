@@ -1,9 +1,9 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
 
-namespace Helion.Maps.Components;
+namespace Cerulion.Maps.Components;
 
 /// <summary>
 /// Represents an entity in a map.

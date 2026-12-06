@@ -1,11 +1,11 @@
-﻿using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
-using Helion.Util.Loggers;
+﻿using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
+using Cerulion.Util.Loggers;
 using System;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public class RenderWorldDataPool
 {
@@ -68,7 +68,7 @@ public class RenderWorldDataPool
     [Conditional("DEBUG")]
     public void LogExhaustion()
     {
-        HelionLog.Debug($"RenderWorldDataPool exhausted. Consider increasing the size. {UseCount}");
+        CerulionLog.Debug($"RenderWorldDataPool exhausted. Consider increasing the size. {UseCount}");
     }
 }
 

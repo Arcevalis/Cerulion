@@ -1,9 +1,9 @@
-using Helion.Resources.Definitions.Language;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Definitions.Language;
+using Cerulion.Util.Extensions;
 using System;
 using System.Text.RegularExpressions;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public static class MapInfoDefExtensions
 {

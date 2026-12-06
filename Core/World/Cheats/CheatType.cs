@@ -1,4 +1,4 @@
-namespace Helion.World.Cheats;
+namespace Cerulion.World.Cheats;
 
 public enum CheatType
 {

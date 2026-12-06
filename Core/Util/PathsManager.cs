@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Parser;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Parser;
 using Microsoft.Win32;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 /// <summary>
 /// Manages folders for assets, user data/configs, WADs, except for any paths listed in the config.
@@ -23,7 +23,7 @@ public class PathsManager
     private readonly List<string> m_wadCommonFolders;
 
     /// <summary>
-    /// The working directory when Helion was launched
+    /// The working directory when Cerulion was launched
     /// </summary>
     public string LaunchFolder => m_workingDirectory;
 
@@ -39,7 +39,7 @@ public class PathsManager
     public string GlobalDataFolder => m_globalDataFolder;
 
     /// <summary>
-    /// Helion's folder as well as its resource folder on Linux
+    /// Cerulion's folder as well as its resource folder on Linux
     /// </summary>
     public List<string> ApplicationFolders => m_applicationFolders;
 
@@ -104,20 +104,20 @@ public class PathsManager
             // There are three folder structures we'll consider on Linux:
             //
             // 1. Everything in one folder, just like on Windows.
-            //    On Linux this would be e.g. `/opt/Helion` or some random folder created by the user.
+            //    On Linux this would be e.g. `/opt/Cerulion` or some random folder created by the user.
             //    No special behavior is needed here, we added that path above.
             //
             // 2. Installed according to the Filesystem Hierarchy Standard.
-            //    The executable goes in `/usr/bin` and assets go in `/usr/share/Helion`.
-            //    We'll add a fallback path `/opt/Helion` to handle legacy package recipes
+            //    The executable goes in `/usr/bin` and assets go in `/usr/share/Cerulion`.
+            //    We'll add a fallback path `/opt/Cerulion` to handle legacy package recipes
             //    where the assets were there but the executable was in `/usr/bin`.
             //
             // 3. In an AppImage/FlatPak. The FHS is still followed here except relative to the package's mount point.
-            const string LinuxFhsResourcesPath = "/usr/share/Helion";
-            const string LinuxLegacyResourcesPath = "/opt/Helion";
+            const string LinuxFhsResourcesPath = "/usr/share/Cerulion";
+            const string LinuxLegacyResourcesPath = "/opt/Cerulion";
 
             // For AppImage, the package's filesystem will be mounted in `/tmp/.mount_<app>-<random>`,
-            // and for FlatPak in `/app` (from Helion's perspective).
+            // and for FlatPak in `/app` (from Cerulion's perspective).
             // Relative paths are used here (the executable's directory would be `<mount>/usr/bin`).
             if (Environment.GetEnvironmentVariable("APPIMAGE") != null
                 || Environment.GetEnvironmentVariable("FLATPAK_ID") != null)
@@ -126,7 +126,7 @@ public class PathsManager
                 m_applicationFolders.Add(StandardizePath(Path.Join(AppContext.BaseDirectory, "../..", LinuxFhsResourcesPath)));
             }
             // Otherwise, add the FHS resources path. The executable's directory still comes first,
-            // in the case that there's both a user and system Helion installation.
+            // in the case that there's both a user and system Cerulion installation.
             else
             {
                 m_applicationFolders.Add(StandardizePath(LinuxFhsResourcesPath));
@@ -147,7 +147,7 @@ public class PathsManager
     /// <list type="bullet">
     /// <item>launch directory</item>
     /// <item>user config folders (relative to the user data folder)</item>
-    /// <item>Helion application folders</item>
+    /// <item>Cerulion application folders</item>
     /// <item>WAD envvar folders (e.g. DOOMWADDIR)</item>
     /// <item>DOOM install/common folders (e.g. Steam), if enabled in the config</item>
     /// </list>
@@ -177,21 +177,21 @@ public class PathsManager
 
         string? folder = null;
 
-        // on Windows, use "~/Saved Games/Helion"
+        // on Windows, use "~/Saved Games/Cerulion"
         if (OperatingSystem.IsWindows())
         {
             var registrySavedGamesFolder = (string?)Registry.GetValue(WindowsShellFoldersKey, WindowsSavedGamesFolderGuid, null);
             if (registrySavedGamesFolder != null)
-                folder = Path.Combine(registrySavedGamesFolder, "Helion");
+                folder = Path.Combine(registrySavedGamesFolder, "Cerulion");
             else
             {
                 var userDir = Environment.GetEnvironmentVariable("USERPROFILE");
                 if (userDir != null)
-                    folder = Path.Combine(userDir, "Saved Games", "Helion");
+                    folder = Path.Combine(userDir, "Saved Games", "Cerulion");
             }
         }
 
-        // On Linux, default to "$XDG_CONFIG_HOME/Helion"
+        // On Linux, default to "$XDG_CONFIG_HOME/Cerulion"
         else if (OperatingSystem.IsLinux())
         {
             var configHome = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
@@ -205,11 +205,11 @@ public class PathsManager
             if (!string.IsNullOrWhiteSpace(configHome))
             {
                 // previous versions used a lowercase folder, continue using them if they exist
-                string legacyFolder = Path.Combine(configHome, "helion");
+                string legacyFolder = Path.Combine(configHome, "cerulion");
                 if (Path.Exists(legacyFolder))
                     folder = legacyFolder;
                 else
-                    folder = Path.Combine(configHome, "Helion");
+                    folder = Path.Combine(configHome, "Cerulion");
             }
         }
 
@@ -218,7 +218,7 @@ public class PathsManager
             var configHome = Environment.GetEnvironmentVariable("HOME");
             if (!string.IsNullOrWhiteSpace(configHome))
             {
-                folder = Path.Combine(configHome, "Library/Application Support/Helion");
+                folder = Path.Combine(configHome, "Library/Application Support/Cerulion");
             }
             
         }

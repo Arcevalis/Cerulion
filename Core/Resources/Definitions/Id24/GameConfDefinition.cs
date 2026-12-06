@@ -1,6 +1,6 @@
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Util.SerializationContexts;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Util.SerializationContexts;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace Helion.Resources.Definitions.Id24;
+namespace Cerulion.Resources.Definitions.Id24;
 
 /// <summary>
 /// ID24 GAMECONF lump. Contains descriptive metadata, compatibility/feature info, WAD dependencies, and sprite translations.

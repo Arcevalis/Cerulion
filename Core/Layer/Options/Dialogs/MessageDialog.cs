@@ -1,10 +1,10 @@
-﻿using Helion.Graphics;
-using Helion.Render.Common.Renderers;
-using Helion.Strings;
-using Helion.Util.Configs.Components;
+﻿using Cerulion.Graphics;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Strings;
+using Cerulion.Util.Configs.Components;
 using System.Collections.Generic;
 
-namespace Helion.Layer.Options.Dialogs;
+namespace Cerulion.Layer.Options.Dialogs;
 
 internal sealed class MessageDialog(ConfigWindow config, string title, IList<string> message, string? acceptButton, string? cancelButton)
     : DialogBase(config, acceptButton, cancelButton)

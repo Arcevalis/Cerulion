@@ -1,8 +1,8 @@
-﻿namespace Helion.Tests.Unit.Dehacked;
+﻿namespace Cerulion.Tests.Unit.Dehacked;
 
 using FluentAssertions;
 using Xunit;
-using Helion.Dehacked;
+using Cerulion.Dehacked;
 
 public class DehackedSound
 {

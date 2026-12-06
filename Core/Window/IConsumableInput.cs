@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Vectors;
-using Helion.Util.Configs.Impl;
-using Helion.Window.Input;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Window.Input;
 
-namespace Helion.Window;
+namespace Cerulion.Window;
 
 /// <summary>
 /// Input that can be 'consumed' which means once read, it will always return

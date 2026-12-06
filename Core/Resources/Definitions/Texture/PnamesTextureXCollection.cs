@@ -1,10 +1,10 @@
-using Helion.Resources.Archives.Entries;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util.Extensions;
 using NLog;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// Holds references to pnames and texture1/2/3 definition entries.

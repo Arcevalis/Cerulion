@@ -1,7 +1,7 @@
 ﻿using System;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Util;
+namespace Cerulion.Render.OpenGL.Util;
 
 public readonly unsafe struct GLMappedBuffer<T> where T : struct
 {

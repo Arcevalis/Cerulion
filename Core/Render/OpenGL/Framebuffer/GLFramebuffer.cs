@@ -1,12 +1,12 @@
-﻿using Helion.Geometry;
-using Helion.Render.OpenGL.Textures;
-using Helion.Render.OpenGL.Util;
+﻿using Cerulion.Geometry;
+using Cerulion.Render.OpenGL.Textures;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Framebuffer;
+namespace Cerulion.Render.OpenGL.Framebuffer;
 
 public enum GLFrameBufferOptions
 {

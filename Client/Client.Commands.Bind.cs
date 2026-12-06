@@ -1,14 +1,14 @@
-﻿using Helion.Util.Consoles.Commands;
-using Helion.Util.Consoles;
-using Helion.Window.Input;
+﻿using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Consoles;
+using Cerulion.Window.Input;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System;
-using Helion.Util;
-using Helion.Util.Loggers;
+using Cerulion.Util;
+using Cerulion.Util.Loggers;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {
@@ -70,14 +70,14 @@ public partial class Client
         if (args.Args.Count == 1)
         {
             if (!m_config.Keys.Remove(inputKey.Value))
-                HelionLog.Error($"{inputKey} has no commands");
+                CerulionLog.Error($"{inputKey} has no commands");
             return;
         }
 
         string command = args.Args[1];
         bool removed = m_config.Keys.Remove(inputKey.Value, command);
         if (!removed)
-            HelionLog.Error($"{inputKey} does not have ${command}");
+            CerulionLog.Error($"{inputKey} does not have ${command}");
     }
 
     [ConsoleCommand("inputkeys", "List all input keys")]
@@ -94,7 +94,7 @@ public partial class Client
     {
         var inputCommands = GetAvailableInputCommands();
         foreach (var inputCommand in inputCommands)
-            HelionLog.Info(inputCommand);
+            CerulionLog.Info(inputCommand);
     }
 
     private static bool GetInputKey(string key, [NotNullWhen(true)] out Key? inputKey)
@@ -102,8 +102,8 @@ public partial class Client
         if (!Enum.TryParse(typeof(Key), key, true, out var parsedKey) || parsedKey == null)
         {
             inputKey = null;
-            HelionLog.Error($"Invalid key: {key}");
-            HelionLog.Info("Use inputkeys to view all available keys");
+            CerulionLog.Error($"Invalid key: {key}");
+            CerulionLog.Info("Use inputkeys to view all available keys");
             return false;
         }
 
@@ -119,8 +119,8 @@ public partial class Client
 
     private void LogKeyBindings()
     {
-        HelionLog.Info("Key bindings");
+        CerulionLog.Info("Key bindings");
         foreach (var item in m_config.Keys.GetKeyMapping())
-            HelionLog.Info($"{item.Key}: {item.Command}");
+            CerulionLog.Info($"{item.Key}: {item.Command}");
     }
 }

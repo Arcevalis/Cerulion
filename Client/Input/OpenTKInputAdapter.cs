@@ -1,7 +1,7 @@
-using Helion.Window.Input;
+using Cerulion.Window.Input;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-namespace Helion.Client.Input;
+namespace Cerulion.Client.Input;
 
 /// <summary>
 /// A helper class for converting OpenTK input to our input.

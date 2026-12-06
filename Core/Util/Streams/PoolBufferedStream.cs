@@ -2,7 +2,7 @@
 using System.Buffers;
 using System.IO;
 
-namespace Helion.Util.Streams;
+namespace Cerulion.Util.Streams;
 
 public sealed class PoolBufferedStream(Stream stream, int bufferSize = 81920) : Stream
 {

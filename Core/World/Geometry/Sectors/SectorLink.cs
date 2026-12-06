@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 [Flags]
 public enum SectorLinkFlags

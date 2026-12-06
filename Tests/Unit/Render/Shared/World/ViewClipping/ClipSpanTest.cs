@@ -1,8 +1,8 @@
 using FluentAssertions;
-using Helion.Render.OpenGL.Shared.World.ViewClipping;
+using Cerulion.Render.OpenGL.Shared.World.ViewClipping;
 using Xunit;
 
-namespace Helion.Tests.Unit.Render.Shared.World.ViewClipping;
+namespace Cerulion.Tests.Unit.Render.Shared.World.ViewClipping;
 
 public class ClipSpanTest
 {

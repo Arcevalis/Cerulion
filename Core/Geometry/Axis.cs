@@ -1,4 +1,4 @@
-namespace Helion.Geometry;
+namespace Cerulion.Geometry;
 
 public enum Axis2D
 {

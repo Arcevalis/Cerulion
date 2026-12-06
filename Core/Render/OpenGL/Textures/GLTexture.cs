@@ -1,7 +1,7 @@
 ﻿using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 public abstract class GLTexture : IDisposable
 {

@@ -1,6 +1,6 @@
-﻿using Helion.Util.Profiling.Timers;
+﻿using Cerulion.Util.Profiling.Timers;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 public interface IProfilerRenderCounts
 {

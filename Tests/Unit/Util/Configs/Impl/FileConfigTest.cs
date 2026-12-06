@@ -1,11 +1,11 @@
 using System.IO;
 using System.Linq;
 using FluentAssertions;
-using Helion.Util.Configs.Impl;
-using Helion.Window.Input;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Window.Input;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Configs.Impl;
+namespace Cerulion.Tests.Unit.Util.Configs.Impl;
 
 public class FileConfigTest
 {

@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct EntityBoxModel
 {

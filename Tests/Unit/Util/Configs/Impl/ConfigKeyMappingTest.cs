@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using FluentAssertions;
-using Helion.Util;
-using Helion.Util.Configs.Impl;
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using NSubstitute;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Configs.Impl;
+namespace Cerulion.Tests.Unit.Util.Configs.Impl;
 
 public class ConfigKeyMappingTest
 {

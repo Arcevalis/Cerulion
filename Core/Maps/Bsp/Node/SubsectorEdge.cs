@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Maps.Bsp.States.Convex;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.States.Convex;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Node;
+namespace Cerulion.Maps.Bsp.Node;
 
 /// <summary>
 /// An edge of a subsector, or better put: a segment on the edge of a

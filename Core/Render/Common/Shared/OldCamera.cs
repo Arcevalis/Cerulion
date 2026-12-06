@@ -1,9 +1,9 @@
 using System;
 using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Util;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
 
-namespace Helion.Render.OpenGL.Shared;
+namespace Cerulion.Render.OpenGL.Shared;
 
 /// <summary>
 /// Represents a camera as a point in some world, while also supporting

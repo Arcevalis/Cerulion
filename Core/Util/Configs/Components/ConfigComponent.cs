@@ -1,5 +1,5 @@
-using Helion.Util.Configs.Values;
+using Cerulion.Util.Configs.Values;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public record ConfigComponent(string Path, ConfigInfoAttribute Attribute, IConfigValue Value);

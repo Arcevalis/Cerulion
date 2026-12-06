@@ -1,13 +1,13 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.IWad;
-using Helion.World.Cheats;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     [Collection("GameActions")]
     public partial class Physics : IDisposable
@@ -29,7 +29,8 @@ namespace Helion.Tests.Unit.GameAction
 
         public Physics()
         {
-            World = WorldAllocator.LoadMap(ResourceZip, "physics.WAD", MapName, GetType().Name, WorldInit, IWadType.Doom2);
+            World = WorldAllocator.LoadMap(ResourceZip, "physics.WAD", MapName, GetType().Name, WorldInit, IWadType.Doom2,
+                cacheWorld: false);
             World.Config.Hud.MoveBob.Set(0);
             World.Config.Hud.ViewBob.Set(0);
             World.Config.Hud.WeaponBob.Set(0);

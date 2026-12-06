@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
-using Helion.World;
+using Cerulion.World;
 using System;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public static partial class GameActions
 {

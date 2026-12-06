@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public interface IAppState { }
 

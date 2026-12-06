@@ -1,6 +1,6 @@
-﻿using Helion.Render.OpenGL.Shader;
+﻿using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public class StaticTransparentShader : StaticShader
 {

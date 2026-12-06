@@ -1,7 +1,7 @@
-﻿using Helion.Render.OpenGL.Texture;
+﻿using Cerulion.Render.OpenGL.Texture;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public class GeometryTextureLookup(IArrayTextureLookup arrayTextureLookup)
 {

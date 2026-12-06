@@ -1,7 +1,7 @@
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
-using Helion.World.Entities.Players;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
+using Cerulion.World.Entities.Players;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
@@ -9,7 +9,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Helion.Resources.Definitions.Language;
+namespace Cerulion.Resources.Definitions.Language;
 
 public class LanguageDefinition
 {

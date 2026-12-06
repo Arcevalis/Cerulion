@@ -1,9 +1,9 @@
-using Helion.Graphics;
-using Helion.Render.Common.Renderers;
-using Helion.Util.Timing;
-using Helion.Window;
+using Cerulion.Graphics;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
 
-namespace Helion.Layer.Images;
+namespace Cerulion.Layer.Images;
 
 public class ImageLayer : IGameLayer
 {

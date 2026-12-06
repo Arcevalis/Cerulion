@@ -1,14 +1,14 @@
-﻿using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+﻿using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Resources.Definitions.Retro;
+namespace Cerulion.Resources.Definitions.Retro;
 
 // BRGHTMAPS lump from Doom Retro. Also support by Woof
 public class RetroBrightmapsDefinition

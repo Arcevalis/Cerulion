@@ -1,10 +1,10 @@
-﻿namespace Helion.Util.Configs.Components;
+﻿namespace Cerulion.Util.Configs.Components;
 
-using Helion.Geometry.Vectors;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using static Helion.Util.Configs.Values.ConfigFilters;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using static Cerulion.Util.Configs.Values.ConfigFilters;
 
 public enum GyroTurnAxis
 {

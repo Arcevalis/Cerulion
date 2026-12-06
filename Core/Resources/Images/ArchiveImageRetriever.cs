@@ -1,18 +1,18 @@
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Texture;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Texture;
 using NLog;
 using SixLabors.ImageSharp.PixelFormats;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Image = Helion.Graphics.Image;
+using Image = Cerulion.Graphics.Image;
 
-namespace Helion.Resources.Images;
+namespace Cerulion.Resources.Images;
 
 /// <summary>
 /// Performs image retrieval from an archive collection.
@@ -201,9 +201,9 @@ public class ArchiveImageRetriever(ArchiveCollection archiveCollection, bool fin
             return Math.Max(0, height - y - 1);
     }
 
-    // Forces helion graphics like the options background, and brightmaps, to always be true color
+    // Forces cerulion graphics like the options background, and brightmaps, to always be true color
     private static bool AlwaysTrueColor(Entry entry) =>
-        entry.Path.Name.StartsWith("helion", StringComparison.Ordinal) || entry.Namespace == ResourceNamespace.Brightmaps;
+        entry.Path.Name.StartsWith("cerulion", StringComparison.Ordinal) || entry.Namespace == ResourceNamespace.Brightmaps;
 
     private Image? ImageFromEntry(Entry entry, bool cacheEntry = true, GetImageOptions options = GetImageOptions.Default, byte[]? colorTranslation = null)
     {

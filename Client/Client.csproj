@@ -3,10 +3,10 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>false</UseWindowsForms>
-    <RootNamespace>Helion.Client</RootNamespace>
+    <RootNamespace>Cerulion.Client</RootNamespace>
 
-    <AssemblyName>Helion</AssemblyName>
-    <ApplicationIcon>helion.ico</ApplicationIcon>
+    <AssemblyName>Cerulion</AssemblyName>
+    <ApplicationIcon>cerulion.ico</ApplicationIcon>
 
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
   </PropertyGroup>
@@ -154,8 +154,8 @@
   <ItemGroup>
     <None Remove="SoundFonts\*" />
 
-    <Content Include="helion.ico" Link="%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
-    <Content Include="$(HelionRootDir)Assets\Documentation\README.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="cerulion.ico" Link="%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
+    <Content Include="$(CerulionRootDir)Assets\Documentation\README.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="$(ProjectDir)SoundFonts\*" Link="SoundFonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
@@ -165,20 +165,20 @@
 
   <Target Name="SetPublishDir" BeforeTargets="Build">
     <PropertyGroup>
-      <PublishDir Condition="'$(SelfContainedRelease)' == 'true'">$(HelionRootDir)\Publish\$(RuntimeIdentifier)_SelfContained\</PublishDir>
-      <PublishDir Condition="'$(PublishAot)' == 'true'">$(HelionRootDir)\Publish\$(RuntimeIdentifier)_AOT\</PublishDir>
-      <PublishDir Condition="'$(SelfContainedRelease)' != 'true' AND '$(PublishAot)' != 'true'">$(HelionRootDir)\Publish\$(RuntimeIdentifier)\</PublishDir>
+      <PublishDir Condition="'$(SelfContainedRelease)' == 'true'">$(CerulionRootDir)\Publish\$(RuntimeIdentifier)_SelfContained\</PublishDir>
+      <PublishDir Condition="'$(PublishAot)' == 'true'">$(CerulionRootDir)\Publish\$(RuntimeIdentifier)_AOT\</PublishDir>
+      <PublishDir Condition="'$(SelfContainedRelease)' != 'true' AND '$(PublishAot)' != 'true'">$(CerulionRootDir)\Publish\$(RuntimeIdentifier)\</PublishDir>
     </PropertyGroup>
   </Target>
 
   <Target Name="GetAssetsIncludeFiles">
     <ItemGroup>
-      <AssetSources Include="$(HelionRootDir)Assets\Assets\**\*" />
+      <AssetSources Include="$(CerulionRootDir)Assets\Assets\**\*" />
     </ItemGroup>
   </Target>
 
   <Target Name="MakeAssetsFile" AfterTargets="Build" DependsOnTargets="GetAssetsIncludeFiles" Inputs="@(AssetSources)" Outputs="$(TargetDir)\assets.pk3">
-    <ZipDirectory SourceDirectory="$(HelionRootDir)Assets\Assets" DestinationFile="$(TargetDir)\assets.pk3" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(CerulionRootDir)Assets\Assets" DestinationFile="$(TargetDir)\assets.pk3" Overwrite="true" />
   </Target>
 
   <Target Name="CopyAssetsFileAfterPublish" AfterTargets="Publish" Inputs="$(TargetDir)\assets.pk3" Outputs="$(PublishDir)\assets.pk3">

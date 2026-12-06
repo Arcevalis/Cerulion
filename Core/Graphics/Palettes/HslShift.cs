@@ -1,4 +1,4 @@
-﻿namespace Helion.Graphics.Palettes;
+﻿namespace Cerulion.Graphics.Palettes;
 
 readonly struct HslShift(double? h, double? s, double? l, double addL)
 {

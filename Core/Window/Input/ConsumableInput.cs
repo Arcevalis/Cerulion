@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Vectors;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Window.Input;
+namespace Cerulion.Window.Input;
 
 public class ConsumableInput : IConsumableInput
 {

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Helion.Graphics.Palettes;
-using Helion.Maps.Specials;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.World.Entities.Definition.Properties.Components;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps.Specials;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.World.Entities.Definition.Properties.Components;
 
-namespace Helion.World.Entities.Definition.Properties;
+namespace Cerulion.World.Entities.Definition.Properties;
 
 public class EntityProperties
 {

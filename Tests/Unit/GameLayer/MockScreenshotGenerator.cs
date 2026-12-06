@@ -1,8 +1,8 @@
-﻿using Helion.Graphics;
-using Helion.Util;
+﻿using Cerulion.Graphics;
+using Cerulion.Util;
 using System.IO;
 
-namespace Helion.Tests.Unit.GameLayer;
+namespace Cerulion.Tests.Unit.GameLayer;
 
 public class MockScreenshotGenerator : IScreenshotGenerator
 {

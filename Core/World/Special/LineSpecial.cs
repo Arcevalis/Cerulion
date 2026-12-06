@@ -1,17 +1,17 @@
-using Helion.Maps;
-using Helion.Maps.Hexen.Components;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Definitions.Locks;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Physics;
+using Cerulion.Maps;
+using Cerulion.Maps.Hexen.Components;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Definitions.Locks;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Physics;
 using System.Diagnostics;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 /// <summary>
 /// Represents a line special.

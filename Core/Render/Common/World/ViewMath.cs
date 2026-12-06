@@ -1,8 +1,8 @@
 using GlmSharp;
-using Helion.Render.Common.Context;
-using Helion.Util;
+using Cerulion.Render.Common.Context;
+using Cerulion.Util;
 
-namespace Helion.Render.Common.World;
+namespace Cerulion.Render.Common.World;
 
 public static class ViewMath
 {

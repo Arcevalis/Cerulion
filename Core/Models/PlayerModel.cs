@@ -1,7 +1,7 @@
-using Helion.World.Entities.Players;
+using Cerulion.World.Entities.Players;
 using System.Collections.Generic;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public class PlayerModel : EntityModel
 {

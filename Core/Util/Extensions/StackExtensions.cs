@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helion.Util.Extensions;
+namespace Cerulion.Util.Extensions;
 
 /// <summary>
 /// A series of helper functions for a stack object.

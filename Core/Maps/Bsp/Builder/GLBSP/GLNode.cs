@@ -1,7 +1,7 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
 
-namespace Helion.Maps.Bsp.Builder.GLBSP;
+namespace Cerulion.Maps.Bsp.Builder.GLBSP;
 
 public struct GLNode
 {

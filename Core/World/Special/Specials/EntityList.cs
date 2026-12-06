@@ -1,9 +1,9 @@
-﻿using Helion.Util.Container;
-using Helion.World.Entities;
+﻿using Cerulion.Util.Container;
+using Cerulion.World.Entities;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 internal ref struct EntityList
 {

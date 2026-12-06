@@ -1,4 +1,4 @@
-namespace Helion.Maps.Hexen;
+namespace Cerulion.Maps.Hexen;
 
 /// <summary>
 /// Describes how a special is activated.

@@ -1,4 +1,4 @@
-namespace Helion.Util.Configs.Values;
+namespace Cerulion.Util.Configs.Values;
 
 /// <summary>
 /// A result where non-zero means failure.

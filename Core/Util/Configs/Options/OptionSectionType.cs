@@ -1,4 +1,4 @@
-﻿namespace Helion.Util.Configs.Options;
+﻿namespace Cerulion.Util.Configs.Options;
 
 // Ordered by which should be shown on pages before others. Lower enum
 // values are shown before higher enum values when rendering.

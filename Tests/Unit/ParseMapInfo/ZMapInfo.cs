@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Definitions.MapInfo;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Definitions.MapInfo;
 using Xunit;
 
-namespace Helion.Tests.Unit.ParseMapInfo;
+namespace Cerulion.Tests.Unit.ParseMapInfo;
 
 public class ZMapInfo
 {

@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States;
+namespace Cerulion.Maps.Bsp.States;
 
 /// <summary>
 /// All the states the BSP builder can be in.

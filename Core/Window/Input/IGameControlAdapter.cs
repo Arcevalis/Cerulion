@@ -1,7 +1,7 @@
-﻿namespace Helion.Window.Input;
+﻿namespace Cerulion.Window.Input;
 
-using Helion.Audio.Sounds;
-using Helion.Geometry.Vectors;
+using Cerulion.Audio.Sounds;
+using Cerulion.Geometry.Vectors;
 using System;
 
 public enum GyroAxis

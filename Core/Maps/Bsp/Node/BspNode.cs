@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Maps.Bsp.Geometry;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Maps.Bsp.Geometry;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Node;
+namespace Cerulion.Maps.Bsp.Node;
 
 /// <summary>
 /// A node in a BSP tree.

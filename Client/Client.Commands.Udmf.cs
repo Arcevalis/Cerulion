@@ -1,10 +1,10 @@
-﻿using Helion.Util.Consoles.Commands;
-using Helion.Util.Consoles;
-using Helion.Maps.Udmf;
+﻿using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Consoles;
+using Cerulion.Maps.Udmf;
 using System;
 using System.IO;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {

@@ -1,16 +1,16 @@
 ﻿using FluentAssertions;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.IWad;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using System;
 using Xunit;
-using Helion.Util.Configs.Components;
+using Cerulion.Util.Configs.Components;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class BoomTelefrag : IDisposable

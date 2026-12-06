@@ -2,19 +2,19 @@
 using System.Globalization;
 using System.Linq;
 using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     [Collection("GameActions")]
     public class Monsters : IDisposable
@@ -135,7 +135,8 @@ namespace Helion.Tests.Unit.GameAction
 
         public Monsters()
         {
-            World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, WorldInit, IWadType.Doom2);
+            World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, WorldInit, IWadType.Doom2,
+                cacheWorld: false);
         }
 
         public void Dispose()

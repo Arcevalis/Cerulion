@@ -1,10 +1,10 @@
 using System;
 using FluentAssertions;
-using Helion.Util.Assertion;
+using Cerulion.Util.Assertion;
 using Xunit;
-using HelionAssert = Helion.Util.Assertion;
+using CerulionAssert = Cerulion.Util.Assertion;
 
-namespace Helion.Tests.Unit.Util.Assertion;
+namespace Cerulion.Tests.Unit.Util.Assertion;
 
 public class AssertionTest
 {
@@ -14,28 +14,28 @@ public class AssertionTest
     [Fact(DisplayName = "Fail assertion throws exception")]
     public void CanFail()
     {
-        Action a = () => HelionAssert.Assert.Fail(Reason);
+        Action a = () => CerulionAssert.Assert.Fail(Reason);
         a.Should().Throw<AssertionException>().WithMessage(Reason);
     }
 
     [Fact(DisplayName = "Precondition assertion throws exception")]
     public void PreconditionFailsCorrectly()
     {
-        Action a = () => HelionAssert.Assert.Precondition(false, Reason);
+        Action a = () => CerulionAssert.Assert.Precondition(false, Reason);
         a.Should().Throw<AssertionException>().WithMessage(Reason);
     }
 
     [Fact(DisplayName = "Invariant assertion throws exception")]
     public void InvariantFailsCorrectly()
     {
-        Action a = () => HelionAssert.Assert.Invariant(false, Reason);
+        Action a = () => CerulionAssert.Assert.Invariant(false, Reason);
         a.Should().Throw<AssertionException>().WithMessage(Reason);
     }
 
     [Fact(DisplayName = "Postcondition assertion throws exception")]
     public void PostconditionFailsCorrectly()
     {
-        Action a = () => HelionAssert.Assert.Postcondition(false, Reason);
+        Action a = () => CerulionAssert.Assert.Postcondition(false, Reason);
         a.Should().Throw<AssertionException>().WithMessage(Reason);
     }
 
@@ -44,7 +44,7 @@ public class AssertionTest
     public void FailToDisposeFailsCorrectly()
     {
         string obj = "hi";
-        Action a = () => HelionAssert.Assert.FailedToDispose(obj);
+        Action a = () => CerulionAssert.Assert.FailedToDispose(obj);
         a.Should().Throw<AssertionException>().WithMessage($"Forgot to dispose {obj.GetType().FullName}, finalizer run when it should not have");
     }
 #endif
@@ -52,19 +52,19 @@ public class AssertionTest
     [Fact(DisplayName = "Precondition does not throw when the precondition is true")]
     public void PreconditionNoThrow()
     {
-        HelionAssert.Assert.Precondition(true, Reason);
+        CerulionAssert.Assert.Precondition(true, Reason);
     }
 
     [Fact(DisplayName = "Invariant does not throw when the invariant is true")]
     public void InvariantNoThrow()
     {
-        HelionAssert.Assert.Invariant(true, Reason);
+        CerulionAssert.Assert.Invariant(true, Reason);
     }
 
     [Fact(DisplayName = "Postcondition does not throw when the postcondition is true")]
     public void PostconditionNoThrow()
     {
-        HelionAssert.Assert.Postcondition(true, Reason);
+        CerulionAssert.Assert.Postcondition(true, Reason);
     }
 #endif
 }

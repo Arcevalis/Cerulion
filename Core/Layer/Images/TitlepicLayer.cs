@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Helion.Audio;
-using Helion.Graphics;
-using Helion.Render.Common.Renderers;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.Window;
+using Cerulion.Audio;
+using Cerulion.Graphics;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
 
-namespace Helion.Layer.Images;
+namespace Cerulion.Layer.Images;
 
 public class TitlepicLayer : IGameLayer
 {

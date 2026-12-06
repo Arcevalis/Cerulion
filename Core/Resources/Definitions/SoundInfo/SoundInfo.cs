@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Resources.Definitions.SoundInfo;
+namespace Cerulion.Resources.Definitions.SoundInfo;
 
 public class SoundInfo
 {

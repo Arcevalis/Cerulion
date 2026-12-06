@@ -1,9 +1,9 @@
-﻿using Helion.Geometry.Segments;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Geometry.Segments;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
 using System;
 
-namespace Helion.World.Blockmap;
+namespace Cerulion.World.Blockmap;
 
 public struct BlockLine(int blockIndex, in Seg2D segment, Line line, bool oneSided, Sector frontSector, Sector? backSector) : IComparable<BlockLine>
 {

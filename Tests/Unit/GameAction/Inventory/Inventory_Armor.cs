@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
-using Helion.World;
-using Helion.World.Cheats;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
+using Cerulion.World;
+using Cerulion.World.Cheats;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Inventory
     {

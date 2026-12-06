@@ -1,6 +1,6 @@
-using Helion.Maps.Bsp.Node;
+using Cerulion.Maps.Bsp.Node;
 
-namespace Helion.Maps.Bsp;
+namespace Cerulion.Maps.Bsp;
 
 public interface IBspBuilder
 {

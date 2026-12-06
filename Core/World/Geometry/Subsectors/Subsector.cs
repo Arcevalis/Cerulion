@@ -1,8 +1,8 @@
-using Helion.Geometry.Boxes;
-using Helion.World.Geometry.Sectors;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Boxes;
+using Cerulion.World.Geometry.Sectors;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Geometry.Subsectors;
+namespace Cerulion.World.Geometry.Subsectors;
 
 public class Subsector
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Helion.Util.Parser;
+using Cerulion.Util.Parser;
 
-namespace Helion.Resources.Definitions.Compatibility;
+namespace Cerulion.Resources.Definitions.Compatibility;
 
 public class OptionsModel
 {

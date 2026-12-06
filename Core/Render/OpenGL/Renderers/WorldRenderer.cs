@@ -1,10 +1,10 @@
-using Helion.Render.OpenGL.Framebuffer;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.World;
+using Cerulion.Render.OpenGL.Framebuffer;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.World;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers;
+namespace Cerulion.Render.OpenGL.Renderers;
 
 /// <summary>
 /// Responsible for rendering a world.

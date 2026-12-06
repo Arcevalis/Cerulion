@@ -1,7 +1,7 @@
-using Helion.World.Cheats;
+using Cerulion.World.Cheats;
 using System.Collections.Generic;
 
-namespace Helion.World.Entities.Players;
+namespace Cerulion.World.Entities.Players;
 
 public class PlayerCheats
 {

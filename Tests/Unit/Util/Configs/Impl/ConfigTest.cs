@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Helion.Maps.Shared;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Values;
+using Cerulion.Maps.Shared;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Values;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Configs.Impl;
+namespace Cerulion.Tests.Unit.Util.Configs.Impl;
 
 public class ConfigTest
 {
@@ -137,7 +137,7 @@ public class ConfigTest
     public void TestConfigReset()
     {
         Config config = new();
-        List<(IConfigValue, Helion.Util.Configs.Options.OptionMenuAttribute, ConfigInfoAttribute)> allConfigFields = config.GetAllConfigFields();
+        List<(IConfigValue, Cerulion.Util.Configs.Options.OptionMenuAttribute, ConfigInfoAttribute)> allConfigFields = config.GetAllConfigFields();
         foreach((IConfigValue cfgValue, _, _) in allConfigFields)
         {
             ConfigSetResult result = cfgValue.Set(cfgValue.ObjectDefaultValue);

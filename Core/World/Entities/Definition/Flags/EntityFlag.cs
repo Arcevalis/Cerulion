@@ -1,4 +1,4 @@
-namespace Helion.World.Entities.Definition.Flags;
+namespace Cerulion.World.Entities.Definition.Flags;
 
 public enum EntityFlag
 {

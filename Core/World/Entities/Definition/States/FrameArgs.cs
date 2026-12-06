@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Helion.World.Entities.Definition.States
+namespace Cerulion.World.Entities.Definition.States
 {
     public class FrameArgs
     {

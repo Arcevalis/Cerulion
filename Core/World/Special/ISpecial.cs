@@ -1,7 +1,7 @@
-using Helion.Models;
-using Helion.World.Entities;
+using Cerulion.Models;
+using Cerulion.World.Entities;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public interface ISpecial
 {

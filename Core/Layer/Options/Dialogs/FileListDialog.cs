@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Helion.Render.Common.Renderers;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using Helion.Window;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Window;
 
-namespace Helion.Layer.Options.Dialogs;
+namespace Cerulion.Layer.Options.Dialogs;
 
 /// <summary>
 /// File picker that returns relative paths when in the config directory, or absolute if not.

@@ -1,11 +1,11 @@
-﻿using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Static;
+﻿using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Static;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public partial class StaticCacheGeometryRenderer
 {

@@ -1,12 +1,12 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.World.Special;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.World.Special;
 
-namespace Helion.Maps.Udmf.Components;
+namespace Cerulion.Maps.Udmf.Components;
 
 public class UdmfLine : ILine
 {

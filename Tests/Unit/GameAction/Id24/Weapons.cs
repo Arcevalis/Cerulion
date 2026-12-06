@@ -1,14 +1,14 @@
-﻿using Helion.Resources.IWad;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World;
+﻿using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World;
 using Xunit;
 using FluentAssertions;
-using Helion.World.Entities.Inventories;
-using Helion.Geometry.Vectors;
-using Helion.Tests.Unit.GameAction.Util;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Tests.Unit.GameAction.Util;
 
-namespace Helion.Tests.Unit.GameAction.Id24;
+namespace Cerulion.Tests.Unit.GameAction.Id24;
 
 [Collection("GameActions")]
 public class Weapons

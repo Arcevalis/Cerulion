@@ -1,8 +1,8 @@
 ﻿using System;
-using Helion.Render.OpenGL.Util;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Queries;
+namespace Cerulion.Render.OpenGL.Queries;
 
 public class GLQuery : IDisposable
 {

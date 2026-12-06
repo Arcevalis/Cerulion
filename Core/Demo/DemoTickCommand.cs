@@ -1,4 +1,4 @@
-﻿namespace Helion.Demo;
+﻿namespace Cerulion.Demo;
 
 public enum DemoTickCommands
 {

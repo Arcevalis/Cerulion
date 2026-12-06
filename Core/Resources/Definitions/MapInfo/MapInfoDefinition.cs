@@ -1,15 +1,15 @@
-using Helion.Graphics;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Archives.Entries;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+using Cerulion.Graphics;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 using NLog;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public partial class MapInfoDefinition
 {
@@ -173,7 +173,7 @@ public partial class MapInfoDefinition
             }
             else if (item.StartsWith("compat_", StringComparison.OrdinalIgnoreCase) || MapOptionsIgnore.Contains(item))
             {
-                // The compat options outside of MapOptionsLookup are either not support, but mostly are not relevant to Helion
+                // The compat options outside of MapOptionsLookup are either not support, but mostly are not relevant to Cerulion
                 if (parser.GetCurrentLine() == line)
                     parser.ConsumeLine();
             }

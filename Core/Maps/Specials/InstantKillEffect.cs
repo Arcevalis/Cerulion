@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Maps.Specials
+namespace Cerulion.Maps.Specials
 {
     [Flags]
     // Not really flags, but KillMonsters can be used in combination with any of the others.

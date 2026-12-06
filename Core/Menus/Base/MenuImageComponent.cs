@@ -1,7 +1,7 @@
-using Helion.Render.Common.Enums;
+using Cerulion.Render.Common.Enums;
 using System;
 
-namespace Helion.Menus.Base;
+namespace Cerulion.Menus.Base;
 
 public class MenuImageComponent : IMenuComponent
 {

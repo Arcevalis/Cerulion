@@ -1,11 +1,11 @@
-﻿namespace Helion.Layer.Options.Sections
+﻿namespace Cerulion.Layer.Options.Sections
 {
-    using Helion.Audio.Sounds;
-    using Helion.Graphics;
-    using Helion.Util;
-    using Helion.Util.Configs;
-    using Helion.Util.Configs.Options;
-    using Helion.Window;
+    using Cerulion.Audio.Sounds;
+    using Cerulion.Graphics;
+    using Cerulion.Util;
+    using Cerulion.Util.Configs;
+    using Cerulion.Util.Configs.Options;
+    using Cerulion.Window;
 
     public class CompatibilitySection : ListedConfigSection
     {

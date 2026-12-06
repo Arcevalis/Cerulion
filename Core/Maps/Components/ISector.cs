@@ -1,6 +1,6 @@
-using Helion.World.Special.Specials;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.Maps.Components;
+namespace Cerulion.Maps.Components;
 
 /// <summary>
 /// The sector for a map.

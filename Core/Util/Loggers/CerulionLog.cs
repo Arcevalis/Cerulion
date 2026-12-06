@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 
-namespace Helion.Util.Loggers;
+namespace Cerulion.Util.Loggers;
 
 public enum MessageLevel
 {
@@ -14,7 +14,7 @@ public enum MessageLevel
 
 public readonly record struct MessageLogEvent(string Message, MessageLevel Level);
 
-public static class HelionLog
+public static class CerulionLog
 {
     public static event EventHandler<MessageLogEvent>? Message;
 

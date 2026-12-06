@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry;
+using Cerulion.Geometry;
 
-namespace Helion.Util.Atlas;
+namespace Cerulion.Util.Atlas;
 
 /// <summary>
 /// A three dimensional atlas. This is best viewed as a list of 2D atlases.

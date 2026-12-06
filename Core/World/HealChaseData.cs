@@ -1,7 +1,7 @@
-﻿using Helion.World.Entities;
-using Helion.World.Entities.Definition.States;
+﻿using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.States;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 internal struct HealChaseData
 {

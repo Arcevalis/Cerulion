@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 internal sealed class TextureGeometryLookup
 {

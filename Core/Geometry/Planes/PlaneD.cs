@@ -1,8 +1,8 @@
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Geometry.Planes;
+namespace Cerulion.Geometry.Planes;
 
 public struct PlaneD
 {

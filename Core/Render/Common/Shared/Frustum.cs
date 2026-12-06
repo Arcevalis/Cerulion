@@ -1,6 +1,6 @@
 ﻿using GlmSharp;
 
-namespace Helion.Render.Common.Shared;
+namespace Cerulion.Render.Common.Shared;
 
 public static class Frustum
 {

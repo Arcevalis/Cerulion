@@ -1,17 +1,17 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
 using System;
 using System.Runtime.CompilerServices;
 using System.Collections.Generic;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 [Flags]
 public enum TeleportFog

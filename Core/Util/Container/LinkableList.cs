@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 /// <summary>
 /// A special kind of linked list which allows the user to trivially unlink

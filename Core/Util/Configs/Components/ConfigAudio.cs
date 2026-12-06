@@ -1,12 +1,12 @@
-using Helion.Audio;
-using Helion.Resources.Definitions.Id24;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
+using Cerulion.Audio;
+using Cerulion.Resources.Definitions.Id24;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
 using System.IO;
-using static Helion.Util.Configs.Values.ConfigFilters;
+using static Cerulion.Util.Configs.Values.ConfigFilters;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public class ConfigAudio: ConfigElement<ConfigAudio>
 {

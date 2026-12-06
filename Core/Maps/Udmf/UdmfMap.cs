@@ -1,26 +1,26 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Components.GL;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Maps.Udmf.Components;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Resources.Archives;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
-using Helion.World;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special.Specials;
-using Helion.World.Static;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Components.GL;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Maps.Udmf.Components;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
+using Cerulion.World;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special.Specials;
+using Cerulion.World.Static;
 using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Helion.Maps.Udmf;
+namespace Cerulion.Maps.Udmf;
 
 public sealed class UdmfMap : IMap, IMapSpecials
 {
@@ -250,8 +250,11 @@ public sealed class UdmfMap : IMap, IMapSpecials
             return UdmfNamespace.Eternity;
         else if (ns.EqualsIgnoreCase("zdoom"))
             return UdmfNamespace.ZDoom;
+        else if (ns.EqualsIgnoreCase("cerulion"))
+            return UdmfNamespace.Cerulion;
+        // Compatibility: maps authored before the rename still declare the old token.
         else if (ns.EqualsIgnoreCase("helion"))
-            return UdmfNamespace.Helion;
+            return UdmfNamespace.Cerulion;
         return UdmfNamespace.Unknown;
     }
 

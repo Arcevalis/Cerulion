@@ -1,4 +1,4 @@
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 public enum ParseType
 {

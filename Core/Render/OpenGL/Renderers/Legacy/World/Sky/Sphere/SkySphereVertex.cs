@@ -1,7 +1,7 @@
-using Helion.Render.OpenGL.Vertex;
+using Cerulion.Render.OpenGL.Vertex;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct SkySphereVertex

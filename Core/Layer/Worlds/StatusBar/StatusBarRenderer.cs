@@ -1,35 +1,35 @@
-using Helion.Dehacked;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Geometry;
-using Helion.Render.Common;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.StatusBar;
-using Helion.Resources.Definitions.StatusBar.Enums;
-using Helion.Strings;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Container;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
-using Helion.World.Stats;
-using Helion.World.StatusBar;
+using Cerulion.Dehacked;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Geometry;
+using Cerulion.Render.Common;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.StatusBar;
+using Cerulion.Resources.Definitions.StatusBar.Enums;
+using Cerulion.Strings;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Stats;
+using Cerulion.World.StatusBar;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Layer.Worlds.StatusBar;
+namespace Cerulion.Layer.Worlds.StatusBar;
 
 [Flags]
 public enum StatusBarCoverage
@@ -64,8 +64,8 @@ public class StatusBarRenderer
     private static readonly Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> HudFontPatchCacheBySpan = HudFontPatchCache.GetAlternateLookup<ReadOnlySpan<char>>();
     private static readonly Dictionary<string, string>.AlternateLookup<ReadOnlySpan<char>> PatchNameCacheBySpan = PatchNameCache.GetAlternateLookup<ReadOnlySpan<char>>();
 
-    // Mapping SBARDEF stems to Helion Internal Fonts to enable grayscale tinting and better rendering
-    private static readonly Dictionary<string, string> StemToHelionFontMap = new(StringComparer.OrdinalIgnoreCase)
+    // Mapping SBARDEF stems to Cerulion Internal Fonts to enable grayscale tinting and better rendering
+    private static readonly Dictionary<string, string> StemToCerulionFontMap = new(StringComparer.OrdinalIgnoreCase)
     {
         { "STCFN", Constants.Fonts.Small },
         { "STT", Constants.Fonts.LargeHud },
@@ -842,9 +842,9 @@ public class StatusBarRenderer
 
         int fontHeight = 8;
         if (m_hudFontLookup.TryGetValue(comp.Font, out StatusBarHudFontDef? fontDef) &&
-            StemToHelionFontMap.TryGetValue(fontDef.Stem, out string? helionFontName))
+            StemToCerulionFontMap.TryGetValue(fontDef.Stem, out string? cerulionFontName))
         {
-            int h = hud.GetFontMaxHeight(helionFontName);
+            int h = hud.GetFontMaxHeight(cerulionFontName);
             if (h > 0) fontHeight = h;
         }
 
@@ -989,15 +989,15 @@ public class StatusBarRenderer
         if (!string.IsNullOrEmpty(translation) && StandardTextColors.TryGetValue(translation, out Color colorValue))
             drawColor = colorValue;
 
-        if (StemToHelionFontMap.TryGetValue(fontDef.Stem, out string? helionFont))
+        if (StemToCerulionFontMap.TryGetValue(fontDef.Stem, out string? cerulionFont))
         {
             if (!draw)
-                return (int)(hud.MeasureText(text, helionFont, 8).Width * m_scale.X);
+                return (int)(hud.MeasureText(text, cerulionFont, 8).Width * m_scale.X);
 
             Align anchor = ConvertAlignment(alignment);
-            hud.Text(text, helionFont, 8, pos, TextAlign.Left, Align.TopLeft, anchor, color: drawColor, alpha: alpha, scale: m_scale.X);
+            hud.Text(text, cerulionFont, 8, pos, TextAlign.Left, Align.TopLeft, anchor, color: drawColor, alpha: alpha, scale: m_scale.X);
 
-            return (int)(hud.MeasureText(text, helionFont, 8).Width * m_scale.X);
+            return (int)(hud.MeasureText(text, cerulionFont, 8).Width * m_scale.X);
         }
 
         int totalWidth = 0;
@@ -1668,9 +1668,9 @@ public class StatusBarRenderer
     {
         int fontHeight = 8;
         if (m_hudFontLookup.TryGetValue(comp.Font, out StatusBarHudFontDef? fontDef) &&
-            StemToHelionFontMap.TryGetValue(fontDef.Stem, out string? helionFontName))
+            StemToCerulionFontMap.TryGetValue(fontDef.Stem, out string? cerulionFontName))
         {
-            int h = hud.GetFontMaxHeight(helionFontName);
+            int h = hud.GetFontMaxHeight(cerulionFontName);
             if (h > 0) fontHeight = h;
         }
 

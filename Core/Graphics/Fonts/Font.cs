@@ -1,10 +1,10 @@
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Graphics.Fonts;
+namespace Cerulion.Graphics.Fonts;
 
 /// <summary>
 /// A collection of glyphs with rendering information.

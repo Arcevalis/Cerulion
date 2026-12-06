@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.Maps.Udmf;
+namespace Cerulion.Maps.Udmf;
 
 public enum UdmfScrollSectorFlags
 {

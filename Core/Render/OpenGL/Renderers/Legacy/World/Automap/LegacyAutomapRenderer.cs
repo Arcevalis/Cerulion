@@ -1,32 +1,32 @@
 using System;
 using System.Collections.Generic;
 using GlmSharp;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Vertex;
-using Helion.Resources.Archives.Collection;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Container;
-using Helion.Util.Profiling;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Vertex;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Container;
+using Cerulion.Util.Profiling;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Impl.SinglePlayer;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Automap;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Automap;
 
 public class LegacyAutomapRenderer : IDisposable
 {

@@ -1,6 +1,6 @@
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Convex;
+namespace Cerulion.Maps.Bsp.States.Convex;
 
 /// <summary>
 /// Keeps track of how many times a segment enters and exits a vertex. This

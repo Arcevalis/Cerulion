@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Decorate.States;
+namespace Cerulion.Resources.Definitions.Decorate.States;
 
 public enum ActorStateBranch
 {

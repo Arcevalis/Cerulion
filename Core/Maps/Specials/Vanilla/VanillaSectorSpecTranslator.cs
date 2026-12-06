@@ -1,6 +1,6 @@
-using Helion.Maps.Specials.ZDoom;
+using Cerulion.Maps.Specials.ZDoom;
 
-namespace Helion.Maps.Specials.Vanilla;
+namespace Cerulion.Maps.Specials.Vanilla;
 
 public static class VanillaSectorSpecTranslator
 {

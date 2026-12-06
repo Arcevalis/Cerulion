@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using static Helion.World.Entities.Definition.States.EntityActionFunctions;
+using static Cerulion.World.Entities.Definition.States.EntityActionFunctions;
 
-namespace Helion.Dehacked;
+namespace Cerulion.Dehacked;
 
 public partial class DehackedDefinition
 {

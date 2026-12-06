@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.World.Geometry.Lines;
+namespace Cerulion.World.Geometry.Lines;
 
 [Flags]
 public enum LineDataTypes

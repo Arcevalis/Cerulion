@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// A component of a texture definition, which is a sub-image in the image

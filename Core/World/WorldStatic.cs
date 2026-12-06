@@ -1,15 +1,15 @@
-﻿using Helion.Util;
-using Helion.Util.Container;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Physics.Blockmap;
-using Helion.World.Sound;
+﻿using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Physics.Blockmap;
+using Cerulion.World.Sound;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public static class WorldStatic
 {

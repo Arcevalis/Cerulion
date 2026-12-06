@@ -1,9 +1,9 @@
-using Helion.Util.Configs.Impl;
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System.Collections.Generic;
 
-namespace Helion.Util.Configs;
+namespace Cerulion.Util.Configs;
 
 /// <summary>
 /// A bi-directional mapping of keys to commands.

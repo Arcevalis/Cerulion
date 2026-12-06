@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 public enum SectorPlaneFace
 {

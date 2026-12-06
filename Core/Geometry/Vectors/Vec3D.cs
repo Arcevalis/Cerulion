@@ -4,10 +4,10 @@
 
 using System;
 using System.Runtime.InteropServices;
-using Helion.Geometry.Boxes;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Vectors
+namespace Cerulion.Geometry.Vectors
 {
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public struct Vec3D(double x, double y, double z) : IEquatable<Vec3D>

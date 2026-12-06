@@ -1,12 +1,12 @@
-using Helion.Render.Common.Textures;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
 using System.ComponentModel;
-using Helion.Geometry.Vectors;
-using static Helion.Util.Configs.Values.ConfigFilters;
+using Cerulion.Geometry.Vectors;
+using static Cerulion.Util.Configs.Values.ConfigFilters;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public enum RenderVsyncMode
 {

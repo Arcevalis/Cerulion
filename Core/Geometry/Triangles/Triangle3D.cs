@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Triangles;
+namespace Cerulion.Geometry.Triangles;
 
 public struct Triangle3D
 {

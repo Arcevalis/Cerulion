@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
 using Xunit;
 
-namespace Helion.Tests.Unit.Geometry;
+namespace Cerulion.Tests.Unit.Geometry;
 
 public class Seg2DTests
 {

@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Definitions.Animdefs;
+﻿namespace Cerulion.Resources.Definitions.Animdefs;
 
 public class AnimatedRange : IAnimatedRange
 {

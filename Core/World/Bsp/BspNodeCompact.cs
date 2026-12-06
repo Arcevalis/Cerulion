@@ -1,9 +1,9 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
 using System.Runtime.InteropServices;
 
-namespace Helion.World.Bsp;
+namespace Cerulion.World.Bsp;
 
 /// <summary>
 /// A cache aware BSP node that uses as little space as possible.

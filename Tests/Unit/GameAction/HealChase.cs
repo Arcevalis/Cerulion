@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Dehacked;
-using Helion.Resources.IWad;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Dehacked;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
-using static Helion.World.Entities.Entity;
+using static Cerulion.World.Entities.Entity;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class HealChase : IDisposable

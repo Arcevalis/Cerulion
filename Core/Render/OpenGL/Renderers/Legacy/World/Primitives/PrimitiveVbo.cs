@@ -1,7 +1,7 @@
-﻿using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Shader;
+﻿using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
 
 sealed class PrimitiveVbo
 {

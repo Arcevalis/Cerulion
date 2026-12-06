@@ -1,7 +1,7 @@
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Decorate.States;
+namespace Cerulion.Resources.Definitions.Decorate.States;
 
 /// <summary>
 /// A wrapper around the case where a label is immediately followed by some

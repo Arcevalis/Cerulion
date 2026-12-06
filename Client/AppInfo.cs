@@ -2,7 +2,7 @@
 using System.IO;
 using System.Reflection;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public class AppInfo
 {
@@ -21,7 +21,7 @@ public class AppInfo
         ApplicationExeFullPath = Path.Combine(ApplicationDirectory, ApplicationExe);
     }
 
-    public string ApplicationName { get; set; } = "Helion";
+    public string ApplicationName { get; set; } = "Cerulion";
     public string ApplicationVersion { get; set; } = "Version Unknown";
     public string GitSHA { get; set; }
     public string ApplicationDirectory { get; set; }

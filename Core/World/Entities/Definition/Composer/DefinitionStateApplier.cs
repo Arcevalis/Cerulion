@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Resources.Definitions.Decorate;
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Resources.Definitions.Decorate;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities.Definition.States;
 using NLog;
-using static Helion.World.Entities.Definition.States.EntityActionFunctions;
+using static Cerulion.World.Entities.Definition.States.EntityActionFunctions;
 
-namespace Helion.World.Entities.Definition.Composer;
+namespace Cerulion.World.Entities.Definition.Composer;
 
 public class DefinitionStateApplier
 {

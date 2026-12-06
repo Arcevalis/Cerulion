@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States.Convex;
+namespace Cerulion.Maps.Bsp.States.Convex;
 
 /// <summary>
 /// An enumeration for the state of the convex checker.

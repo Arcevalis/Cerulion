@@ -261,7 +261,7 @@ actor MapSpot 9001
   +DONTSPLASH
 }
 
-actor HelionSoundObject
+actor CerulionSoundObject
 {
   +NOBLOCKMAP
   +NOSECTOR

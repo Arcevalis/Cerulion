@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World.Entities.Players;
+namespace Cerulion.World.Entities.Players;
 
 public struct PlayerStats
 {

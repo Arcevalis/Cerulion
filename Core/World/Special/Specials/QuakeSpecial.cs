@@ -1,11 +1,11 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Models;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
-using Helion.World.Sound;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Models;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
+using Cerulion.World.Sound;
 using System;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public struct QuakeSpecial : ISpecial
 {
@@ -31,7 +31,7 @@ public struct QuakeSpecial : ISpecial
 
         if (Sound.Length > 0)
         {
-            SoundSource = world.EntityManager.Create("HelionSoundObject", Vec3D.Zero);
+            SoundSource = world.EntityManager.Create("CerulionSoundObject", Vec3D.Zero);
             if (SoundSource != null)
             {
                 SoundSource.Position = location.Position;

@@ -1,7 +1,7 @@
-﻿using Helion.Util.Extensions;
+﻿using Cerulion.Util.Extensions;
 using System;
 
-namespace Helion.Resources.Definitions.Retro;
+namespace Cerulion.Resources.Definitions.Retro;
 
 readonly struct SpriteKey(string spriteName, string brightMapName) : IEquatable<SpriteKey>
 {

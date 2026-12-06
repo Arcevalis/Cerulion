@@ -1,6 +1,6 @@
 ﻿using System.Globalization;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public static class Parsing
 {

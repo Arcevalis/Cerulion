@@ -1,10 +1,10 @@
 ﻿using FluentAssertions;
-using Helion.Maps.Specials.Vanilla;
-using Helion.World;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.World;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public static partial class GameActions
     {

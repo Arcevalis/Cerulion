@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Helion.Resources.Archives.Entries;
-using Helion.Util;
-using Helion.Util.Bytes;
-using Helion.Util.Extensions;
-using Helion.Util.Streams;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util;
+using Cerulion.Util.Bytes;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Streams;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Archives;
+namespace Cerulion.Resources.Archives;
 
 /// <summary>
 /// A wad specific archive implementation.
@@ -117,7 +117,7 @@ public class Wad : Archive
         Header = ReadHeader();
 
         if (Header.DirectoryTableOffset + (Header.EntryCount * LumpTableEntryBytes) > m_byteReader.Length)
-            throw new HelionException("Lump entry table runs out of data");
+            throw new CerulionException("Lump entry table runs out of data");
 
         var currentNamespace = ResourceNamespace.Global;
         var isTxNamespace = false;
@@ -130,9 +130,9 @@ public class Wad : Archive
             // It appears that some markers have an offset of zero, so
             // it is an acceptable offset (we can't check < 12).
             if (offset < 0)
-                throw new HelionException("Lump entry data location underflows");
+                throw new CerulionException("Lump entry data location underflows");
             if (offset + size > m_byteReader.Length)
-                throw new HelionException("Lump entry data location overflows");
+                throw new CerulionException("Lump entry data location overflows");
 
             var isMarker = false;
             if (m_entryToNamespace.TryGetValue(name, out ResourceNamespace resourceNamespace))

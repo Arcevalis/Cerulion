@@ -1,15 +1,15 @@
 ﻿using GlmSharp;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Framebuffer;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Vertex;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Framebuffer;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Vertex;
 using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers;
+namespace Cerulion.Render.OpenGL.Renderers;
 
 public readonly struct FramebufferVertex(Vec2F pos, Vec2F uv)
 {

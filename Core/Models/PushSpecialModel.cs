@@ -1,10 +1,10 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World;
-using Helion.World.Entities;
-using Helion.World.Special;
-using Helion.World.Special.Specials;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World;
+using Cerulion.World.Entities;
+using Cerulion.World.Special;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct PushSpecialModel : ISpecialModel
 {

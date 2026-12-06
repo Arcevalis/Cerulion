@@ -1,18 +1,18 @@
-﻿using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
-using Helion.Render.OpenGL.Shared.World;
-using Helion.Util;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Special;
+﻿using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+using Cerulion.Render.OpenGL.Shared.World;
+using Cerulion.Util;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Special;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 [Flags]
 public enum SectorFlags3D
@@ -37,7 +37,7 @@ public enum SectorFlags3D
     // Resets the light sector to the parent sector. Will cause any sector with RestrictLighting to use this reset sector for light properties.
     ResetLight = 131072,
 
-    // Helion Flags
+    // Cerulion Flags
     NoRender = 1 << 18,
     LightTransfer = 1 << 19
 }

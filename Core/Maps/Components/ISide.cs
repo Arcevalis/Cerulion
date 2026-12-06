@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials;
 
-namespace Helion.Maps.Components;
+namespace Cerulion.Maps.Components;
 
 /// <summary>
 /// A side of a line.

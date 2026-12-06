@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 
-namespace Helion.Resources.Definitions.Fonts.Definition;
+namespace Cerulion.Resources.Definitions.Fonts.Definition;
 
 /// <summary>
 /// Parses a new font definition file (not ZDooms one).

@@ -1,4 +1,4 @@
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public enum SpecialTickStatus
 {

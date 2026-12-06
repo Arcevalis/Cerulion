@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Boom;
+namespace Cerulion.Resources.Definitions.Boom;
 
 public class BoomSwitch
 {

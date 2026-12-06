@@ -1,12 +1,12 @@
-﻿using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Vertex;
+﻿using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Vertex;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL;
+namespace Cerulion.Render.OpenGL;
 
 public class VertexPipeline<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TVertex> : IDisposable
     where TVertex : struct

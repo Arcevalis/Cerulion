@@ -1,6 +1,6 @@
-using Helion.Graphics;
+using Cerulion.Graphics;
 
-namespace Helion.Maps.Specials;
+namespace Cerulion.Maps.Specials;
 
 public struct SectorData
 {

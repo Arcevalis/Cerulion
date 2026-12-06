@@ -1,4 +1,4 @@
-namespace Helion.World.StatusBar;
+namespace Cerulion.World.StatusBar;
 
 public enum StatusBarSizeType
 {

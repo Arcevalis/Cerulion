@@ -3,7 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 public static class DynamicArrayExtensions
 {

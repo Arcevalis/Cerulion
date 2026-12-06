@@ -1,9 +1,9 @@
 ﻿using GlmSharp;
-using Helion.Graphics;
-using Helion.Util.Container;
+using Cerulion.Graphics;
+using Cerulion.Util.Container;
 using System.Collections.Generic;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Automap;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Automap;
 
 public class AutomapColorPoints
 {

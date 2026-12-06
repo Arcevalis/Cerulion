@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Udmf;
+namespace Cerulion.Tests.Unit.GameAction.Udmf;
 
 [Collection("GameActions")]
 public class UdmfExit : IDisposable

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Decorate.States;
+namespace Cerulion.Resources.Definitions.Decorate.States;
 
 public class ActorStates
 {

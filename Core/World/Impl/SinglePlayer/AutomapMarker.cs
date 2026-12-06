@@ -1,26 +1,26 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Render;
-using Helion.Render.Common.Shared;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Shared.World.ViewClipping;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.World.Bsp;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render;
+using Cerulion.Render.Common.Shared;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Shared.World.ViewClipping;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World.Bsp;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
 using System;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
 
-namespace Helion.World.Impl.SinglePlayer;
+namespace Cerulion.World.Impl.SinglePlayer;
 
 public class AutomapMarker(IConfig config) : IBspHeuristics
 {

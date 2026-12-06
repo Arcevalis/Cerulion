@@ -1,31 +1,31 @@
-using Helion.Resources.Definitions;
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Resources.Definitions.Language;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Util;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Entities.Definition.Properties;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Resources.Definitions.Language;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Util;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Entities.Definition.Properties;
+using Cerulion.World.Entities.Definition.States;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Helion.World.Entities.Definition.Properties.Components;
-using static Helion.Dehacked.DehackedDefinition;
-using Helion.Maps.Shared;
-using Helion.Graphics.Palettes;
+using Cerulion.World.Entities.Definition.Properties.Components;
+using static Cerulion.Dehacked.DehackedDefinition;
+using Cerulion.Maps.Shared;
+using Cerulion.Graphics.Palettes;
 using System.Runtime.CompilerServices;
 using System.Globalization;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Dehacked;
+namespace Cerulion.Dehacked;
 
 public class DehackedApplier
 {

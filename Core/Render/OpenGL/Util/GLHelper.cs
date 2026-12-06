@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using GlmSharp;
-using Helion.Geometry;
-using Helion.Graphics.Palettes;
-using Helion.Render.OpenGL.Context;
+using Cerulion.Geometry;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Render.OpenGL.Context;
 using NLog;
 using OpenTK.Graphics.OpenGL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Util;
+namespace Cerulion.Render.OpenGL.Util;
 
 public static class GLHelper
 {

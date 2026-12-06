@@ -1,13 +1,13 @@
-﻿namespace Helion.Tests.Unit.Util.Configs.Impl
+﻿namespace Cerulion.Tests.Unit.Util.Configs.Impl
 {
     using System;
     using System.Globalization;
     using System.Linq;
     using System.Reflection;
     using FluentAssertions;
-    using Helion.Resources.IWad;
-    using Helion.Tests.Unit.GameAction;
-    using Helion.Util.Configs.Impl;
+    using Cerulion.Resources.IWad;
+    using Cerulion.Tests.Unit.GameAction;
+    using Cerulion.Util.Configs.Impl;
     using Xunit;
 
     // This needs to run in the same collection as other things that exercise game code,

@@ -1,12 +1,12 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Grids;
-using Helion.Geometry.Vectors;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Grids;
+using Cerulion.Geometry.Vectors;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 /// <summary>
 /// An allocator of vertices. Also responsible for welding vertices to each

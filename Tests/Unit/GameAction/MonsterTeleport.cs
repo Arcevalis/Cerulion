@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.World.Entities;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class MonsterTeleport

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 /// <summary>
 /// Identifies and handles chains of segments which should not be eligible

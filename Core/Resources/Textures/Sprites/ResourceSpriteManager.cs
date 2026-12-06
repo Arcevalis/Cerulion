@@ -4,9 +4,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Textures.Sprites;
+namespace Cerulion.Resources.Textures.Sprites;
 
 public class ResourceSpriteManager : IResourceSpriteManager
 {

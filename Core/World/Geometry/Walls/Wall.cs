@@ -1,8 +1,8 @@
-using Helion.Geometry.Vectors;
-using Helion.World.Static;
+using Cerulion.Geometry.Vectors;
+using Cerulion.World.Static;
 using System;
 
-namespace Helion.World.Geometry.Walls;
+namespace Cerulion.World.Geometry.Walls;
 
 public class Wall
 {

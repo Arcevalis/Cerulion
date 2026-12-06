@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Helion.World.Geometry.Lines;
+namespace Cerulion.World.Geometry.Lines;
 
 public sealed class LineHealthGroup
 {

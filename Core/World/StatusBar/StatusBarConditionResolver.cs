@@ -1,16 +1,16 @@
-using Helion.Resources;
-using Helion.Resources.Definitions.Id24;
-using Helion.Resources.Definitions.StatusBar;
-using Helion.Resources.Definitions.StatusBar.Enums;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions.Id24;
+using Cerulion.Resources.Definitions.StatusBar;
+using Cerulion.Resources.Definitions.StatusBar.Enums;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
 using System;
 
-namespace Helion.World.StatusBar;
+namespace Cerulion.World.StatusBar;
 
 public class StatusBarConditionResolver(LookupArray<EntityDefinition> id24PickupTypeLookup, 
     LookupArray<EntityDefinition> id24WeaponPickupTypeLookup, LookupArray<EntityDefinition> id24AmmoTypeLookup)

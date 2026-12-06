@@ -1,9 +1,9 @@
 using System;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
-using Helion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+using Cerulion.Render.OpenGL.Shared;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky;
 
 /// <summary>
 /// A sky that can be rendered. This might be a skybox, or a sphere to

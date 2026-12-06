@@ -1,13 +1,13 @@
-using Helion.Geometry;
-using Helion.Graphics;
-using Helion.Render.OpenGL.Texture;
-using Helion.Resources;
-using Helion.Resources.Definitions.Zdoom;
+using Cerulion.Geometry;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Texture;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions.Zdoom;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.Common.Textures;
+namespace Cerulion.Render.Common.Textures;
 
 /// <summary>
 /// A texture manager for the renderer.

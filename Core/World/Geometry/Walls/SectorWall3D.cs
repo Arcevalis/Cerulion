@@ -1,4 +1,4 @@
-﻿namespace Helion.World.Geometry.Walls;
+﻿namespace Cerulion.World.Geometry.Walls;
 
 public class SectorWall3D(Wall controlWall, WallLocation location) : Wall(0, location)
 {

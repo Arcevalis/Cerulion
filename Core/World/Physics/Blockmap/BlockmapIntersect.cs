@@ -1,6 +1,6 @@
 using System;
 using System.Runtime.CompilerServices;
-namespace Helion.World.Physics.Blockmap;
+namespace Cerulion.World.Physics.Blockmap;
 
 public enum IntersectType
 {

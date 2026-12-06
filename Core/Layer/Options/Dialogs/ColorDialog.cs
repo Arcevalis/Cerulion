@@ -1,18 +1,18 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Layer.Options.Sections;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Extensions;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using Helion.Util.Extensions;
-using Helion.Window;
-using Helion.Window.Input;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Layer.Options.Sections;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Extensions;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System;
 
-namespace Helion.Layer.Options.Dialogs;
+namespace Cerulion.Layer.Options.Dialogs;
 
 internal sealed class ColorDialog : DialogBase
 {

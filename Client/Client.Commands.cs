@@ -1,32 +1,32 @@
-using Helion.Geometry.Boxes;
-using Helion.Layer.EndGame;
-using Helion.Layer.Transition;
-using Helion.Layer.Worlds;
-using Helion.Maps;
-using Helion.Maps.Bsp.Zdbsp;
-using Helion.Models;
-using Helion.Render.OpenGL.Shared;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Values;
-using Helion.Util.Consoles;
-using Helion.Util.Consoles.Commands;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Util.Parser;
-using Helion.Util.Profiling.Timers;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Players;
-using Helion.World.Save;
-using Helion.World.Util;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Layer.EndGame;
+using Cerulion.Layer.Transition;
+using Cerulion.Layer.Worlds;
+using Cerulion.Maps;
+using Cerulion.Maps.Bsp.Zdbsp;
+using Cerulion.Models;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Parser;
+using Cerulion.Util.Profiling.Timers;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Save;
+using Cerulion.World.Util;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -35,7 +35,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {
@@ -160,7 +160,7 @@ public partial class Client
     {
         var commands = GetAllCommands();
         foreach (var command in commands)
-            HelionLog.Info(command);
+            CerulionLog.Info(command);
     }
 
     [ConsoleCommand("search", "Lists all available commands.")]
@@ -177,7 +177,7 @@ public partial class Client
         }
 
         foreach (var command in commands)
-            HelionLog.Info(command);
+            CerulionLog.Info(command);
     }
 
     private IEnumerable<string> GetAllCommands()
@@ -240,7 +240,7 @@ public partial class Client
 
         var world = m_layerManager.WorldLayer.World;
         world.EntityManager.Create("MapMarker", m_layerManager.WorldLayer.World.GetCameraPlayer().Position + RenderInfo.LastAutomapOffset.Double.To3D(0));
-        HelionLog.Info($"Added a map marker.");
+        CerulionLog.Info($"Added a map marker.");
     }
 
     [ConsoleCommand("mark.remove", "Removes map markers within a 128 radius.")]
@@ -264,9 +264,9 @@ public partial class Client
             entity = nextEntity;
         }
         if (removedCount > 0)
-            HelionLog.Info($"Removed {removedCount} nearby map marker{(removedCount > 1 ? "s" : "")}.");
+            CerulionLog.Info($"Removed {removedCount} nearby map marker{(removedCount > 1 ? "s" : "")}.");
         else
-            HelionLog.Info($"No nearby map markers to remove.");
+            CerulionLog.Info($"No nearby map markers to remove.");
 
     }
 
@@ -290,9 +290,9 @@ public partial class Client
             entity = nextEntity;
         }
         if (removedCount > 0)
-            HelionLog.Info($"Removed all {removedCount} map markers.");
+            CerulionLog.Info($"Removed all {removedCount} map markers.");
         else
-            HelionLog.Info($"No map markers to remove.");
+            CerulionLog.Info($"No map markers to remove.");
     }
 
     [ConsoleCommand("findkeys", "Finds all keys in the automap.")]
@@ -338,14 +338,14 @@ public partial class Client
         foreach (var monitor in monitors)
         {
             string current = (currentMonitor != null && monitor.Index == currentMonitor.Index ? "[Current]" : string.Empty);
-            HelionLog.Info($"{monitor.Index + 1}: {monitor.HorizontalResolution}, {monitor.VerticalResolution}{current}");
+            CerulionLog.Info($"{monitor.Index + 1}: {monitor.HorizontalResolution}, {monitor.VerticalResolution}{current}");
         }
     }
 
     [ConsoleCommand("audio.device", "The current audio device")]
     private void CommandAudioDevice(ConsoleCommandEventArgs args)
     {
-        HelionLog.Info(m_config.Audio.Device.Value);
+        CerulionLog.Info(m_config.Audio.Device.Value);
     }
 
     [ConsoleCommand("audio.setdevice", "Sets a new audio device; can list devices with 'audioDevices'")]
@@ -365,12 +365,12 @@ public partial class Client
         List<string> deviceNames = m_audioSystem.GetDeviceNames().ToList();
         if (deviceIndex < 0 || deviceIndex >= deviceNames.Count)
         {
-            HelionLog.Warn($"Audio device index out of range, must be between 1 and {deviceNames.Count} inclusive");
+            CerulionLog.Warn($"Audio device index out of range, must be between 1 and {deviceNames.Count} inclusive");
             return;
         }
 
         string deviceName = deviceNames[deviceIndex];
-        HelionLog.Info($"Setting audio device to {deviceName}");
+        CerulionLog.Info($"Setting audio device to {deviceName}");
 
         // TODO: We should poll the device after setting it, and if SetDevice == true, set the config value.
         m_config.Audio.Device.Set(deviceName);
@@ -382,10 +382,10 @@ public partial class Client
     {
         int num = 1;
         foreach (string device in m_audioSystem.GetDeviceNames())
-            HelionLog.Info($"{num++}. {device}");
+            CerulionLog.Info($"{num++}. {device}");
     }
 
-    [ConsoleCommand("exit", "Exits Helion")]
+    [ConsoleCommand("exit", "Exits Cerulion")]
     private void CommandExit(ConsoleCommandEventArgs args)
     {
         var showEndoom = m_config.Game.DisplayEndoom.Value;
@@ -425,7 +425,7 @@ public partial class Client
     private void DoLoadGame(ConsoleCommandEventArgs args, bool verifyFiles)
     {
         string fileName = args.Args[0];
-        HelionLog.Info($"Loading save file {fileName}");
+        CerulionLog.Info($"Loading save file {fileName}");
         if (!m_saveGameManager.SaveFileExists(fileName))
         {
             LogError($"Save file {fileName} not found.");
@@ -529,20 +529,20 @@ public partial class Client
             if (!mapName.StartsWithIgnoreCase(idPrefix))
                 mapName = idPrefix + mapName;
             string? mapWad = GetMapWad(map.MapName);
-            HelionLog.Info((mapWad != null) ? $"{mapName} ({mapWad})" : mapName);
+            CerulionLog.Info((mapWad != null) ? $"{mapName} ({mapWad})" : mapName);
         }
     }
 
     [ConsoleCommand("printmap", "Prints the current map")]
     private void CommandPrintMap(ConsoleCommandEventArgs args)
     {
-        HelionLog.Info(GetCurrentMapName() ?? "No map loaded");
+        CerulionLog.Info(GetCurrentMapName() ?? "No map loaded");
     }
 
     [ConsoleCommand("printgame", "Prints the current game title (or WAD filename)")]
     private void CommandPrintGame(ConsoleCommandEventArgs args)
     {
-        HelionLog.Info(GetCurrentGameName() ?? "No map loaded");
+        CerulionLog.Info(GetCurrentGameName() ?? "No map loaded");
     }
 
     [ConsoleCommand("startGame", "Starts a new game")]
@@ -627,7 +627,7 @@ public partial class Client
         var compLevel = m_archiveCollection.Definitions.CompLevelDefinition;
         if (args.Args.Count == 0)
         {
-            HelionLog.Info($"CompLvl is {compLevel.CompLevel}");
+            CerulionLog.Info($"CompLvl is {compLevel.CompLevel}");
             return;
         }
 
@@ -647,7 +647,7 @@ public partial class Client
             return;
         }
 
-        HelionLog.Error("Invalid complvl");
+        CerulionLog.Error("Invalid complvl");
     }
 
     [ConsoleCommand("Use", "Uses an item. Mainly used for binding specific weapons to keys.")]
@@ -672,15 +672,15 @@ public partial class Client
 
     private static void LogDrawCounts(ref DrawCounts counts)
     {
-        HelionLog.Info($"GeometryStatic:   {counts.GeometryStatic:N0}");
-        HelionLog.Info($"GeometryDynamic:  {counts.GeometryDynamic:N0}");
-        HelionLog.Info($"FloodFillStatic:  {counts.FloodFillStatic:N0}");
-        HelionLog.Info($"FloodFillDynamic: {counts.FloodFillDynamic:N0}");
-        HelionLog.Info($"Skies:            {counts.Skies:N0}");
-        HelionLog.Info($"Sprites:          {counts.Sprites:N0}");
-        HelionLog.Info($"HudElements:      {counts.HudElements:N0}");
-        HelionLog.Info($"Level Total:      {counts.LevelTotal():N0}");
-        HelionLog.Info($"Total:            {counts.Total():N0}");
+        CerulionLog.Info($"GeometryStatic:   {counts.GeometryStatic:N0}");
+        CerulionLog.Info($"GeometryDynamic:  {counts.GeometryDynamic:N0}");
+        CerulionLog.Info($"FloodFillStatic:  {counts.FloodFillStatic:N0}");
+        CerulionLog.Info($"FloodFillDynamic: {counts.FloodFillDynamic:N0}");
+        CerulionLog.Info($"Skies:            {counts.Skies:N0}");
+        CerulionLog.Info($"Sprites:          {counts.Sprites:N0}");
+        CerulionLog.Info($"HudElements:      {counts.HudElements:N0}");
+        CerulionLog.Info($"Level Total:      {counts.LevelTotal():N0}");
+        CerulionLog.Info($"Total:            {counts.Total():N0}");
     }
 
     private void DoUseCommand(ConsoleCommandEventArgs args)
@@ -713,7 +713,7 @@ public partial class Client
             return;
         }
 
-        HelionLog.Info($"{option} is {mapInfo.HasOption(option)}");
+        CerulionLog.Info($"{option} is {mapInfo.HasOption(option)}");
     }
 
     private void DoInventoryAdd(ConsoleCommandEventArgs args)
@@ -773,7 +773,7 @@ public partial class Client
             return;
 
         if (!Constants.BaseCommands.Contains(args.Command) && !Constants.InGameCommands.Contains(args.Command))
-            HelionLog.Warn($"No such command or config variable: {args.Command}");
+            CerulionLog.Warn($"No such command or config variable: {args.Command}");
     }
 
     private bool TryHandleCheatCommand(ConsoleCommandEventArgs args)
@@ -812,7 +812,7 @@ public partial class Client
 
         if (args.Args.Empty())
         {
-            HelionLog.Info($"{component.Path} is {component.Value}");
+            CerulionLog.Info($"{component.Path} is {component.Value}");
             return true;
         }
 
@@ -820,7 +820,7 @@ public partial class Client
         {
             if (m_layerManager.WorldLayer.World.PlayingDemo)
             {
-                HelionLog.Warn($"{args.Command} cannot be changed during demo playback");
+                CerulionLog.Warn($"{args.Command} cannot be changed during demo playback");
                 return true;
             }
 
@@ -837,29 +837,29 @@ public partial class Client
         switch (result)
         {
             case ConfigSetResult.Set:
-                HelionLog.Info($"Set {args.Command} to {component.Value.ObjectValue}");
+                CerulionLog.Info($"Set {args.Command} to {component.Value.ObjectValue}");
                 break;
             case ConfigSetResult.Unchanged:
-                HelionLog.Info($"{args.Command} set to the same value as before");
+                CerulionLog.Info($"{args.Command} set to the same value as before");
                 break;
             case ConfigSetResult.Queued:
                 break;
             case ConfigSetResult.NotSetByBadConversion:
                 success = false;
-                HelionLog.Warn($"{args.Command} could not be set, incompatible argument");
+                CerulionLog.Warn($"{args.Command} could not be set, incompatible argument");
                 break;
             case ConfigSetResult.NotSetByFilter:
                 success = false;
-                HelionLog.Warn($"{args.Command} could not be set, out of range or invalid argument");
+                CerulionLog.Warn($"{args.Command} could not be set, out of range or invalid argument");
                 break;
             default:
                 success = false;
-                HelionLog.Error($"{args.Command} unexpected setting result");
+                CerulionLog.Error($"{args.Command} unexpected setting result");
                 break;
         }
 
         if (success && component.Attribute.GetSetWarningString(out var warning))
-            HelionLog.Warn(warning);
+            CerulionLog.Warn(warning);
 
         m_configValueFromConsole = null;
         return true;

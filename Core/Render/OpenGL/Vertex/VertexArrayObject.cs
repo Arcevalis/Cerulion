@@ -1,9 +1,9 @@
 using System;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Util;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Vertex;
+namespace Cerulion.Render.OpenGL.Vertex;
 
 public enum VertexArrayType
 {

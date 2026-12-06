@@ -1,6 +1,6 @@
-﻿using Helion.Util.Configs.Components;
+﻿using Cerulion.Util.Configs.Components;
 
-namespace Helion.Util.Configs.Extensions;
+namespace Cerulion.Util.Configs.Extensions;
 
 public static class ConfigMenuExtensions
 {

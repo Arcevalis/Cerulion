@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 [Flags]
 public enum FindMapResultOptions

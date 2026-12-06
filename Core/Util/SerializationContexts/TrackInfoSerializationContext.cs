@@ -1,9 +1,9 @@
-﻿using Helion.Resources.Definitions.Id24;
+﻿using Cerulion.Resources.Definitions.Id24;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Helion.Util.SerializationContexts;
+namespace Cerulion.Util.SerializationContexts;
 
 [JsonSourceGenerationOptions(
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull | JsonIgnoreCondition.WhenWritingDefault,

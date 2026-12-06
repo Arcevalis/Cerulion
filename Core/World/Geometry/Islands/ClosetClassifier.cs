@@ -1,12 +1,12 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World.Bsp;
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Subsectors;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World.Bsp;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Subsectors;
 using System.Collections.Generic;
 
-namespace Helion.World.Geometry.Islands;
+namespace Cerulion.World.Geometry.Islands;
 
 public static class ClosetClassifier
 {

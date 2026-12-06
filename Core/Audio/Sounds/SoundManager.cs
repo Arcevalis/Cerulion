@@ -1,16 +1,16 @@
-using Helion.Geometry.Vectors;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.Util.Loggers;
-using Helion.Util.RandomGenerators;
-using Helion.World.Sound;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Sound;
 using System;
 using System.Collections.Generic;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Sounds;
+namespace Cerulion.Audio.Sounds;
 
 public class SoundManager : IDisposable
 {

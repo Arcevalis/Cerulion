@@ -1,4 +1,4 @@
-﻿namespace Helion.Geometry;
+﻿namespace Cerulion.Geometry;
 
 /// <summary>
 /// A stand-in for System.Drawing.Rectangle.

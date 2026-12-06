@@ -1,8 +1,8 @@
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.World.Geometry.Lines;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.World.Geometry.Lines;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct LineModel
 {

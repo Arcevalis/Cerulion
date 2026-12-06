@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Fonts.Definition;
+namespace Cerulion.Resources.Definitions.Fonts.Definition;
 
 public class CharDefinition
 {

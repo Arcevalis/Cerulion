@@ -1,21 +1,21 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Layer.Intermission;
-using Helion.Render.Common;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Render.Common.Textures;
-using Helion.Resources.Definitions.Intermission;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Extensions;
-using static Helion.Render.Common.RenderDimensions;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Layer.Intermission;
+using Cerulion.Render.Common;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Resources.Definitions.Intermission;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using static Cerulion.Render.Common.RenderDimensions;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class IntermissionLayer
 {

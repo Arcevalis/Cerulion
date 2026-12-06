@@ -1,6 +1,6 @@
-﻿using Helion.Resources.Archives.Entries;
+﻿using Cerulion.Resources.Archives.Entries;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public interface IPathResolver
 {

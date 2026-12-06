@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
-using Helion.Util;
+using Cerulion.Util;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Parser
+namespace Cerulion.Tests.Unit.Util.Parser
 {
     public class DoubleParsing
     {

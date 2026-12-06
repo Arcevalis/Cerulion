@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Graphics.Geometry;
+namespace Cerulion.Graphics.Geometry;
 
 /// <summary>
 /// A box in image coordinates (which has the top left as the origin, and

@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 using Xunit;
-using Helion.Util.Configs.Components;
+using Cerulion.Util.Configs.Components;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public partial class Physics
 {

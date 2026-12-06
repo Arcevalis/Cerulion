@@ -1,8 +1,8 @@
-﻿using Helion.Render.OpenGL.Renderers.Legacy.Hud;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Render.OpenGL.Shader;
+﻿using Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy;
 
 public sealed class RenderPrograms
 {

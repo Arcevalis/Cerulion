@@ -1,11 +1,11 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
-namespace Helion.Graphics;
+namespace Cerulion.Graphics;
 
 public class PngChunk(string name, byte[] data, int crc)
 {

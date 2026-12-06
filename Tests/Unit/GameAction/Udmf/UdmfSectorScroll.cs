@@ -1,15 +1,15 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Special.Specials;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Special.Specials;
 using Xunit;
 using System.Linq;
 
-namespace Helion.Tests.Unit.GameAction.Udmf;
+namespace Cerulion.Tests.Unit.GameAction.Udmf;
 
 [Collection("GameActions")]
 public class UdmfSectorScroll

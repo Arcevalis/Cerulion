@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Compatibility.Sides;
+namespace Cerulion.Resources.Definitions.Compatibility.Sides;
 
 /// <summary>
 /// A definition for some mutation to a side in a map.

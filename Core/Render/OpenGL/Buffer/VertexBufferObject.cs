@@ -1,7 +1,7 @@
 using OpenTK.Graphics.OpenGL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Buffer.Array.Vertex;
+namespace Cerulion.Render.OpenGL.Buffer.Array.Vertex;
 
 public abstract class VertexBufferObject<T> : ArrayBufferObject<T> where T : struct
 {

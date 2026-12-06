@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 public class BspVertex : Vector2D
 {

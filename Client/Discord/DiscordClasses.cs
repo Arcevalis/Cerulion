@@ -1,7 +1,7 @@
 using System;
 using System.Text.Json.Serialization;
 
-namespace Helion.Client.Discord;
+namespace Cerulion.Client.Discord;
 
 public enum DiscordMessageType
 {

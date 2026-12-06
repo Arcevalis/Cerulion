@@ -1,8 +1,8 @@
-﻿using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+﻿using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
 using System;
 using System.Collections;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public class GeometryTypeLookup<T>
 {

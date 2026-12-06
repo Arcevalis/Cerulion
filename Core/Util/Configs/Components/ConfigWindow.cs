@@ -1,13 +1,13 @@
-using Helion.Geometry;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
+using Cerulion.Geometry;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
 using OpenTK.Windowing.Common;
 using System;
 using System.ComponentModel;
-using static Helion.Util.Configs.Values.ConfigFilters;
+using static Cerulion.Util.Configs.Values.ConfigFilters;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public enum RenderWindowState
 {

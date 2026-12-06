@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Shared.World.ViewClipping;
-using Helion.Util;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Shared.World.ViewClipping;
+using Cerulion.Util;
 using Xunit;
 
-namespace Helion.Tests.Unit.Render.Shared.World.ViewClipping;
+namespace Cerulion.Tests.Unit.Render.Shared.World.ViewClipping;
 
 public class ViewClipperTest
 {

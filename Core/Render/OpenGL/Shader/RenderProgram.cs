@@ -1,9 +1,9 @@
-﻿using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Util;
+﻿using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Shader;
+namespace Cerulion.Render.OpenGL.Shader;
 
 public abstract class RenderProgram : IDisposable
 {

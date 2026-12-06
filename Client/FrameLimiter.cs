@@ -2,7 +2,7 @@
 using System.Diagnostics;
 using System.Threading;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public sealed class FrameLimiter
 {

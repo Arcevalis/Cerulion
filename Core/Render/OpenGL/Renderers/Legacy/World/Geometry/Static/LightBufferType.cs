@@ -1,4 +1,4 @@
-﻿namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+﻿namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public enum LightBufferType
 {

@@ -1,6 +1,6 @@
-﻿using Helion.Geometry.Segments;
+﻿using Cerulion.Geometry.Segments;
 
-namespace Helion.Tests.Unit.Geometry;
+namespace Cerulion.Tests.Unit.Geometry;
 
 internal static class Seg2DExtensions
 {

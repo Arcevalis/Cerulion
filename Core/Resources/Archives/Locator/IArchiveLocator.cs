@@ -1,4 +1,4 @@
-namespace Helion.Resources.Archives.Locator;
+namespace Cerulion.Resources.Archives.Locator;
 
 /// <summary>
 /// An interface for an object that is responsible for locating an archive. This

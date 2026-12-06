@@ -1,6 +1,6 @@
-using Helion.Resources.Definitions.Animdefs.Textures;
+using Cerulion.Resources.Definitions.Animdefs.Textures;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public class Animation
 {

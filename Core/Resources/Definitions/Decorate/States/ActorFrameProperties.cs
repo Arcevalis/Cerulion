@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Resources.Definitions.Decorate.States;
+namespace Cerulion.Resources.Definitions.Decorate.States;
 
 public class ActorFrameProperties
 {

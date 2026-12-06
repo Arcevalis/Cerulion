@@ -1,9 +1,9 @@
 using System.Linq;
 using FluentAssertions;
-using Helion.Util.Container;
+using Cerulion.Util.Container;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Container;
+namespace Cerulion.Tests.Unit.Util.Container;
 
 public class LinkableListTest
 {

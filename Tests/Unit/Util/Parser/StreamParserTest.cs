@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Util.Container;
-using Helion.Util.Parser;
+using Cerulion.Util.Container;
+using Cerulion.Util.Parser;
 using System.Collections.Frozen;
 using System.IO;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Parser;
+namespace Cerulion.Tests.Unit.Util.Parser;
 
 public class StreamParserTest
 {

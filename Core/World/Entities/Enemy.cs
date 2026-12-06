@@ -1,10 +1,10 @@
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Physics;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Physics;
 using System;
 
-namespace Helion.World.Entities;
+namespace Cerulion.World.Entities;
 
 // The enemy movement code is more or less line for line from idtech1
 public partial class Entity

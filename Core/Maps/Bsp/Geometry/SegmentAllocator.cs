@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 // This may be converted into a class in the future. Right now this is
 // intended to be a mapping of a segments points to a segment index. The

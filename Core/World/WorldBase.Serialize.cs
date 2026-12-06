@@ -1,14 +1,14 @@
-﻿using Helion.Models;
-using Helion.Resources.Archives;
-using Helion.Util.Container;
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special;
+﻿using Cerulion.Models;
+using Cerulion.Resources.Archives;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special;
 using System;
 using System.Linq;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public partial class WorldBase
 {

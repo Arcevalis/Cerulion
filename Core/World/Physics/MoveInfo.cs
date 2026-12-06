@@ -1,4 +1,4 @@
-namespace Helion.World.Physics;
+namespace Cerulion.World.Physics;
 
 public readonly ref struct MoveInfo(int blockLineIndex, double lineIntersectionTime, bool foundHit)
 {

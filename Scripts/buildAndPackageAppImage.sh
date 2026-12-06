@@ -8,7 +8,7 @@ cd ../;
 
 # Remove any existing AppImage
 
-rm -rf Helion.AppImage;
+rm -rf Cerulion.AppImage;
 
 if ! (./Scripts/buildAndPrepareAppDir.sh);
 then
@@ -19,7 +19,7 @@ fi
 # Copy icon and .desktop file
 cp -r Scripts/appImageResources/* AppDir;
 chmod +x AppDir/AppRun;
-cp Assets/Misc/Helion.desktop AppDir;
+cp Assets/Misc/Cerulion.desktop AppDir;
 
 # Download AppImage tool
 if [ ! -f appimagetool-x86_64.AppImage ]; then
@@ -29,11 +29,11 @@ if [ ! -f appimagetool-x86_64.AppImage ]; then
 fi
 
 ARCH=x86_64;
-if ! (./appimagetool-x86_64.AppImage AppDir Helion.AppImage); then
+if ! (./appimagetool-x86_64.AppImage AppDir Cerulion.AppImage); then
     echo 'AppImage pack failed!';
     exit 2;
 else
-    echo 'AppImage created: Helion.AppImage';
+    echo 'AppImage created: Cerulion.AppImage';
 fi
 
 # Clean up

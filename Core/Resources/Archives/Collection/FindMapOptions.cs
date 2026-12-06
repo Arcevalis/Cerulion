@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Resources.Archives.Collection;
+namespace Cerulion.Resources.Archives.Collection;
 
 [Flags]
 public enum FindMapOptions

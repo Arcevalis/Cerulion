@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct ViewportCommand

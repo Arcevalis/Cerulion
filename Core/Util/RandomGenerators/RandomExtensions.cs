@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Util.RandomGenerators;
+namespace Cerulion.Util.RandomGenerators;
 
 public static class RandomExtensions
 {

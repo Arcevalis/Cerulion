@@ -1,9 +1,9 @@
 using System;
 using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Util;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
 
-namespace Helion.Render.Common.World;
+namespace Cerulion.Render.Common.World;
 
 /// <summary>
 /// A camera in a world.

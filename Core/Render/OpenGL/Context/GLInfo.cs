@@ -1,6 +1,6 @@
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Context;
+namespace Cerulion.Render.OpenGL.Context;
 
 public enum GLContextFlags
 {

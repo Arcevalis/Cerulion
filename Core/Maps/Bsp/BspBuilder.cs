@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Segments;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Maps.Bsp.Node;
-using Helion.Maps.Bsp.States;
-using Helion.Maps.Bsp.States.Convex;
-using Helion.Maps.Bsp.States.Miniseg;
-using Helion.Maps.Bsp.States.Partition;
-using Helion.Maps.Bsp.States.Split;
-using Helion.Maps.Components;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Node;
+using Cerulion.Maps.Bsp.States;
+using Cerulion.Maps.Bsp.States.Convex;
+using Cerulion.Maps.Bsp.States.Miniseg;
+using Cerulion.Maps.Bsp.States.Partition;
+using Cerulion.Maps.Bsp.States.Split;
+using Cerulion.Maps.Components;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp;
+namespace Cerulion.Maps.Bsp;
 
 /// <summary>
 /// Builds a BSP tree.

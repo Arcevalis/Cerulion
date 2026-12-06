@@ -1,11 +1,11 @@
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Util.Configs.Impl;
+namespace Cerulion.Util.Configs.Impl;
 
 public readonly record struct KeyCommandItem(Key Key, string Command);
 

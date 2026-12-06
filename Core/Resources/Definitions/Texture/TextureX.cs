@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Vectors;
-using Helion.Util.Bytes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Bytes;
 using NLog;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// The data structure for a Texture1/2/3 entry.

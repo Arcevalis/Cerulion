@@ -1,7 +1,7 @@
-using Helion.World;
-using Helion.World.Special;
+using Cerulion.World;
+using Cerulion.World.Special;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct SwitchChangeSpecialModel : ISpecialModel
 {

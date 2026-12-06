@@ -1,9 +1,9 @@
 using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Renderers.Legacy.Hud;
-using Helion.Render.OpenGL.Shader;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
+using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Automap;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Automap;
 
 public class AutomapShader : RenderProgram
 {

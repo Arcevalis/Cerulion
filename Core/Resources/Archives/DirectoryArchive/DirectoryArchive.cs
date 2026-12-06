@@ -1,10 +1,10 @@
 ﻿using System.IO;
-using static Helion.Util.Assertion.Assert;
-using Helion.Resources.Archives.Entries;
+using static Cerulion.Util.Assertion.Assert;
+using Cerulion.Resources.Archives.Entries;
 using NLog;
 using System;
 
-namespace Helion.Resources.Archives.Directories;
+namespace Cerulion.Resources.Archives.Directories;
 
 public class DirectoryArchive : Archive
 {

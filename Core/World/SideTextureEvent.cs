@@ -1,7 +1,7 @@
-﻿using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public readonly struct SideTextureEvent
 {

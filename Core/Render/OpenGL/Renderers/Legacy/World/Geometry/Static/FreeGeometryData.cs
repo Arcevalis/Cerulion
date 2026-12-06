@@ -1,6 +1,6 @@
-﻿using Helion.World.Static;
+﻿using Cerulion.World.Static;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public struct FreeGeometryData(int textureHandle, StaticGeometryData geometryData)
 {

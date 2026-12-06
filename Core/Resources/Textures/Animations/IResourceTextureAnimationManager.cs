@@ -1,6 +1,6 @@
-﻿using Helion.Util;
+﻿using Cerulion.Util;
 
-namespace Helion.Resources.Textures.Animations;
+namespace Cerulion.Resources.Textures.Animations;
 
 /// <summary>
 /// Manages animations for a texture manager.

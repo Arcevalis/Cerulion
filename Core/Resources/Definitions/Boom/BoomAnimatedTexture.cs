@@ -1,6 +1,6 @@
-using Helion.Resources.Definitions.Animdefs;
+using Cerulion.Resources.Definitions.Animdefs;
 
-namespace Helion.Resources.Definitions.Boom;
+namespace Cerulion.Resources.Definitions.Boom;
 
 public class BoomAnimatedTexture : IAnimatedRange
 {

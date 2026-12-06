@@ -1,6 +1,6 @@
-﻿using Helion.Geometry.Boxes;
+﻿using Cerulion.Geometry.Boxes;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 public enum ScissorEnable
 {

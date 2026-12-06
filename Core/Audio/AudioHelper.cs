@@ -1,10 +1,10 @@
-using Helion.Util.Container;
+using Cerulion.Util.Container;
 using NAudio.Wave;
 using System;
 using System.IO;
 using ZMusicWrapper;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 public static class AudioHelper
 {

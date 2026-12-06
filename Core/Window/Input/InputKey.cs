@@ -1,4 +1,4 @@
-﻿namespace Helion.Window.Input;
+﻿namespace Cerulion.Window.Input;
 
 public readonly struct InputKey
 {

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Render.Common.Renderers;
-using Helion.Resources;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources;
 
-namespace Helion.Layer;
+namespace Cerulion.Layer;
 
 public static class LayerUtil
 {

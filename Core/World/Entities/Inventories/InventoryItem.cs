@@ -1,7 +1,7 @@
-using Helion.World.Entities.Definition;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.World.Entities.Definition;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Entities.Inventories;
+namespace Cerulion.World.Entities.Inventories;
 
 public class InventoryItem
 {

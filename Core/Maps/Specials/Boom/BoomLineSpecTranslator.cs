@@ -1,10 +1,10 @@
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
-using Helion.World.Geometry.Lines;
-using Helion.World.Special;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Special;
 
-namespace Helion.Maps.Specials.Boom;
+namespace Cerulion.Maps.Specials.Boom;
 
 public static class BoomLineSpecTranslator
 {

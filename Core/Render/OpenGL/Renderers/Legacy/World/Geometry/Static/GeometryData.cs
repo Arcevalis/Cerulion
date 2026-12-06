@@ -1,6 +1,6 @@
-﻿using Helion.Render.OpenGL.Texture.Legacy;
+﻿using Cerulion.Render.OpenGL.Texture.Legacy;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public sealed class GeometryData
 {

@@ -1,6 +1,6 @@
-using Helion.Geometry.Boxes;
+using Cerulion.Geometry.Boxes;
 
-namespace Helion.Util.Atlas;
+namespace Cerulion.Util.Atlas;
 
 /// <summary>
 /// A handle to a location in the tree.

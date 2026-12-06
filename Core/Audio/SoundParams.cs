@@ -1,7 +1,7 @@
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.World.Sound;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.World.Sound;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 // TODO these values are all test values that sound ok for now
 public struct SoundParams

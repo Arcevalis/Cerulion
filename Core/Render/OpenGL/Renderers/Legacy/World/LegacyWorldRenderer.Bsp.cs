@@ -1,12 +1,12 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Shared;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Shared.World.ViewClipping;
-using Helion.World;
-using Helion.World.Bsp;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Shared;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Shared.World.ViewClipping;
+using Cerulion.World;
+using Cerulion.World.Bsp;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public partial class LegacyWorldRenderer
 {

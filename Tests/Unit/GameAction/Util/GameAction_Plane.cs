@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.World;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special.SectorMovement;
+using Cerulion.World;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special.SectorMovement;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public static partial class GameActions
     {

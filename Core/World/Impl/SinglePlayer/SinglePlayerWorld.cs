@@ -1,35 +1,35 @@
-using Helion.Audio;
-using Helion.Geometry.Vectors;
-using Helion.Maps;
-using Helion.Models;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Profiling;
-using Helion.Util.RandomGenerators;
-using Helion.Window;
-using Helion.Window.Input;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Lines;
-using Helion.World.Physics;
+using Cerulion.Audio;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps;
+using Cerulion.Models;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.Window;
+using Cerulion.Window.Input;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Physics;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Helion.Util.Assertion.Assert;
-using static Helion.World.Entities.EntityManager;
+using static Cerulion.Util.Assertion.Assert;
+using static Cerulion.World.Entities.EntityManager;
 
-namespace Helion.World.Impl.SinglePlayer;
+namespace Cerulion.World.Impl.SinglePlayer;
 
 public class SinglePlayerWorld : WorldBase
 {
@@ -74,12 +74,12 @@ public class SinglePlayerWorld : WorldBase
             if (playerSpawnArg0 == 0)
             {
                 if (spawns.Count == 0)
-                    throw new HelionException("No player 1 starts");
+                    throw new CerulionException("No player 1 starts");
                 Player = EntityManager.CreatePlayer(0, spawns[^1]);
             }
             else
             {
-                var spawnLocation = EntityManager.SpawnLocations.GetPlayerSpawnByArg0(playerSpawnArg0) ?? throw new HelionException($"No player starts with arg0 {playerSpawnArg0}");
+                var spawnLocation = EntityManager.SpawnLocations.GetPlayerSpawnByArg0(playerSpawnArg0) ?? throw new CerulionException($"No player starts with arg0 {playerSpawnArg0}");
                 Player = EntityManager.CreatePlayer(0, spawnLocation);
             }
 
@@ -109,7 +109,7 @@ public class SinglePlayerWorld : WorldBase
             var result = EntityManager.PopulateFrom(worldModel);
             if (result.Players.Count == 0)
             {
-                throw new HelionException("No players found in world.");
+                throw new CerulionException("No players found in world.");
             }
             else
             {

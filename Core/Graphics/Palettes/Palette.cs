@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Graphics.Palettes;
+namespace Cerulion.Graphics.Palettes;
 
 /// <summary>
 /// An encapsulation of a palette. Each palette is made up of one or more

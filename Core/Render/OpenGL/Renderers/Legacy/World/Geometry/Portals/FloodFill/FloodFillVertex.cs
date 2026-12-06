@@ -1,8 +1,8 @@
 ﻿using System.Runtime.InteropServices;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Vertex;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Vertex;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals.FloodFill;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals.FloodFill;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct FloodFillVertex(Vec3F pos, float prevZ, float planeZ, float prevPlaneZ, float minPlaneZ, float maxPlaneZ, float surfaceOptions, float renderOptions, int mapId)

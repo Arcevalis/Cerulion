@@ -1,7 +1,7 @@
-using Helion.Resources.Definitions.Decorate.Properties;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Resources.Definitions.Decorate.Properties;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
 
-namespace Helion.World.Entities.Definition.Composer;
+namespace Cerulion.World.Entities.Definition.Composer;
 
 public static class DefinitionPropertyApplier
 {

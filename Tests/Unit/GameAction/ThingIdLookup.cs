@@ -1,16 +1,16 @@
 ﻿
 using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.World.Entities;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities;
+using Cerulion.World.Impl.SinglePlayer;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class ThingIdLookup

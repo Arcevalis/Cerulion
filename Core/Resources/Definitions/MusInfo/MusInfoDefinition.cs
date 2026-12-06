@@ -1,11 +1,11 @@
-﻿using Helion;
-using Helion.Resources;
-using Helion.Resources.Definitions;
-using Helion.Resources.Definitions.MusInfo;
-using Helion.Util.Parser;
+﻿using Cerulion;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.MusInfo;
+using Cerulion.Util.Parser;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.MusInfo;
+namespace Cerulion.Resources.Definitions.MusInfo;
 
 public class MusInfoDefinition
 {

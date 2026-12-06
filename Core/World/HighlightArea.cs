@@ -1,5 +1,5 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public readonly record struct HighlightArea(Vec3D Position, int Area);

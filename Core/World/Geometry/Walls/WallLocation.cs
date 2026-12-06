@@ -1,4 +1,4 @@
-namespace Helion.World.Geometry.Walls;
+namespace Cerulion.World.Geometry.Walls;
 
 public enum WallLocation
 {

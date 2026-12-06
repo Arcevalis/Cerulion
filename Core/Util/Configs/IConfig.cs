@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Models;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
+using Cerulion.Models;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
 
-namespace Helion.Util.Configs;
+namespace Cerulion.Util.Configs;
 
 /// <summary>
 /// A configuration file which contains dynamic runtime information.

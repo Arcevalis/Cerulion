@@ -1,6 +1,6 @@
-﻿using Helion.Graphics;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Graphics;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public record struct SectorFogEvent(Sector Sector, Color PreviousColor);

@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Geometry.Segments;
-using Helion.Maps.Bsp.Geometry;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Bsp.Geometry;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Convex;
+namespace Cerulion.Maps.Bsp.States.Convex;
 
 public class ConvexChecker
 {

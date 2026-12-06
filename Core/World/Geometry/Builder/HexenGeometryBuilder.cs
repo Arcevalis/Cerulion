@@ -1,21 +1,21 @@
 using System;
-using Helion.Geometry.Segments;
-using Helion.Maps.Doom.Components;
-using Helion.Maps.Hexen;
-using Helion.Maps.Hexen.Components;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources;
-using Helion.World.Bsp;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Special;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Doom.Components;
+using Cerulion.Maps.Hexen;
+using Cerulion.Maps.Hexen.Components;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Special;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Geometry.Builder;
+namespace Cerulion.World.Geometry.Builder;
 
 // TODO: This shares a lot with doom, wonder if we can merge?
 public static class HexenGeometryBuilder

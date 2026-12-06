@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public static class ThingSpawnTypes
 {

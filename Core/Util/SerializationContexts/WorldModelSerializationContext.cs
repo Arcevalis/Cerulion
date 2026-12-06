@@ -1,8 +1,8 @@
-﻿using Helion.Models;
-using Helion.Util.RandomGenerators;
+﻿using Cerulion.Models;
+using Cerulion.Util.RandomGenerators;
 using System.Text.Json.Serialization;
 
-namespace Helion.Util.SerializationContexts;
+namespace Cerulion.Util.SerializationContexts;
 
 [JsonSourceGenerationOptions(
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull | JsonIgnoreCondition.WhenWritingDefault,

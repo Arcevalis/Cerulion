@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public static class VectorExtensions
 {

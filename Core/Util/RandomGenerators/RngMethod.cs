@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace Helion.Util.RandomGenerators;
+namespace Cerulion.Util.RandomGenerators;
 
 public enum RngMethod
 {

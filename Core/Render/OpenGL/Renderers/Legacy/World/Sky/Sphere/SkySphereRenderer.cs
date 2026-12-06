@@ -1,19 +1,19 @@
 using GlmSharp;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions;
-using Helion.Util.Configs.Components;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util.Configs.Components;
 using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 
 public class SkySphereRenderer : IDisposable
 {

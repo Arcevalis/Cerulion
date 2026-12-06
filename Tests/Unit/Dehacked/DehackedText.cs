@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
-using Helion.Dehacked;
+using Cerulion.Dehacked;
 using Xunit;
 
-namespace Helion.Tests.Unit.Dehacked;
+namespace Cerulion.Tests.Unit.Dehacked;
 
 public class DehackedText
 {

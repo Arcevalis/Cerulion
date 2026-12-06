@@ -1,7 +1,7 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Resources.Definitions.Intermission;
+namespace Cerulion.Resources.Definitions.Intermission;
 
 public class IntermissionSpot
 {

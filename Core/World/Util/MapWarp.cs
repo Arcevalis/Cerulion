@@ -1,11 +1,11 @@
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.MapInfo;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Helion.World.Util;
+namespace Cerulion.World.Util;
 
 public static class MapWarp
 {

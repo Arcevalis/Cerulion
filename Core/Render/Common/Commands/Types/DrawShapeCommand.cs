@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
-using Helion.Graphics;
-using Helion.Graphics.Geometry;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Geometry;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 [StructLayout(LayoutKind.Sequential)]
 public struct DrawShapeCommand

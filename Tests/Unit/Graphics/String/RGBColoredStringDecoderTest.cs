@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using FluentAssertions;
-using Helion.Graphics;
-using Helion.Graphics.Fonts;
-using Helion.Render.OpenGL.Texture.Fonts;
-using Helion.Util;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Util;
 using Xunit;
 
-namespace Helion.Tests.Unit.Graphics.String;
+namespace Cerulion.Tests.Unit.Graphics.String;
 
 public class RGBColoredStringDecoderTest
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Helion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Geometry;
 
-namespace Helion.Maps.Bsp.States.Split;
+namespace Cerulion.Maps.Bsp.States.Split;
 
 /// <summary>
 /// The stateful information for the split calculator.

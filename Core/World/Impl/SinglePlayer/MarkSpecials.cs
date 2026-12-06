@@ -1,24 +1,24 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.World.Entities;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Walls;
-using Helion.World.Special;
-using Helion.World.Special.Switches;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Special;
+using Cerulion.World.Special.Switches;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Helion.World.Impl.SinglePlayer;
+namespace Cerulion.World.Impl.SinglePlayer;
 
 public class MarkSpecials
 {

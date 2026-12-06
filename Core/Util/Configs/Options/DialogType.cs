@@ -1,4 +1,4 @@
-﻿namespace Helion.Util.Configs.Options
+﻿namespace Cerulion.Util.Configs.Options
 {
     public enum DialogType
     {

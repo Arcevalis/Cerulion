@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Util.Consoles.Commands;
+namespace Cerulion.Util.Consoles.Commands;
 
 [AttributeUsage(AttributeTargets.Method)]
 public class ConsoleCommandAttribute : Attribute

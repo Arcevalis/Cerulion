@@ -1,5 +1,5 @@
 #==============================================================================
-# Helion
+# Cerulion
 #==============================================================================
 
 assets.pk3
@@ -344,6 +344,6 @@ Publish/
 
 # Ignore AppDir/AppImage related artifacts
 AppDir/
-Helion.AppImage
-Helion*.deb
+Cerulion.AppImage
+Cerulion*.deb
 appimagetool-x86_64.AppImage

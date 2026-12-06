@@ -1,4 +1,4 @@
-namespace Helion.Graphics;
+namespace Cerulion.Graphics;
 
 public enum ImageType
 {

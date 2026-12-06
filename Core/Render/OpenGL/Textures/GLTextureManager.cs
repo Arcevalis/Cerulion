@@ -1,13 +1,13 @@
-﻿using Helion.Resources.Archives.Collection;
-using Helion.Util.Configs;
-using Helion.Util.Container;
+﻿using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Container;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using Helion.Graphics;
+using Cerulion.Graphics;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 public class GLTextureManager : IDisposable
 {
@@ -63,7 +63,7 @@ public class GLTextureManager : IDisposable
         
         Resources.Texture texture = m_archiveCollection.TextureManager.GetTexture(index);
 
-        if (texture.Index != Helion.Util.Constants.NoTextureIndex) 
+        if (texture.Index != Cerulion.Util.Constants.NoTextureIndex) 
             return UploadTexture(texture);
         
         m_textureIdxToPosition[index] = NullHandle;

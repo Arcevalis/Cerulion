@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Util.Configs.Components;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
-using static Helion.World.Entities.Entity;
+using static Cerulion.World.Entities.Entity;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class Dropoff

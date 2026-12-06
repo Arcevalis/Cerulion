@@ -1,4 +1,4 @@
-﻿namespace Helion.World.Entities.Definition;
+﻿namespace Cerulion.World.Entities.Definition;
 
 public enum EntityType
 {

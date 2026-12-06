@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 /// <summary>
 /// This is a workaround dictionary to provide covariance for the value

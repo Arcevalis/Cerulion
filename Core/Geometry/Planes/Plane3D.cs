@@ -1,8 +1,8 @@
-using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Geometry.Planes;
+namespace Cerulion.Geometry.Planes;
 
 /// <summary>
 /// A three dimensional plane (that is not allowed to be vertical along the

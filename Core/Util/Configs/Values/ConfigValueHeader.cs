@@ -1,4 +1,4 @@
-﻿namespace Helion.Util.Configs.Values;
+﻿namespace Cerulion.Util.Configs.Values;
 
 public class ConfigValueHeader(string headerText) : ConfigValue<string>("", (s) => "")
 {

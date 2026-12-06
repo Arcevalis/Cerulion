@@ -1,8 +1,8 @@
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Values;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Window.Input;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Window.Input;
 using IniParser;
 using IniParser.Model;
 using NLog;
@@ -11,10 +11,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Helion.Util.SerializationContexts;
-using Helion.World.StatusBar;
+using Cerulion.Util.SerializationContexts;
+using Cerulion.World.StatusBar;
 
-namespace Helion.Util.Configs.Impl;
+namespace Cerulion.Util.Configs.Impl;
 
 /// <summary>
 /// A configuration file that contains various settings, which are also
@@ -162,13 +162,13 @@ public class FileConfig : Config
             }
 
             KeyMapping.ClearChanged();
-            HelionLog.Info($"Wrote config file to {filePath}");
+            CerulionLog.Info($"Wrote config file to {filePath}");
             return success;
         }
         catch (Exception e)
         {
-            HelionLog.Error($"Unable to write config file to {filePath}");
-            HelionLog.Debug($"Config write failure reason: {e.Message}");
+            CerulionLog.Error($"Unable to write config file to {filePath}");
+            CerulionLog.Debug($"Config write failure reason: {e.Message}");
             return false;
         }
 
@@ -219,11 +219,11 @@ public class FileConfig : Config
 
     private void ReadConfigFrom(string path, bool addDefaultsIfNew)
     {
-        HelionLog.Info($"Reading config from {path}");
+        CerulionLog.Info($"Reading config from {path}");
 
         if (!File.Exists(path))
         {
-            HelionLog.Info($"Config file not found, will generate new config file at {path}");
+            CerulionLog.Info($"Config file not found, will generate new config file at {path}");
             m_noFileExistedWhenRead = true;
 
             KeyMapping.SetInitialDefaultKeyBindings();

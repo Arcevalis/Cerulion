@@ -1,13 +1,13 @@
 ﻿
 using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
 using System.Linq;
 using Xunit;
 using Xunit.Sdk;
 
-namespace Helion.Tests.Unit.GameAction._3DSector;
+namespace Cerulion.Tests.Unit.GameAction._3DSector;
 
 [Collection("GameActions")]
 public class Sector3D_PlaneSort

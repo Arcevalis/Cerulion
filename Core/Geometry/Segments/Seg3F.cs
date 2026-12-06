@@ -5,11 +5,11 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Segments
+namespace Cerulion.Geometry.Segments
 {
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     public struct Seg3F 

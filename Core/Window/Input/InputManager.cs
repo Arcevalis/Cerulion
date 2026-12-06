@@ -1,10 +1,10 @@
 using System;
 using System.Diagnostics;
-using Helion.Geometry.Vectors;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Window.Input;
+namespace Cerulion.Window.Input;
 
 public class InputManager : IInputManager
 {

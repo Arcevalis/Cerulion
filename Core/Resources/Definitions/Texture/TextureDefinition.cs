@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Helion.Geometry;
+using Cerulion.Geometry;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// A universal and shared definition for an image that is to be compiled

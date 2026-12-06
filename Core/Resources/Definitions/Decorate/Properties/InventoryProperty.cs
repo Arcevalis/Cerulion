@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Decorate.Properties;
+namespace Cerulion.Resources.Definitions.Decorate.Properties;
 
 public struct InventoryProperty
 {

@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public enum MapSpecialAction
 {

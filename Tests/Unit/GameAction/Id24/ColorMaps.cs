@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Id24;
+namespace Cerulion.Tests.Unit.GameAction.Id24;
 
 [Collection("GameActions")]
 public class ColorMaps

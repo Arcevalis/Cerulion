@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Maps.Specials;
+namespace Cerulion.Maps.Specials;
 
 [Flags]
 public enum LineActivations

@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
-using Helion.Util.Configs.Values;
+using Cerulion.Util.Configs.Values;
 
-namespace Helion.Util.Configs;
+namespace Cerulion.Util.Configs;
 
 /// <summary>
 /// A mapping of aliases to a config value.

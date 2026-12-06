@@ -1,8 +1,8 @@
 using System;
 using OpenTK.Audio.OpenAL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Impl.Components;
+namespace Cerulion.Audio.Impl.Components;
 
 public class OpenALDevice : IDisposable
 {

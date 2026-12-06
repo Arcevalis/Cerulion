@@ -1,13 +1,13 @@
-using Helion.Models;
-using Helion.Resources.Archives;
-using Helion.Resources.Archives.Collection;
+using Cerulion.Models;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Archives.Collection;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Helion.World.Util;
+namespace Cerulion.World.Util;
 
 public enum SaveVerificationResult
 {

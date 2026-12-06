@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Resources.Textures.Sprites;
+namespace Cerulion.Resources.Textures.Sprites;
 
 /// <summary>
 /// Manages sprites from a texture manager.

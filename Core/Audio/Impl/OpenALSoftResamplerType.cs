@@ -5,7 +5,7 @@ using System.ComponentModel;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
-namespace Helion.Audio.Impl;
+namespace Cerulion.Audio.Impl;
 
 public class OpenALSoftResamplerType
 {

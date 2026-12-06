@@ -1,6 +1,6 @@
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public class EpisodeDef
 {

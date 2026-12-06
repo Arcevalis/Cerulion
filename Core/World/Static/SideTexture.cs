@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World.Static;
+namespace Cerulion.World.Static;
 
 [Flags]
 public enum SideTexture

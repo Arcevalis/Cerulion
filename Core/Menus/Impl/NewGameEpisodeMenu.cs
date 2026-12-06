@@ -1,17 +1,17 @@
-using Helion.Audio.Sounds;
-using Helion.Menus.Base;
-using Helion.Render.Common.Enums;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.IWad;
-using Helion.Util.Configs;
-using Helion.Util.Consoles;
-using Helion.Window;
+using Cerulion.Audio.Sounds;
+using Cerulion.Menus.Base;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Consoles;
+using Cerulion.Window;
 using NLog;
 using System;
 using System.Linq;
 
-namespace Helion.Menus.Impl;
+namespace Cerulion.Menus.Impl;
 
 public class NewGameEpisodeMenu : Menu
 {
@@ -30,7 +30,7 @@ public class NewGameEpisodeMenu : Menu
         return Math.Max(topPixelPadding - count * EpisodeHeight / 4, 0);
     }
 
-    public NewGameEpisodeMenu(IWindow window, IConfig config, HelionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection) :
+    public NewGameEpisodeMenu(IWindow window, IConfig config, CerulionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection) :
         base(window, config, console, soundManager, archiveCollection, GetTopPixelPadding(archiveCollection), true)
     {
         var episodes = archiveCollection.Definitions.MapInfoDefinition.MapInfo.Episodes;

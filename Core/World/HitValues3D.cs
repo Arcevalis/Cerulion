@@ -1,9 +1,9 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World.Entities;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Physics.Blockmap;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Physics.Blockmap;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 internal struct HitValues3D
 {

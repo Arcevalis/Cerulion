@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Maps.Specials;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps.Specials;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
 
-namespace Helion.Resources.Definitions.Decorate.Properties;
+namespace Cerulion.Resources.Definitions.Decorate.Properties;
 
 public class ActorProperties
 {

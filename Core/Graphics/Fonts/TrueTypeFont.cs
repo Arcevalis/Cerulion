@@ -1,6 +1,6 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
 using NLog;
 using SixLabors.Fonts;
 using SixLabors.ImageSharp;
@@ -17,7 +17,7 @@ using System.Linq;
 using System.Numerics;
 using static System.Net.Mime.MediaTypeNames;
 
-namespace Helion.Graphics.Fonts;
+namespace Cerulion.Graphics.Fonts;
 
 public static class TrueTypeFont
 {

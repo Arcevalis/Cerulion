@@ -1,6 +1,6 @@
-﻿namespace Helion.Util.SerializationContexts;
+﻿namespace Cerulion.Util.SerializationContexts;
 
-using Helion.Resources.Definitions.Id24;
+using Cerulion.Resources.Definitions.Id24;
 using System.Text.Json.Serialization;
 
 [JsonSourceGenerationOptions(

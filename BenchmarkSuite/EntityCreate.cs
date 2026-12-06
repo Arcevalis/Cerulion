@@ -1,7 +1,7 @@
 ﻿using BenchmarkDotNet.Attributes;
-using Helion.Geometry.Vectors;
-using Helion.Tests.Unit.GameAction;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Tests.Unit.GameAction;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 
 namespace BenchmarkSuite;

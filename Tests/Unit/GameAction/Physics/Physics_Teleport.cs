@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.World.Entities;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Physics;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Physics;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Physics
     {

@@ -1,21 +1,21 @@
-using Helion.Geometry;
-using Helion.Graphics;
-using Helion.Graphics.Fonts;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Util;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Util.Configs;
-using Helion.Util.Extensions;
+using Cerulion.Geometry;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Util;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Extensions;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Texture.Legacy;
+namespace Cerulion.Render.OpenGL.Texture.Legacy;
 
 public class LegacyGLTextureManager : GLTextureManager<GLLegacyTexture>
 {

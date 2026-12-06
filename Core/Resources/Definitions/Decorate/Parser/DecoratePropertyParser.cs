@@ -2,15 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Maps.Specials;
-using Helion.Resources.Definitions.Decorate.Properties;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util;
-using Helion.Util.Extensions;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps.Specials;
+using Cerulion.Resources.Definitions.Decorate.Properties;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Resources.Definitions.Decorate.Parser;
+namespace Cerulion.Resources.Definitions.Decorate.Parser;
 
 /// <summary>
 /// Responsible for parsing all the property data.

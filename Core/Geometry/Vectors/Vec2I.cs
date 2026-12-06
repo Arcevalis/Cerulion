@@ -4,10 +4,10 @@
 
 using System;
 using System.Runtime.InteropServices;
-using Helion.Geometry.Boxes;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Vectors
+namespace Cerulion.Geometry.Vectors
 {
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
     public struct Vec2I(int x, int y)

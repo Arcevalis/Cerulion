@@ -1,9 +1,9 @@
-using Helion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Compatibility;
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Helion.Resources.Definitions.Id24;
+namespace Cerulion.Resources.Definitions.Id24;
 
 public class GameConf
 {

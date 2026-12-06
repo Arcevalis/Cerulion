@@ -1,4 +1,4 @@
-﻿namespace Helion.Util.SerializationContexts
+﻿namespace Cerulion.Util.SerializationContexts
 {
     using System.Collections.Generic;
     using System.Text.Json.Serialization;

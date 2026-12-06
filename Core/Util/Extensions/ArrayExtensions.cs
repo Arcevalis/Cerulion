@@ -1,7 +1,7 @@
-using Helion.Util.Container;
-using Helion.Window.Input;
+using Cerulion.Util.Container;
+using Cerulion.Window.Input;
 
-namespace Helion.Util.Extensions;
+namespace Cerulion.Util.Extensions;
 
 /// <summary>
 /// A list of extensions for arrays.

@@ -1,13 +1,13 @@
 using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.Util.Configs.Impl;
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System.Collections.Generic;
 using Xunit;
 
-namespace Helion.Tests.Unit.Window.Input;
+namespace Cerulion.Tests.Unit.Window.Input;
 
 public class ConsumableInputTest
 {

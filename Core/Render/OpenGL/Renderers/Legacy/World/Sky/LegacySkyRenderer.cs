@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions;
-using Helion.Util.Profiling.Timers;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util.Profiling.Timers;
 using OpenTK.Graphics.OpenGL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky;
 
 public class LegacySkyRenderer(ArchiveCollection archiveCollection, WorldRenderPrograms renderPrograms, LegacyGLTextureManager glTextureManager, RenderProfiler renderProfiler) : IDisposable
 {

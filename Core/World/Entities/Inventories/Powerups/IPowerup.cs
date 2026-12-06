@@ -1,9 +1,9 @@
-using Helion.Graphics;
-using Helion.Models;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Players;
+using Cerulion.Graphics;
+using Cerulion.Models;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.Entities.Inventories.Powerups;
+namespace Cerulion.World.Entities.Inventories.Powerups;
 
 public interface IPowerup
 {

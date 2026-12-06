@@ -5,16 +5,16 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Helion.Audio.Impl.Components;
-using Helion.Resources.Archives.Collection;
-using Helion.Util.Configs;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
+using Cerulion.Audio.Impl.Components;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
 using NLog;
 using OpenTK.Audio.OpenAL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Impl;
+namespace Cerulion.Audio.Impl;
 
 public class OpenALAudioSystem : IAudioSystem
 {
@@ -173,13 +173,13 @@ public class OpenALAudioSystem : IAudioSystem
         if (PrintedALInfo)
             return;
 
-        HelionLog.Info($"OpenAL v{GetString(ALGetString.Version)}");
-        HelionLog.Info($"OpenAL Vendor: {GetString(ALGetString.Vendor)}");
-        HelionLog.Info($"OpenAL Renderer: {GetString(ALGetString.Renderer)}");
-        HelionLog.Info($"OpenAL Extensions: {GetString(ALGetString.Extensions).Count(x => x == ' ') + 1}");
+        CerulionLog.Info($"OpenAL v{GetString(ALGetString.Version)}");
+        CerulionLog.Info($"OpenAL Vendor: {GetString(ALGetString.Vendor)}");
+        CerulionLog.Info($"OpenAL Renderer: {GetString(ALGetString.Renderer)}");
+        CerulionLog.Info($"OpenAL Extensions: {GetString(ALGetString.Extensions).Count(x => x == ' ') + 1}");
 
         foreach (string device in GetDeviceNames())
-            HelionLog.Info($"Device: {device}");
+            CerulionLog.Info($"Device: {device}");
 
         PrintedALInfo = true;
     }

@@ -1,23 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Helion.Layer.Consoles;
-using Helion.Layer.Images;
-using Helion.Layer.IwadSelection;
-using Helion.Resources.Archives;
-using Helion.Resources.Definitions;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Resources.Definitions.Id24;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.Util.CommandLine;
-using Helion.Util.Configs.Components;
-using Helion.Util.Consoles;
-using Helion.World;
-using Helion.World.Util;
+using Cerulion.Layer.Consoles;
+using Cerulion.Layer.Images;
+using Cerulion.Layer.IwadSelection;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Id24;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.Util.CommandLine;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Consoles;
+using Cerulion.World;
+using Cerulion.World.Util;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {

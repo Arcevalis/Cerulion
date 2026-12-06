@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction._3DSector;
+namespace Cerulion.Tests.Unit.GameAction._3DSector;
 
 [Collection("GameActions")]
 public class Sector3D_EntityLightSector

@@ -1,6 +1,6 @@
-using Helion.Maps.Bsp.States.Split;
+using Cerulion.Maps.Bsp.States.Split;
 
-namespace Helion.Maps.Bsp;
+namespace Cerulion.Maps.Bsp;
 
 /// <summary>
 /// A simple configuration class that holds tunable parameters.

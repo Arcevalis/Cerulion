@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <HelionRootDir>$(MSBuildThisFileDirectory)</HelionRootDir>
+    <CerulionRootDir>$(MSBuildThisFileDirectory)</CerulionRootDir>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Tests'">

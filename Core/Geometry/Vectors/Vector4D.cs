@@ -6,11 +6,11 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using GlmSharp;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Vectors
+namespace Cerulion.Geometry.Vectors
 {
     public class Vector4D
     {

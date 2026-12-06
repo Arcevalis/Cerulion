@@ -1,8 +1,8 @@
-﻿using Helion.Audio.Sounds;
-using Helion.Util;
+﻿using Cerulion.Audio.Sounds;
+using Cerulion.Util;
 using System.Collections.Generic;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 public class WaitingSoundList : LinkedList<WaitingSound>
 {

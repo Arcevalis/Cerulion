@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Dehacked;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Locator;
-using Helion.Resources.Definitions;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Dehacked;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Locator;
+using Cerulion.Resources.Definitions;
+using Cerulion.World.Entities.Definition.States;
 using Xunit;
 
-namespace Helion.Tests.Unit.Dehacked;
+namespace Cerulion.Tests.Unit.Dehacked;
 
 public class DehackedDefaultsMbf21
 {

@@ -1,31 +1,31 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Models;
-using Helion.Resources;
-using Helion.Resources.Definitions;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Container;
-using Helion.World.Entities;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sides;
-using Helion.World.Special;
-using Helion.World.Special.Specials;
-using Helion.World.Static;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Models;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Special;
+using Cerulion.World.Special.Specials;
+using Cerulion.World.Static;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using static Helion.World.Entities.EntityManager;
-using Vector2D = Helion.Models.Vector2D;
+using static Cerulion.World.Entities.EntityManager;
+using Vector2D = Cerulion.Models.Vector2D;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
 {

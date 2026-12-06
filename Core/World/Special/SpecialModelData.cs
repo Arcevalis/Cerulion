@@ -1,6 +1,6 @@
-﻿using Helion.Models;
-using Helion.Util.Container;
-namespace Helion.World.Special;
+﻿using Cerulion.Models;
+using Cerulion.Util.Container;
+namespace Cerulion.World.Special;
 
 public class SpecialModelData
 {

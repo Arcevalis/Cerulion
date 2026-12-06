@@ -1,8 +1,8 @@
-﻿using Helion.World.Geometry.Sectors;
+﻿using Cerulion.World.Geometry.Sectors;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public readonly ref struct SectorList
 {

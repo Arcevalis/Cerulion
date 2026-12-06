@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class FloatClip
@@ -57,7 +57,7 @@ public class FloatClip
         GameActions.SetEntityPosition(World, pain, (32, 32, -56));
         GameActions.SetEntityPosition(World, caco, (32, 32, 0));
 
-        caco.SetMoveDirection(Helion.World.Entities.Entity.MoveDir.East);
+        caco.SetMoveDirection(Cerulion.World.Entities.Entity.MoveDir.East);
         GameActions.MoveEnemy(caco, 64);
 
         GameActions.PlayerFirePistol(World, Player);

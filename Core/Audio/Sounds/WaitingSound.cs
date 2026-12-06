@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.World.Sound;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.World.Sound;
 
-namespace Helion.Audio.Sounds;
+namespace Cerulion.Audio.Sounds;
 
 public struct WaitingSound(ISoundSource source, Vec3D? position, Vec3D? velocity, SoundInfo soundInfo, int priority, float offsetSeconds, int gameTick, SoundParams soundParams)
 {

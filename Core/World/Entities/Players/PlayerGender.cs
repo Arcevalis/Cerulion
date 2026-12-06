@@ -1,4 +1,4 @@
-namespace Helion.World.Entities.Players;
+namespace Cerulion.World.Entities.Players;
 
 public enum PlayerGender
 {

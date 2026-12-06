@@ -1,20 +1,20 @@
 using System;
 using System.Runtime.CompilerServices;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials;
-using Helion.Render.Common.Shared.World;
-using Helion.Util.Container;
-using Helion.World;
-using Helion.World.Bsp;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Subsectors;
-using Helion.World.Geometry.Walls;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials;
+using Cerulion.Render.Common.Shared.World;
+using Cerulion.Util.Container;
+using Cerulion.World;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Subsectors;
+using Cerulion.World.Geometry.Walls;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Shared.World;
+namespace Cerulion.Render.OpenGL.Shared.World;
 
 public static class WorldTriangulator
 {

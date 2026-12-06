@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public class SaveGameModel
 {

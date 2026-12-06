@@ -1,12 +1,12 @@
-﻿using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public static class DoorLight
 {

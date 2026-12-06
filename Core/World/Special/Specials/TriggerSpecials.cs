@@ -1,9 +1,9 @@
-using Helion.Maps.Specials;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special.SectorMovement;
+using Cerulion.Maps.Specials;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special.SectorMovement;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public enum PlaneTransferType
 {

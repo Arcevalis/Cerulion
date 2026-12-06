@@ -1,20 +1,20 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Container;
-using Helion.World.Entities;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Container;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Blockmap;
+namespace Cerulion.World.Blockmap;
 
 public enum GridIterationStatus
 {

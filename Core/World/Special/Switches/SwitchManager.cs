@@ -1,13 +1,13 @@
 using System.Linq;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Animdefs.Textures;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Animdefs.Textures;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 
-namespace Helion.World.Special.Switches;
+namespace Cerulion.World.Special.Switches;
 
 public enum SwitchTextureType
 {

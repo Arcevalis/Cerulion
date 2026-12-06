@@ -1,7 +1,7 @@
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
 
-namespace Helion.World.Geometry.Lines;
+namespace Cerulion.World.Geometry.Lines;
 
 public struct LineFlags
 {

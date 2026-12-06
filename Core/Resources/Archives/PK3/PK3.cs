@@ -1,10 +1,10 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using Helion.Resources.Archives.Entries;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Resources.Archives.Entries;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Archives;
+namespace Cerulion.Resources.Archives;
 
 /// <summary>
 /// A PK3 specific archive implementation.

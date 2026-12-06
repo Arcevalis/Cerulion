@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Resources.Definitions.Intermission;
+namespace Cerulion.Resources.Definitions.Intermission;
 
 public class IntermissionAnimation
 {

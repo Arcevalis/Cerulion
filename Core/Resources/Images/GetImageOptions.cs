@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Images;
+﻿namespace Cerulion.Resources.Images;
 
 public enum GetImageOptions
 {

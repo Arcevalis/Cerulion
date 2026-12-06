@@ -1,9 +1,9 @@
-using Helion.Util;
+using Cerulion.Util;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public class MapInfoDef : ICloneable
 {

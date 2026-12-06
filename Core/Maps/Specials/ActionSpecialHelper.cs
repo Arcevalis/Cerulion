@@ -1,4 +1,4 @@
-namespace Helion.Maps.Specials;
+namespace Cerulion.Maps.Specials;
 
 public static class ActionSpecialHelper
 {

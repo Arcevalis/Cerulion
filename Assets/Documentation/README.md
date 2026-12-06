@@ -3,19 +3,19 @@
 1. Extract the contents of this archive to a directory of your choice.
 2. Ensure that you've placed your IWADs (files that contain Doom game data) somewhere we can find them.
     1. Obtain one or more of the IWADs we support.  Doom, Doom II, Plutonia, and TNT are available in the [Doom + Doom II](https://store.steampowered.com/app/2280/DOOM__DOOM_II/) package on Steam for a reasonably low price.  We also support Doom1.WAD [from the shareware release](https://github.com/Doom-Utils/shareware-collection), and [Freedoom](https://freedoom.github.io/download.html).
-    2. If you've purchased the games on Steam, you should just be able to launch Helion, and we'll automatically find the data files.  If that doesn't work, or your files are in some other location, you can (PICK ONE):
-    3. Copy the IWADs to the same directory as Helion
-    4. Run Helion.exe (or just "./Helion", on Linux) with the -iwad parameter, followed by the path to the IWAD you want to use
+    2. If you've purchased the games on Steam, you should just be able to launch Cerulion, and we'll automatically find the data files.  If that doesn't work, or your files are in some other location, you can (PICK ONE):
+    3. Copy the IWADs to the same directory as Cerulion
+    4. Run Cerulion.exe (or just "./Cerulion", on Linux) with the -iwad parameter, followed by the path to the IWAD you want to use
     5. Configure your Doom launcher of choice to pass the -iwad parameter
     6. Set values for the `DOOMWADDIR` or `DOOMWADPATH` environment variables
-    7. Launch the Helion executable using one of the other methods described above, then edit the `files.directories = [".", "wads"]` line in `config.ini` to include the directory that contains your IWADs.
-4. Run the Helion executable (Helion.exe on Windows, ./Helion on Linux) to play.
+    7. Launch the Cerulion executable using one of the other methods described above, then edit the `files.directories = [".", "wads"]` line in `config.ini` to include the directory that contains your IWADs.
+4. Run the Cerulion executable (Cerulion.exe on Windows, ./Cerulion on Linux) to play.
 
 # User Data Folder / Portable Mode
 
-By default, user data is stored in `<user folder>\Saved Games\Helion` on Windows and (most commonly) `~/.config/Helion` on Linux.
+By default, user data is stored in `<user folder>\Saved Games\Cerulion` on Windows and (most commonly) `~/.config/Cerulion` on Linux.
 
-Helion will run in portable mode (user data is stored in the application folder) if it finds a `config.ini` file in its folder, or if `-portable` is passed as a launch parameter.
+Cerulion will run in portable mode (user data is stored in the application folder) if it finds a `config.ini` file in its folder, or if `-portable` is passed as a launch parameter.
 
 # Launch Parameters
 
@@ -54,7 +54,7 @@ Option                        | Description
 
 # Console Commands
 
-Helion's console can be opened with the tilde key (~) and features tab-completion. Here is a non-exhaustive list of
+Cerulion's console can be opened with the tilde key (~) and features tab-completion. Here is a non-exhaustive list of
 useful commands:
 
 Command                         | Description
@@ -92,27 +92,28 @@ printgame                       | Prints the current game/WAD name
 
 ## Windows
 
-1. If you have downloaded a file named `Helion-<version>-win-x64.zip`, you must install a Microsoft .NET 10.x runtime.  Please see https://dotnet.microsoft.com/en-us/download/dotnet/10.0 .  If you have downloaded a file named `Helion-<version>-win-x64_SelfContained.zip`, then this is not required.
-2. One of our dependencies, OpenTK, needs the Microsoft Visual C Runtime.  If Helion appears to simply _not launch_, please consult errorlog.txt in the user data folder. If it mentions being unable to load MSVCRT140.dll (or similar), please install the latest redistributable package: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#visual-studio-2015-2017-2019-and-2022
+1. If you have downloaded a file named `Cerulion-<version>-win-x64.zip`, you must install a Microsoft .NET 10.x runtime.  Please see https://dotnet.microsoft.com/en-us/download/dotnet/10.0 .  If you have downloaded a file named `Cerulion-<version>-win-x64_SelfContained.zip`, then this is not required.
+2. One of our dependencies, OpenTK, needs the Microsoft Visual C Runtime.  If Cerulion appears to simply _not launch_, please consult errorlog.txt in the user data folder. If it mentions being unable to load MSVCRT140.dll (or similar), please install the latest redistributable package: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#visual-studio-2015-2017-2019-and-2022
 
 ## Linux
 
 1.  We have provided binaries for libzmusic and libfluidsynth, which are used for music playback.  If these are not compatible with the specific version of Linux you are using, you may need to obtain or build your own.  If you choose to do so, you can either install these dependencies and delete the ones provided, or overwrite the provided .so files with your own; either should work.  You can also run with `-nomusic` to disable music support.
-2.  Similar to the Windows ZIP files, the standard `Helion-<version>-linux-x64.zip` file requires a .NET 10.x runtime.  See https://learn.microsoft.com/en-us/dotnet/core/install/linux .  The `Helion-<version>-linux-x64_SelfContained.zip` file provides its own self-contained runtime and does not require this.
-3.  Helion requires OpenGL (GLFW) and OpenAL runtime components.  You must install these if they are not present, otherwise Helion will fail to start.  On a barebones Ubuntu install, OpenAL may need to be installed (`sudo apt-get install libopenal1`)  Additionally, the music library (ZMusic) requires libsndfile and libmpg123.  These are usually already installed by major Linux distributions (including Ubuntu) but may need to be installed manually on less common configurations.  The included music libraries were built on Ubuntu 22.04.
+2.  Similar to the Windows ZIP files, the standard `Cerulion-<version>-linux-x64.zip` file requires a .NET 10.x runtime.  See https://learn.microsoft.com/en-us/dotnet/core/install/linux .  The `Cerulion-<version>-linux-x64_SelfContained.zip` file provides its own self-contained runtime and does not require this.
+3.  Cerulion requires OpenGL (GLFW) and OpenAL runtime components.  You must install these if they are not present, otherwise Cerulion will fail to start.  On a barebones Ubuntu install, OpenAL may need to be installed (`sudo apt-get install libopenal1`)  Additionally, the music library (ZMusic) requires libsndfile and libmpg123.  These are usually already installed by major Linux distributions (including Ubuntu) but may need to be installed manually on less common configurations.  The included music libraries were built on Ubuntu 22.04.
 4.  While we _do_ test with Linux environments, we are limited in how many different distributions we can test.  You are most likely to have success with distributions based on the latest Ubuntu LTS branch (24.04 at the time of this writing); other versions may work if you build your own native libraries.
 5.  We presently only support x86-64, as we are unaware of any AARCH64 devices with a full OpenGL implementation.
 
 ## MacOS
 
 1. We only support ARM64 MacOS.  Apple has deprecated support for Intel-based hardware.  We have only tested on M-series machines.  Continued support for this platform is contingent on Apple continuing to provide an OpenGL 3.3+ implementation.
-2. Our executables are presently not signed, although they are built entirely via a GitHub runner in an automated process.  You will need to click through the various security-approval prompts to run Helion.
+2. Our executables are presently not signed, although they are built entirely via a GitHub runner in an automated process.  You will need to click through the various security-approval prompts to run Cerulion.
 3. We recommend the AOT version.  On our M1 Air test device, we found the music subsystem slow to start in non-AOT builds.  Additionally, per (2), our AOT builds are statically linked single files and thus you'll only need to bypass security for the single executable, not for the executable and five or so loose `.dylib` files.
 4. Overall, our ability to test on this platform is severely constrained compared to Windows and Linux.
 
 # Contact Us
 
-If you encounter issues using Helion and would like to report bugs you've encountered, you can:
-1. Visit our thread on the Doomworld forums at https://www.doomworld.com/forum/topic/132153-helion-c-0940-824-goodbye-bsp-tree-rendering/
-2. Report issues via GitHub at https://github.com/Helion-Engine/Helion/issues
+If you encounter issues using Cerulion and would like to report bugs you've encountered, you can:
+1. Report issues via GitHub on this fork's issue tracker.
+2. Upstream bugs (those that also reproduce in the original Helion engine) can be reported at https://github.com/Helion-Engine/Helion/issues
+3. Visit the thread on the Doomworld forums at https://www.doomworld.com/forum/topic/132153-helion-c-0940-824-goodbye-bsp-tree-rendering/
 

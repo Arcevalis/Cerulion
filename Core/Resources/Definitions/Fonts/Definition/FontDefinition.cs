@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Fonts.Definition;
+namespace Cerulion.Resources.Definitions.Fonts.Definition;
 
 public class FontDefinition
 {

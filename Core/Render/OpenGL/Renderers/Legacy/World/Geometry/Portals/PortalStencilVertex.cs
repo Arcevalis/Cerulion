@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Vertex;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Vertex;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals;
 
 /// <summary>
 /// Intended to be a trivial vertex that is used only for being turned into

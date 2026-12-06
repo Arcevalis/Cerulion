@@ -1,5 +1,5 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public readonly record struct QuakeIntensity(double Intensity, Vec3D Amount);

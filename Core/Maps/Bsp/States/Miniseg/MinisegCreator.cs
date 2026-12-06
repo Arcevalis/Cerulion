@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Helion.Maps.Bsp.Geometry;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Maps.Bsp.Geometry;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 public class MinisegCreator
 {

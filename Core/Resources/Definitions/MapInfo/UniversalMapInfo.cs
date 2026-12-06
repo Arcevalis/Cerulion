@@ -1,11 +1,11 @@
-﻿using Helion.Maps.Specials.Vanilla;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
+﻿using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public partial class MapInfoDefinition
 {

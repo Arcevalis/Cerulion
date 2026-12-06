@@ -1,6 +1,6 @@
-﻿namespace Helion.Models
+﻿namespace Cerulion.Models
 {
-    using Helion.Util.SerializationContexts;
+    using Cerulion.Util.SerializationContexts;
     using System;
     using System.Collections.Generic;
     using System.Text.Json;
@@ -12,17 +12,17 @@
         // implement the expected interface, because the reflection might complicate trimmed and/or AOT publish.
         private static readonly Dictionary<string, Type> NameToType = new()
         {
-            { "Helion.Models.ElevatorSpecialModel", typeof(ElevatorSpecialModel) },
-            { "Helion.Models.LightChangeSpecialModel", typeof(LightChangeSpecialModel) },
-            { "Helion.Models.LightFireFlickerDoomModel", typeof(LightFireFlickerDoomModel) },
-            { "Helion.Models.LightFlickerDoomSpecialModel", typeof(LightFlickerDoomSpecialModel) },
-            { "Helion.Models.LightPulsateSpecialModel", typeof(LightPulsateSpecialModel) },
-            { "Helion.Models.LightStrobeSpecialModel", typeof(LightStrobeSpecialModel) },
-            { "Helion.Models.PushSpecialModel", typeof(PushSpecialModel) },
-            { "Helion.Models.ScrollSpecialModel", typeof(ScrollSpecialModel) },
-            { "Helion.Models.SectorMoveSpecialModel", typeof(SectorMoveSpecialModel) },
-            { "Helion.Models.StairSpecialModel", typeof(StairSpecialModel) },
-            { "Helion.Models.SwitchChangeSpecialModel", typeof(SwitchChangeSpecialModel) }
+            { "Cerulion.Models.ElevatorSpecialModel", typeof(ElevatorSpecialModel) },
+            { "Cerulion.Models.LightChangeSpecialModel", typeof(LightChangeSpecialModel) },
+            { "Cerulion.Models.LightFireFlickerDoomModel", typeof(LightFireFlickerDoomModel) },
+            { "Cerulion.Models.LightFlickerDoomSpecialModel", typeof(LightFlickerDoomSpecialModel) },
+            { "Cerulion.Models.LightPulsateSpecialModel", typeof(LightPulsateSpecialModel) },
+            { "Cerulion.Models.LightStrobeSpecialModel", typeof(LightStrobeSpecialModel) },
+            { "Cerulion.Models.PushSpecialModel", typeof(PushSpecialModel) },
+            { "Cerulion.Models.ScrollSpecialModel", typeof(ScrollSpecialModel) },
+            { "Cerulion.Models.SectorMoveSpecialModel", typeof(SectorMoveSpecialModel) },
+            { "Cerulion.Models.StairSpecialModel", typeof(StairSpecialModel) },
+            { "Cerulion.Models.SwitchChangeSpecialModel", typeof(SwitchChangeSpecialModel) }
         };
 
         public override ISpecialModel? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)

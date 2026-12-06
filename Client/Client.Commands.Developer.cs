@@ -1,7 +1,7 @@
-﻿using Helion.Util.Consoles;
-using Helion.Util.Consoles.Commands;
+﻿using Cerulion.Util.Consoles;
+using Cerulion.Util.Consoles.Commands;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {

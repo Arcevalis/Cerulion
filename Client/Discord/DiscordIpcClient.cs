@@ -7,9 +7,9 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Client.Discord;
+namespace Cerulion.Client.Discord;
 
 public class DiscordIpcClient(string clientId) : IDisposable
 {

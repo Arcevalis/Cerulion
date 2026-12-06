@@ -1,9 +1,9 @@
-using Helion.Models;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Models;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public class SectorDamageEndSpecial : SectorDamageSpecial
 {

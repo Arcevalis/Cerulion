@@ -1,4 +1,4 @@
-namespace Helion.Layer.Intermission;
+namespace Cerulion.Layer.Intermission;
 
 public enum IntermissionState
 {

@@ -1,10 +1,10 @@
 using System.Collections.Generic;
-using Helion.Audio.Sounds;
-using Helion.Render.Common.Renderers;
-using Helion.Util;
-using Helion.Window;
+using Cerulion.Audio.Sounds;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util;
+using Cerulion.Window;
 
-namespace Helion.Layer.Images;
+namespace Cerulion.Layer.Images;
 
 public class CycleImageLayer : ImageLayer
 {

@@ -1,17 +1,17 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Util;
-using Helion.Util.Extensions;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Util;
+using Cerulion.Util.Extensions;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 public class GLTexture2DArray : GLTexture
 {

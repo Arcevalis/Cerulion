@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Strings;
-using Helion.Util.Extensions;
-using Helion.Util.Parser;
-using Helion.Util.RandomGenerators;
+using Cerulion.Strings;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Parser;
+using Cerulion.Util.RandomGenerators;
 
-namespace Helion.Resources.Definitions.SoundInfo;
+namespace Cerulion.Resources.Definitions.SoundInfo;
 
 public class SoundInfoDefinition
 {

@@ -1,18 +1,18 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.StatusBar;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using Helion.World.StatusBar;
-using static Helion.Util.Configs.Values.ConfigFilters;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.StatusBar;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using Cerulion.World.StatusBar;
+using static Cerulion.Util.Configs.Values.ConfigFilters;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public enum HudFont
 {
     Doom,
-    Helion
+    Cerulion
 }
 
 public static class HudView

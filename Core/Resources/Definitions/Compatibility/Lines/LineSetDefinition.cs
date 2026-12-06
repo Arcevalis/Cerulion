@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Compatibility.Lines;
+namespace Cerulion.Resources.Definitions.Compatibility.Lines;
 
 /// <summary>
 /// Sets properties on a line.

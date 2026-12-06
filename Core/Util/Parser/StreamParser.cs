@@ -1,9 +1,9 @@
-﻿using Helion.Util.Container;
+﻿using Cerulion.Util.Container;
 using System;
 using System.Collections.Frozen;
 using System.IO;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 public sealed class StreamParser
 {

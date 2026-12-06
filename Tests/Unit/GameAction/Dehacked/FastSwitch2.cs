@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.Util;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.Util;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Dehacked;
+namespace Cerulion.Tests.Unit.GameAction.Dehacked;
 
 [Collection("GameActions")]
 public class FastSwitch2 : IDisposable

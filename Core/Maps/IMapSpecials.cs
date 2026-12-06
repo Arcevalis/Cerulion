@@ -1,6 +1,6 @@
-﻿using Helion.World;
+﻿using Cerulion.World;
 
-namespace Helion.Maps;
+namespace Cerulion.Maps;
 
 public interface IMapSpecials
 {

@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.World.Cheats;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction._3DSector;
+namespace Cerulion.Tests.Unit.GameAction._3DSector;
 
 [Collection("GameActions")]
 public class Sector3D_Move
@@ -353,7 +353,7 @@ public class Sector3D_Move
         GameActions.TickWorld(World, 1, () =>
         {
             imp.OnGround.Should().BeTrue();
-            imp.SetMoveDirection(Helion.World.Entities.Entity.MoveDir.North);
+            imp.SetMoveDirection(Cerulion.World.Entities.Entity.MoveDir.North);
             imp.MoveEnemy(out _).Should().BeTrue();
             imp.Position.Z.Should().Be(142);
             imp.Position.Y.Should().Be(776);

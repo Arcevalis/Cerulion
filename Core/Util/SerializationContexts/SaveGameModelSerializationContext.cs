@@ -1,11 +1,11 @@
-﻿using Helion.Util.Container;
+﻿using Cerulion.Util.Container;
 using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Helion.Util.SerializationContexts
+namespace Cerulion.Util.SerializationContexts
 {
-    using Helion.Models;
+    using Cerulion.Models;
     using System.Text.Json.Serialization;
 
     [JsonSourceGenerationOptions(

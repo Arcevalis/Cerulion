@@ -1,42 +1,42 @@
-using Helion.Audio;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics.Fonts;
-using Helion.Layer.Worlds.StatusBar;
-using Helion.Maps;
-using Helion.Models;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Render.OpenGL.Texture.Fonts;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Values;
-using Helion.Util.Consoles;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Util.Profiling;
-using Helion.Util.RandomGenerators;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry;
-using Helion.World.Geometry.Builder;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Audio;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Layer.Worlds.StatusBar;
+using Cerulion.Maps;
+using Cerulion.Models;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry;
+using Cerulion.World.Geometry.Builder;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class WorldLayer : IGameLayerParent
 {
@@ -61,7 +61,7 @@ public partial class WorldLayer : IGameLayerParent
     public bool DrawAutomap { get; private set; }
 
     private readonly IConfig m_config;
-    private readonly HelionConsole m_console;
+    private readonly CerulionConsole m_console;
     private readonly GameLayerManager m_parent;
     private readonly FpsTracker m_fpsTracker;
     private readonly Profiler m_profiler;
@@ -83,7 +83,7 @@ public partial class WorldLayer : IGameLayerParent
 
     private static StatusBarRenderer? StatusBarRenderer;
 
-    public WorldLayer(GameLayerManager parent, IConfig config, HelionConsole console, FpsTracker fpsTracker,
+    public WorldLayer(GameLayerManager parent, IConfig config, CerulionConsole console, FpsTracker fpsTracker,
         SinglePlayerWorld world, MapInfoDef mapInfoDef, Profiler profiler)
     {
         m_worldContext = new(m_camera, 0);
@@ -133,7 +133,7 @@ public partial class WorldLayer : IGameLayerParent
         if (e.Args.IsCentered)
             m_console.AddMessage(e.Args.Message, e.Args.IsCentered);
         else
-            HelionLog.Info(e.Args.Message);
+            CerulionLog.Info(e.Args.Message);
     }
 
     private void World_WorldPaused(object? sender, EventArgs e)
@@ -164,7 +164,7 @@ public partial class WorldLayer : IGameLayerParent
     }
 
     public static WorldLayer? Create(GameLayerManager parent, GlobalData globalData, IConfig config,
-        HelionConsole console, IAudioSystem audioSystem, ArchiveCollection archiveCollection,
+        CerulionConsole console, IAudioSystem audioSystem, ArchiveCollection archiveCollection,
         FpsTracker fpsTracker, Profiler profiler, MapInfoDef mapInfoDef, SkillDef skillDef, IMap map,
         Player? existingPlayer, WorldModel? worldModel, IRandom? random, bool sameAsPreviousMap, int playerSpawnArg0)
     {
@@ -295,7 +295,7 @@ public partial class WorldLayer : IGameLayerParent
 
             return world;
         }
-        catch (HelionException e)
+        catch (CerulionException e)
         {
             Log.Error(e.Message);
         }

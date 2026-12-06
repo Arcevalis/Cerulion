@@ -1,9 +1,9 @@
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Enums;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Enums;
 using System;
-using static Helion.Util.Constants;
+using static Cerulion.Util.Constants;
 
-namespace Helion.Menus.Base.Text;
+namespace Cerulion.Menus.Base.Text;
 
 public class MenuSmallTextSaveComponent(string text, Func<Menu?>? action = null, Align? align = null, bool lineWrap = false, string font = Fonts.Options, Vec2I offset = default) :
     MenuSmallTextComponent(text, action, align, lineWrap, font, offset)

@@ -1,11 +1,11 @@
 using System;
 using System.Runtime.InteropServices;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Util;
-using Helion.Util.Container;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Util;
+using Cerulion.Util.Container;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Buffer;
+namespace Cerulion.Render.OpenGL.Buffer;
 
 /// <summary>
 /// Represents a buffer object on the GPU.

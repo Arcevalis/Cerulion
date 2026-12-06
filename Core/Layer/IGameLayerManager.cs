@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Layer;
+namespace Cerulion.Layer;
 
 public interface IGameLayerManager : IGameLayerParent
 {

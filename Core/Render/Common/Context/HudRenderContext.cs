@@ -1,7 +1,7 @@
-using Helion.Geometry;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Geometry;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
 
-namespace Helion.Render.Common.Context;
+namespace Cerulion.Render.Common.Context;
 
 public class HudRenderContext
 {

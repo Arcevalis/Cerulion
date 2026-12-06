@@ -1,8 +1,8 @@
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Entries;
 using System.IO;
 using System.IO.Compression;
 
-namespace Helion.Resources.Archives;
+namespace Cerulion.Resources.Archives;
 
 public class PK3Entry : Entry
 {

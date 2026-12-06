@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 [Flags]
 public enum ResourceTrackerOptions

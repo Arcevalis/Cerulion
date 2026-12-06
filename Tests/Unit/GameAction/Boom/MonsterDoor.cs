@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class MonsterDoor
@@ -21,7 +21,7 @@ public class MonsterDoor
         var door = GameActions.GetSector(World, 2);
         var imp = GameActions.CreateEntity(World, "DoomImp", (-832, 16, 0), frozen: false);
         imp.AngleRadians = GameActions.GetAngle(Bearing.South);
-        imp.SetMoveDirection(Helion.World.Entities.Entity.MoveDir.South);
+        imp.SetMoveDirection(Cerulion.World.Entities.Entity.MoveDir.South);
         imp.SetTarget(World.Player);
         imp.TryWalk();
         door.ActiveCeilingMove.Should().NotBeNull();
@@ -33,7 +33,7 @@ public class MonsterDoor
         var door = GameActions.GetSector(World, 5);
         var imp = GameActions.CreateEntity(World, "DoomImp", (-1088, 16, 0), frozen: false);
         imp.AngleRadians = GameActions.GetAngle(Bearing.South);
-        imp.SetMoveDirection(Helion.World.Entities.Entity.MoveDir.South);
+        imp.SetMoveDirection(Cerulion.World.Entities.Entity.MoveDir.South);
         imp.SetTarget(World.Player);
         imp.TryWalk();
         door.ActiveCeilingMove.Should().NotBeNull();
@@ -46,7 +46,7 @@ public class MonsterDoor
         var door = GameActions.GetSectorByTag(World, 2);
         var imp = GameActions.CreateEntity(World, "DoomImp", (-576, 96, 0), frozen: false);
         imp.AngleRadians = GameActions.GetAngle(Bearing.South);
-        imp.SetMoveDirection(Helion.World.Entities.Entity.MoveDir.South);
+        imp.SetMoveDirection(Cerulion.World.Entities.Entity.MoveDir.South);
         imp.SetTarget(World.Player);
         imp.TryWalk();
         door.ActiveCeilingMove.Should().NotBeNull();

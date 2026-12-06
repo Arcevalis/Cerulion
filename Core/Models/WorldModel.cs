@@ -1,9 +1,9 @@
-using Helion.Maps.Shared;
-using Helion.World;
+using Cerulion.Maps.Shared;
+using Cerulion.World;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public class WorldModel
 {

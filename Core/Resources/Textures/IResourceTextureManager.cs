@@ -1,7 +1,7 @@
-﻿using Helion.Resources.Textures.Animations;
-using Helion.Resources.Textures.Sprites;
+﻿using Cerulion.Resources.Textures.Animations;
+using Cerulion.Resources.Textures.Sprites;
 
-namespace Helion.Resources.Textures;
+namespace Cerulion.Resources.Textures;
 
 /// <summary>
 /// Responsible for managing textures that come from a resource collection.

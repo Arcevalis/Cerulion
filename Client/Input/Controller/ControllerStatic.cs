@@ -1,6 +1,6 @@
-﻿namespace Helion.Client.Input.Controller
+﻿namespace Cerulion.Client.Input.Controller
 {
-    using Helion.Window.Input;
+    using Cerulion.Window.Input;
     using System.Collections.Generic;
 
     public static class ControllerStatic

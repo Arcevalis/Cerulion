@@ -1,10 +1,10 @@
-﻿using Helion.Render.OpenGL.Textures;
-using Helion.Util.Loggers;
+﻿using Cerulion.Render.OpenGL.Textures;
+using Cerulion.Util.Loggers;
 using System;
 using System.IO;
-using static Helion.Util.Constants;
+using static Cerulion.Util.Constants;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 public partial class Renderer
 {
@@ -62,7 +62,7 @@ public partial class Renderer
         }
         catch (Exception ex)
         {
-            HelionLog.Error(ex.Message);
+            CerulionLog.Error(ex.Message);
         }
     }
 }

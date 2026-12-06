@@ -1,12 +1,12 @@
-﻿using Helion.World.Entities.Players;
-using Helion.World;
+﻿using Cerulion.World.Entities.Players;
+using Cerulion.World;
 using System;
-using Helion.Util.Extensions;
-using Helion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.Util;
 using FluentAssertions;
-using Helion.World.Entities.Inventories;
+using Cerulion.World.Entities.Inventories;
 
-namespace Helion.Tests.Unit.GameAction.Util;
+namespace Cerulion.Tests.Unit.GameAction.Util;
 
 public static class InventoryUtil
 {

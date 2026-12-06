@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 public sealed class SparseSet<T>(int initialCapacity) where T : class
 {

@@ -1,13 +1,13 @@
-using Helion.Graphics;
-using Helion.Models;
-using Helion.Util;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Properties.Components;
-using Helion.World.Entities.Players;
+using Cerulion.Graphics;
+using Cerulion.Models;
+using Cerulion.Util;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Properties.Components;
+using Cerulion.World.Entities.Players;
 using System;
 using System.Globalization;
 
-namespace Helion.World.Entities.Inventories.Powerups;
+namespace Cerulion.World.Entities.Inventories.Powerups;
 
 public class PowerupBase : IPowerup
 {

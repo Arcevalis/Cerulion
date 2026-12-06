@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
 using System.Collections.Generic;
 
-namespace Helion.Layer.Options;
+namespace Cerulion.Layer.Options;
 
 internal sealed class BoxList
 {

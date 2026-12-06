@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using FluentAssertions;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Values;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Values;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Configs.Impl;
+namespace Cerulion.Tests.Unit.Util.Configs.Impl;
 
 public class ConfigAliasMappingTest
 {

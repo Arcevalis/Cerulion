@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Util.Configs.Values;
+using Cerulion.Util.Configs.Values;
 
-namespace Helion.Util.Configs.Impl;
+namespace Cerulion.Util.Configs.Impl;
 
 public class ConfigAliasMapping : IConfigAliasMapping
 {

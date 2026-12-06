@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public class EntityModel
 {

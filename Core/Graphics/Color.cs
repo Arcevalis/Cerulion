@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Globalization;
 using System.Runtime.InteropServices;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 using SixLabors.ImageSharp.PixelFormats;
 
-namespace Helion.Graphics;
+namespace Cerulion.Graphics;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct Color : IEquatable<Color>

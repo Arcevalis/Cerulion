@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 public readonly record struct ParserOffset(int Line, int Char);
 record struct LineSpan(int Index, int Length, int NextIndex);

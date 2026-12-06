@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Geometry.Quads;
+namespace Cerulion.Geometry.Quads;
 
 public readonly struct Quad3D
 {

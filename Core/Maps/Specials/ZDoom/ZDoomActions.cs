@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Helion.Maps.Specials.ZDoom;
+namespace Cerulion.Maps.Specials.ZDoom;
 
 public static class ZDoomActions
 {

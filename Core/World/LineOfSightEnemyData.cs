@@ -1,6 +1,6 @@
-﻿using Helion.World.Entities;
+﻿using Cerulion.World.Entities;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 internal struct LineOfSightEnemyData
 {

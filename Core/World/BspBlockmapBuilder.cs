@@ -1,6 +1,6 @@
-﻿using Helion.World.Bsp;
+﻿using Cerulion.World.Bsp;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 internal sealed unsafe class BspBlockmapBuilder
 {

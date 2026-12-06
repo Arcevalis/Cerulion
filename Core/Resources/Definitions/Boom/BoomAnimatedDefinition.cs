@@ -1,7 +1,7 @@
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Entries;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Boom;
+namespace Cerulion.Resources.Definitions.Boom;
 
 public class BoomAnimatedDefinition
 {

@@ -1,10 +1,10 @@
-﻿namespace Helion.Client.Music;
+﻿namespace Cerulion.Client.Music;
 
-using Helion.Audio;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Util;
-using Helion.Util.Configs.Components;
+using Cerulion.Audio;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
 using NLog;
 using System;
 using System.Collections.Concurrent;
@@ -14,7 +14,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ZMusicWrapper;
 using System.Security.Cryptography;
-using Helion.Resources.Definitions.Id24;
+using Cerulion.Resources.Definitions.Id24;
 
 public class MusicPlayer : IMusicPlayer
 {

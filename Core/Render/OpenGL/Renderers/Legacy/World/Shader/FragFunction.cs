@@ -1,7 +1,7 @@
 ﻿using GlmSharp;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
 
 [Flags]
 public enum FragColorFunctionOptions

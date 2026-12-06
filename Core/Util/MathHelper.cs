@@ -1,11 +1,11 @@
 using System;
 using System.Runtime.CompilerServices;
-using Helion.Geometry;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.World.Geometry.Lines;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.World.Geometry.Lines;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 /// <summary>
 /// A collection of helpers for mathematical functions and constants.

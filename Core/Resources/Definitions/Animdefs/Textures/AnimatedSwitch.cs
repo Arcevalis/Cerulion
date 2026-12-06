@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Helion.Resources.IWad;
-using Helion.Util;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
 
-namespace Helion.Resources.Definitions.Animdefs.Textures;
+namespace Cerulion.Resources.Definitions.Animdefs.Textures;
 
 public class AnimatedSwitch
 {

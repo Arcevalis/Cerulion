@@ -1,7 +1,7 @@
-﻿using Helion.Render.OpenGL.Vertex;
+﻿using Cerulion.Render.OpenGL.Vertex;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public struct StaticVertex(float x, float y, float z, float u, float v, float surfaceOptions, float lightLevelAdd, float renderOptions)

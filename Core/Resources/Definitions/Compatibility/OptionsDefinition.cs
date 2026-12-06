@@ -1,8 +1,8 @@
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Entries;
 using NLog;
 using System;
 
-namespace Helion.Resources.Definitions.Compatibility;
+namespace Cerulion.Resources.Definitions.Compatibility;
 
 public class OptionsDefinition
 {

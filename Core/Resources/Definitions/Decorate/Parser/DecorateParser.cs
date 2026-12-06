@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Helion.Graphics.Palettes;
-using Helion.Util.Parser;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Util.Parser;
 using NLog;
 
-namespace Helion.Resources.Definitions.Decorate.Parser;
+namespace Cerulion.Resources.Definitions.Decorate.Parser;
 
 /// <summary>
 /// Parses decorate text data into usable definition.

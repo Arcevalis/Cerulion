@@ -1,22 +1,22 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Resources;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Sound;
-using Helion.World.Special;
-using Helion.World.Special.SectorMovement;
-using Helion.World.Special.Specials;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Resources;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Sound;
+using Cerulion.World.Special;
+using Cerulion.World.Special.SectorMovement;
+using Cerulion.World.Special.Specials;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     [Collection("GameActions")]
     public class VanillaActions
@@ -30,7 +30,8 @@ namespace Helion.Tests.Unit.GameAction
 
         public VanillaActions()
         {
-            World = WorldAllocator.LoadMap(ResourceZip, "vandacts.WAD", MapName, GetType().Name, WorldInit, IWadType.Doom2);
+            World = WorldAllocator.LoadMap(ResourceZip, "vandacts.WAD", MapName, GetType().Name, WorldInit, IWadType.Doom2,
+                cacheWorld: false);
         }
 
         private void WorldInit(SinglePlayerWorld world)
@@ -74,8 +75,8 @@ namespace Helion.Tests.Unit.GameAction
             texture.Image = CreateImage(64, 128);
         }
 
-        private static Helion.Graphics.Image CreateImage(int width, int height) =>
-            new((width, height), Helion.Graphics.ImageType.Argb);
+        private static Cerulion.Graphics.Image CreateImage(int width, int height) =>
+            new((width, height), Cerulion.Graphics.ImageType.Argb);
 
         [Fact(DisplayName = "Doom Action 1 (DR) Door open and Close")]
         public void Action1()

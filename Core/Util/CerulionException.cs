@@ -1,19 +1,19 @@
 using System;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 /// <summary>
 /// The base class that all exceptions for this project derive from. These
 /// are to be reserved for critical errors that should never happen.
 /// </summary>
 [Serializable]
-public class HelionException : Exception
+public class CerulionException : Exception
 {
     /// <summary>
-    /// Creates an exception that is unique to the Helion project.
+    /// Creates an exception that is unique to the Cerulion project.
     /// </summary>
     /// <param name="message">The exception message.</param>
-    public HelionException(string message) : base(message)
+    public CerulionException(string message) : base(message)
     {
     }
 }

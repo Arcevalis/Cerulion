@@ -1,14 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Diagnostics;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Util.Atlas;
-using Helion.Util.Extensions;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Util.Atlas;
+using Cerulion.Util.Extensions;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 public readonly record struct GLImageHandle(Box2I Area, Box2F UV, int Layer);
 

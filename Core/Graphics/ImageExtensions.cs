@@ -1,12 +1,12 @@
-﻿using Helion.Geometry;
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry;
+﻿using Cerulion.Geometry.Vectors;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 using SixLabors.ImageSharp.Processing;
 using System.Buffers;
 using System.IO;
 
-namespace Helion.Graphics;
+namespace Cerulion.Graphics;
 
 public static class ImageExtensions
 {

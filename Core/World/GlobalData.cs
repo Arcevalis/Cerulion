@@ -1,9 +1,9 @@
-using Helion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.MapInfo;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public class GlobalData : IDisposable
 {

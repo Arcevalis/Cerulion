@@ -1,15 +1,15 @@
-using Helion.World.Bsp;
-using Helion.World.Geometry.Builder;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Subsectors;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Builder;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Subsectors;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.World.Geometry;
+namespace Cerulion.World.Geometry;
 
 public struct IslandGeometry
 {

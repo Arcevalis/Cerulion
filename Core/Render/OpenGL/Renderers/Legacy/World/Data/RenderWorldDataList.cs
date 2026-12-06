@@ -1,9 +1,9 @@
-﻿using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
+﻿using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public class RenderWorldDataList(RenderWorldDataPool pool, Action<int>? onDraw)
 {

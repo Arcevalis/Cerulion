@@ -1,10 +1,10 @@
-﻿using Helion.Geometry;
-using Helion.Render;
-using Helion.Window;
+﻿using Cerulion.Geometry;
+using Cerulion.Render;
+using Cerulion.Window;
 using System;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Tests.Unit.GameLayer;
+namespace Cerulion.Tests.Unit.GameLayer;
 
 public class MockWindow : IWindow
 {

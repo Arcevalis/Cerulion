@@ -1,7 +1,7 @@
-﻿using Helion.Util;
+﻿using Cerulion.Util;
 using OpenTK.Windowing.GraphicsLibraryFramework;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public class GlfwClipboard(Window window) : IClipboard
 {

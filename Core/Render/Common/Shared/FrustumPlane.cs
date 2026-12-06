@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render.Common.Shared;
+namespace Cerulion.Render.Common.Shared;
 
 public struct FrustumPlanes
 {

@@ -1,8 +1,8 @@
 using System;
-using Helion.Geometry.Vectors;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// A single patch that makes up a Texture1/2/3 data structure.

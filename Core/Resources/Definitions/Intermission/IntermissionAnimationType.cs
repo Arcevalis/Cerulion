@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Intermission;
+namespace Cerulion.Resources.Definitions.Intermission;
 
 public enum IntermissionAnimationType
 {

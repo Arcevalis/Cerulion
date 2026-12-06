@@ -1,4 +1,4 @@
-namespace Helion.Resources.Archives.Entries;
+namespace Cerulion.Resources.Archives.Entries;
 
 public interface IEntryPath
 {

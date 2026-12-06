@@ -1,9 +1,9 @@
 using System;
-using Helion.Util;
+using Cerulion.Util;
 using OpenTK.Audio.OpenAL;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Impl.Components;
+namespace Cerulion.Audio.Impl.Components;
 
 public class OpenALContext : IDisposable
 {
@@ -15,7 +15,7 @@ public class OpenALContext : IDisposable
     {
         m_context = ALC.CreateContext(device.Device, m_attributeList);
         if (m_context.Handle == IntPtr.Zero)
-            throw new HelionException("Unable to access OpenAL device");
+            throw new CerulionException("Unable to access OpenAL device");
 
         ALC.MakeContextCurrent(m_context);
     }

@@ -1,12 +1,12 @@
-﻿namespace Helion.Layer.Options.Dialogs
+﻿namespace Cerulion.Layer.Options.Dialogs
 {
     using System;
     using System.Timers;
-    using Helion.Geometry.Vectors;
-    using Helion.Graphics;
-    using Helion.Render.Common.Renderers;
-    using Helion.Util.Configs.Components;
-    using Helion.Window;
+    using Cerulion.Geometry.Vectors;
+    using Cerulion.Graphics;
+    using Cerulion.Render.Common.Renderers;
+    using Cerulion.Util.Configs.Components;
+    using Cerulion.Window;
 
     internal sealed class GyroCalibrationDialog : DialogBase
     {

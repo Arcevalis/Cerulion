@@ -1,4 +1,4 @@
-﻿namespace Helion.Client;
+﻿namespace Cerulion.Client;
 
 enum LoadFileStatus
 {

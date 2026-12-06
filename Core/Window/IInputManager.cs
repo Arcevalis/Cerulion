@@ -1,9 +1,9 @@
 using System;
-using Helion.Geometry.Vectors;
-using Helion.Util.Container;
-using Helion.Window.Input;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Container;
+using Cerulion.Window.Input;
 
-namespace Helion.Window;
+namespace Cerulion.Window;
 
 /// <summary>
 /// Manages input from some source.

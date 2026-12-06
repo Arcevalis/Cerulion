@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Helion.Audio.Sounds;
-using Helion.Resources.Archives.Collection;
-using Helion.Util.Extensions;
+using Cerulion.Audio.Sounds;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Layer.Images;
+namespace Cerulion.Layer.Images;
 
 public class ReadThisLayer : CycleImageLayer
 {

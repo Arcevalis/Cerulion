@@ -1,11 +1,11 @@
-using Helion.Render.Common.Renderers;
-using Helion.Util.Configs;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.World;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.World;
 using System;
 
-namespace Helion.Layer.Transition;
+namespace Cerulion.Layer.Transition;
 
 /// <summary>
 /// Layer for rendering melt/fade effect between levels and screens

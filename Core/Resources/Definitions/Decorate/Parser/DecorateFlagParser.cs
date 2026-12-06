@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Decorate.Parser;
+namespace Cerulion.Resources.Definitions.Decorate.Parser;
 
 /// <summary>
 /// Handles parsing the flag components of an actor.

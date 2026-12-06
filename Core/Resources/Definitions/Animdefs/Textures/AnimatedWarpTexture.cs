@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Animdefs.Textures;
+namespace Cerulion.Resources.Definitions.Animdefs.Textures;
 
 public class AnimatedWarpTexture
 {

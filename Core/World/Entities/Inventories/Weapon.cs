@@ -1,12 +1,12 @@
-using Helion.Models;
-using Helion.Util;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Players;
+using Cerulion.Models;
+using Cerulion.Util;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Players;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Entities.Inventories;
+namespace Cerulion.World.Entities.Inventories;
 
 public class Weapon : InventoryItem, ITickable
 {

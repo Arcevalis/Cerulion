@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Decorate.Properties;
+namespace Cerulion.Resources.Definitions.Decorate.Properties;
 
 public struct FakeInventoryProperty
 {

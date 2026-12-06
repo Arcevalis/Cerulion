@@ -1,15 +1,15 @@
-using Helion.Resources.Archives.Directories;
-using Helion.Resources.Archives.Entries;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Archives.Directories;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Extensions;
 using NLog;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Helion.Resources.Archives.Locator;
+namespace Cerulion.Resources.Archives.Locator;
 
 /// <summary>
 /// Searches the local file system for archives. This functions off of full
@@ -25,7 +25,7 @@ public class FilesystemArchiveLocator : IArchiveLocator
     private readonly List<string> m_paths;
 
     /// <summary>
-    /// The search paths for files bundled with Helion, in descending priority order.
+    /// The search paths for files bundled with Cerulion, in descending priority order.
     /// </summary>
     private readonly List<string> m_bundledPaths;
     private readonly IndexGenerator m_indexGenerator = new();

@@ -1,13 +1,13 @@
-﻿using Helion.Render.OpenGL.Shared.World;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util;
-using Helion.World;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Render.OpenGL.Shared.World;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util;
+using Cerulion.World;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Sectors;
 using System.Collections.Generic;
-using Helion.Resources;
+using Cerulion.Resources;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
 
 public class MidTextureHack
 {

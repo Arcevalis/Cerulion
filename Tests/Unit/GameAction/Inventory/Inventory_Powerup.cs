@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.World;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.World;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
 using System;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Inventory
     {

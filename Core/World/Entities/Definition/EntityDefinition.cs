@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Helion.Util;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Entities.Definition.Properties;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Inventories;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Entities.Definition.Properties;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Inventories;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Entities.Definition;
+namespace Cerulion.World.Entities.Definition;
 
 public class EntityDefinition
 {

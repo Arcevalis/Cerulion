@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World.Entities;
+namespace Cerulion.World.Entities;
 
 [Flags]
 public enum ClosetFlags

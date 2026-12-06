@@ -2,11 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using Helion.Maps;
-using Helion.Resources.Archives.Entries;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Maps;
+using Cerulion.Resources.Archives.Entries;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Archives.Iterator;
+namespace Cerulion.Resources.Archives.Iterator;
 
 /// <summary>
 /// Performs iteration on an archive in search for maps.

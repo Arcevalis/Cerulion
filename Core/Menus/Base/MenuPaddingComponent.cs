@@ -1,7 +1,7 @@
 using System;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Menus.Base;
+namespace Cerulion.Menus.Base;
 
 /// <summary>
 /// A padding element which consumes vertical space.

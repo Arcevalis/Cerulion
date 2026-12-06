@@ -1,12 +1,12 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.Tests.Unit.GameAction;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.Tests.Unit.GameAction;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Id24;
+namespace Cerulion.Tests.Unit.GameAction.Id24;
 
 [Collection("GameActions")]
 public class Ammo
@@ -18,7 +18,8 @@ public class Ammo
     public Ammo()
     {
         World = WorldAllocator.LoadMap("Resources/box.zip", "box.WAD", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2,
-            dehackedPatch: Dehacked);
+            dehackedPatch: Dehacked,
+                cacheWorld: false);
         Player.Inventory.SetAmount(GameActions.GetEntityDefinition(World, "Shell"), 0);
     }
 
@@ -98,11 +99,11 @@ public class Ammo
     [Fact(DisplayName = "Dropped weapon ammo")]
     public void DeathmatchWeaponAmmo()
     {
-        World.SetWorldType(Helion.World.WorldType.Deathmatch);
+        World.SetWorldType(Cerulion.World.WorldType.Deathmatch);
         var item = GameActions.CreateEntity(World, "Shotgun", ItemPos);
         World.PerformItemPickup(Player, item);
         InventoryUtil.AssertAmount(Player, "Shell", 14);
-        World.SetWorldType(Helion.World.WorldType.SinglePlayer);
+        World.SetWorldType(Cerulion.World.WorldType.SinglePlayer);
     }
 
     private static readonly string Dehacked =

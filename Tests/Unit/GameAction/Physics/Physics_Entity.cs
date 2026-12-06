@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Grids;
-using Helion.Geometry.Vectors;
-using Helion.World.Blockmap;
-using Helion.World.Entities;
-using Helion.World.Physics;
+using Cerulion.Geometry.Grids;
+using Cerulion.Geometry.Vectors;
+using Cerulion.World.Blockmap;
+using Cerulion.World.Entities;
+using Cerulion.World.Physics;
 using System.Collections.Generic;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Physics
     {
@@ -379,7 +379,7 @@ namespace Helion.Tests.Unit.GameAction
         [Fact(DisplayName = "Entity with NoSector = true and NoBlockmap = false should move with the floor")]
         public void EntityMovesWithNoSector()
         {
-            // Helion isn't using the blockmap to determine entity movement with sectors.
+            // Cerulion isn't using the blockmap to determine entity movement with sectors.
             // Physics still needs to link it to the sector but then check if NoBlockmap = false for movement.
             var sector = GameActions.GetSectorByTag(World, 1);
             var def = World.EntityManager.DefinitionComposer.GetByName(Zombieman)!;

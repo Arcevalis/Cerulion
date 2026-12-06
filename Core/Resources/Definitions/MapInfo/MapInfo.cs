@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
-using Helion.Maps.Shared;
-using Helion.Resources.Archives.Collection;
-using Helion.Util.Extensions;
-using Helion.World.Util;
+using Cerulion.Maps.Shared;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Util;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public class MapInfo
 {

@@ -1,7 +1,7 @@
-﻿using Helion.Graphics;
+﻿using Cerulion.Graphics;
 using System;
 using System.IO;
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public interface IScreenshotGenerator
 {

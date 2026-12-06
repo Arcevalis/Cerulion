@@ -1,4 +1,4 @@
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public class FontManager
 {

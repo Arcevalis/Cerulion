@@ -1,22 +1,22 @@
 using System;
-using Helion.Geometry.Segments;
-using Helion.Maps.Components;
-using Helion.Maps.Doom;
-using Helion.Maps.Doom.Components;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources;
-using Helion.Util.Loggers;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Special;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Segments;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Doom;
+using Cerulion.Maps.Doom.Components;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources;
+using Cerulion.Util.Loggers;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Special;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Geometry.Builder;
+namespace Cerulion.World.Geometry.Builder;
 
 public static class DoomGeometryBuilder
 {
@@ -171,7 +171,7 @@ public static class DoomGeometryBuilder
         {
             if (doomLine.Start.Position == doomLine.End.Position)
             {
-                HelionLog.Warn($"Zero length linedef pruned (id = {doomLine.Id})");
+                CerulionLog.Warn($"Zero length linedef pruned (id = {doomLine.Id})");
                 continue;
             }
 

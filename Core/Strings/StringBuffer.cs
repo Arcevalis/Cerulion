@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-namespace Helion.Strings;
+namespace Cerulion.Strings;
 
 // String buffer class that will concat and reuse buffers without allocations. NOT thread safe.
 public unsafe static class StringBuffer

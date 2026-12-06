@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 public class LookupArray<T>(int initialCapacity = 32)
 {

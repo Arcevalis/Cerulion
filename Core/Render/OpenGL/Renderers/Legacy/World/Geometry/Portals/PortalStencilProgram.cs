@@ -1,7 +1,7 @@
 ﻿using GlmSharp;
-using Helion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals;
 
 /// <summary>
 /// A simple program designed just to render primitives so that the stencil

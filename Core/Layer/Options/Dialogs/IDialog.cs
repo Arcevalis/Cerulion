@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Render.Common.Renderers;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Renderers;
 using System;
 
-namespace Helion.Layer.Options.Dialogs;
+namespace Cerulion.Layer.Options.Dialogs;
 
 public record struct DialogCloseArgs(bool Accepted);
 

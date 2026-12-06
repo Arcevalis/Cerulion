@@ -1,6 +1,6 @@
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
 
-namespace Helion.World.Entities.Definition.Properties.Components;
+namespace Cerulion.World.Entities.Definition.Properties.Components;
 
 public struct WeaponProperty
 { 

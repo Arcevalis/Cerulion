@@ -1,4 +1,4 @@
-﻿namespace Helion.Render.OpenGL.Texture;
+﻿namespace Cerulion.Render.OpenGL.Texture;
 
 public interface IArrayTextureLookup
 {

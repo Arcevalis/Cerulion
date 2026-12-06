@@ -1,9 +1,9 @@
-﻿using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.Definitions.StatusBar;
-using Helion.Util.Container;
+﻿using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.Definitions.StatusBar;
+using Cerulion.Util.Container;
 using System.Collections.Generic;
 
-namespace Helion.Layer.Worlds.StatusBar;
+namespace Cerulion.Layer.Worlds.StatusBar;
 
 internal sealed class UniqueArrayTextures
 {

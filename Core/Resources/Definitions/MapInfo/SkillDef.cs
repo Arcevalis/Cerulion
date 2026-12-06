@@ -1,9 +1,9 @@
-using Helion.Graphics;
-using Helion.Util.Configs;
-using Helion.World.Entities.Definition.Flags;
+using Cerulion.Graphics;
+using Cerulion.Util.Configs;
+using Cerulion.World.Entities.Definition.Flags;
 using System;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public enum SpawnMulti
 {

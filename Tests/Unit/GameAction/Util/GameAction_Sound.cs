@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Audio;
-using Helion.Audio.Impl;
-using Helion.Util.Extensions;
-using Helion.World;
+using Cerulion.Audio;
+using Cerulion.Audio.Impl;
+using Cerulion.Util.Extensions;
+using Cerulion.World;
 using System.Linq;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public partial class GameActions
 {

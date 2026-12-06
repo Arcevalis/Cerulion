@@ -11,7 +11,7 @@ scriptdir=$(dirname $0);
 cd $scriptdir;
 cd ../;
 
-rm Helion-$1.deb;
+rm Cerulion-$1.deb;
 
 if ! (./Scripts/buildAndPrepareAppDir.sh);
 then
@@ -28,18 +28,18 @@ size=`du -shk AppDir | awk '{split($0,a," "); print a[1];}'`
 mkdir -p AppDir/DEBIAN;
 touch AppDir/DEBIAN/control;
 cat > AppDir/DEBIAN/control << EOF
-Package: Helion
+Package: Cerulion
 Version: $1
 Section: games
 Priority: optional
 Depends: libsndfile1, libstdc++6, libglib2.0-0, libasound2, zlib1g
 Architecture: amd64
 Installed-Size: $size
-Maintainer: Helion Team <helion@github.com>
+Maintainer: Cerulion Team <cerulion@github.com>
 Description: High-performance modern DOOM source port
 EOF
 
-dpkg-deb --root-owner-group --build AppDir Helion-$1.deb;
+dpkg-deb --root-owner-group --build AppDir Cerulion-$1.deb;
 
 #rm -rf AppDir;
 

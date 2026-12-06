@@ -1,7 +1,7 @@
 ﻿
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
-namespace Helion.Render.OpenGL.Renderers;
+namespace Cerulion.Render.OpenGL.Renderers;
 
 public interface IStyleRenderer
 {

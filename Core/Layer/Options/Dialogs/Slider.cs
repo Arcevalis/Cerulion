@@ -1,15 +1,15 @@
 ﻿using System;
 using System.Globalization;
-using Helion.Geometry;
-using Helion.Graphics;
-using Helion.Render.Common.Renderers;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Extensions;
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Geometry;
+using Cerulion.Graphics;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 
-namespace Helion.Layer.Options.Dialogs;
+namespace Cerulion.Layer.Options.Dialogs;
 
 public class Slider(decimal value, decimal step, decimal min, decimal max, RenderSize? width = null) : IRenderControl
 {

@@ -1,4 +1,4 @@
-namespace Helion.Resources.IWad;
+namespace Cerulion.Resources.IWad;
 
 public enum IWadType
 {

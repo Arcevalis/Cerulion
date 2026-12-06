@@ -6,7 +6,7 @@ using System.Linq;
 using System.Reflection;
 using NLog;
 
-namespace Helion.Util.Consoles.Commands;
+namespace Cerulion.Util.Consoles.Commands;
 
 public record ConsoleCommandData(Action<ConsoleCommandEventArgs> Action, ConsoleCommandAttribute Info, List<ConsoleCommandArgAttribute> Args);
 

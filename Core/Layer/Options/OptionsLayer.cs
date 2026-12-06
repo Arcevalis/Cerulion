@@ -1,33 +1,33 @@
-﻿using Helion.Audio.Sounds;
-using Helion.Audio.Impl;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Layer.Options.Dialogs;
-using Helion.Layer.Options.Sections;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Resources;
-using Helion.Strings;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Extensions;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Options;
-using Helion.Util.Configs.Values;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.Window.Input;
+﻿using Cerulion.Audio.Sounds;
+using Cerulion.Audio.Impl;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Layer.Options.Dialogs;
+using Cerulion.Layer.Options.Sections;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources;
+using Cerulion.Strings;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Options;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System;
 using System.Collections.Generic;
-using Helion.Resources.Archives.Collection;
-using static Helion.Util.Constants;
+using Cerulion.Resources.Archives.Collection;
+using static Cerulion.Util.Constants;
 using System.Linq;
 
-namespace Helion.Layer.Options;
+namespace Cerulion.Layer.Options;
 
 public class OptionsLayer : IGameLayer, IAnimationLayer
 {
@@ -505,7 +505,7 @@ public class OptionsLayer : IGameLayer, IAnimationLayer
                 hover = section.OnClickableItem(m_cursorPos) || m_backForwardPos.GetIndex(m_cursorPos, out _) || m_tabHeader.MouseHover(m_cursorPos);
             }
 
-            string cursor = hover ? "helion-pointer" : "helion-cursor";
+            string cursor = hover ? "cerulion-pointer" : "cerulion-cursor";
             if (hud.Textures.TryGet(cursor, out var cursorHandle, ResourceNamespace.Graphics))
             {
                 int size = hover ? 32 : 24;

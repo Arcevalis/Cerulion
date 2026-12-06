@@ -1,9 +1,9 @@
-using Helion.Maps.Shared;
-using Helion.Models;
+using Cerulion.Maps.Shared;
+using Cerulion.Models;
 using System;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public sealed class LevelChangeEvent
 {

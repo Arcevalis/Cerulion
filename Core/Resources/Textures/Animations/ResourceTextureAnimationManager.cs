@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using Helion.Resources.Definitions.Animdefs.Textures;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Definitions.Animdefs.Textures;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Resources.Textures.Animations;
+namespace Cerulion.Resources.Textures.Animations;
 
 /// <summary>
 /// A concrete implementation of a texture animation manager.

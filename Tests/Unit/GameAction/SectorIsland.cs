@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Boxes;
-using Helion.Resources.IWad;
-using Helion.World.Geometry.Islands;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Impl.SinglePlayer;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class SectorIsland

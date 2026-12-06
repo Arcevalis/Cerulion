@@ -1,5 +1,5 @@
-﻿using Helion.World.Entities.Players;
+﻿using Cerulion.World.Entities.Players;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public record struct DisplayMessageArgs(string Message, Player? Player, Player? Other, bool IsCentered = false, bool ForAllPlayers = false);

@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-namespace Helion.Util.Container;
+namespace Cerulion.Util.Container;
 
 public static class ArrayExtensions
 {

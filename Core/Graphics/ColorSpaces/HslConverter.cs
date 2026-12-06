@@ -1,11 +1,11 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Graphics.ColorSpaces;
+namespace Cerulion.Graphics.ColorSpaces;
 
-// Modified to use helion structs and so the entire dll doesn't need to be pulled in for a few functions:
+// Modified to use cerulion structs and so the entire dll doesn't need to be pulled in for a few functions:
 // https://github.com/muak/ColorMinePortable/blob/ab2c52f4e04c68b7bea55cac46b5a4a8b81802cf/ColorMinePortable/ColorSpaces/Conversions/HslConverter.cs#L6
 
 public class HslConverter

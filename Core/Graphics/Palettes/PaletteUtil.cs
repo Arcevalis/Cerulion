@@ -1,10 +1,10 @@
-﻿using Helion.Resources.Archives.Collection;
-using Helion.Util.Configs;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
+﻿using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Configs;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
 using System;
 
-namespace Helion.Graphics.Palettes;
+namespace Cerulion.Graphics.Palettes;
 
 public static class PaletteUtil
 {

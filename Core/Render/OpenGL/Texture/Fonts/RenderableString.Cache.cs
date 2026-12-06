@@ -1,10 +1,10 @@
-﻿using Helion.Graphics;
-using Helion.Graphics.Fonts;
-using Helion.Render.Common.Enums;
-using Helion.Util.Container;
+﻿using Cerulion.Graphics;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Util.Container;
 using System;
 
-namespace Helion.Render.OpenGL.Texture.Fonts;
+namespace Cerulion.Render.OpenGL.Texture.Fonts;
 
 public partial class RenderableString
 {

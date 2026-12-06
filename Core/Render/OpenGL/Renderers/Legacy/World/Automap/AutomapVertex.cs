@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Vertex;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Vertex;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Automap;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Automap;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct AutomapVertex

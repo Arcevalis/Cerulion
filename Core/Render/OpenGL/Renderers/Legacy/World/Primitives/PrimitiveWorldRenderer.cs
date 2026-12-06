@@ -1,13 +1,13 @@
 ﻿using System;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Vertex;
-using Helion.Util.Container;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Vertex;
+using Cerulion.Util.Container;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
 
 /// <summary>
 /// Renders solid lines and triangles.

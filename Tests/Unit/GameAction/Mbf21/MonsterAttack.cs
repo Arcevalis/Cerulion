@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Mbf21;
+namespace Cerulion.Tests.Unit.GameAction.Mbf21;
 
 [Collection("GameActions")]
 public class MonsterAttack

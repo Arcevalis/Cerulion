@@ -1,6 +1,6 @@
-﻿using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+﻿using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
-namespace Helion.World.Static;
+namespace Cerulion.World.Static;
 
 public struct StaticGeometryData(GeometryData? geometryData, int index, int length)
 {

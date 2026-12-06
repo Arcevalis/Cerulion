@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Render.Common.World.Triangulation;
+namespace Cerulion.Render.Common.World.Triangulation;
 
 public readonly struct WallVertex
 {

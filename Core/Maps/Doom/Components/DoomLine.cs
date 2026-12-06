@@ -1,9 +1,9 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials.Vanilla;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials.Vanilla;
 
-namespace Helion.Maps.Doom.Components;
+namespace Cerulion.Maps.Doom.Components;
 
 public class DoomLine : ILine
 {

@@ -1,15 +1,15 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Properties.Components;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Properties.Components;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class Shoot

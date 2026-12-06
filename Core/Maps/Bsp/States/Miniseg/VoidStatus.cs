@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// Information on whether the miniseg creator was passing through the void

@@ -1,8 +1,8 @@
-using Helion.Models;
+using Cerulion.Models;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Entities.Definition.Flags;
+namespace Cerulion.World.Entities.Definition.Flags;
 
 [DebuggerTypeProxy(typeof(EntityFlagsDebugView))]
 public struct EntityFlags

@@ -1,11 +1,11 @@
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.ZDoom;
-using Helion.Resources.Images;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.ZDoom;
+using Cerulion.Resources.Images;
 using System.Collections.Generic;
 using System.Globalization;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public class SpriteDefinition
 {

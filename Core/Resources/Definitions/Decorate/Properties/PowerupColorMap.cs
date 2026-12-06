@@ -1,6 +1,6 @@
-using Helion.Graphics;
+using Cerulion.Graphics;
 
-namespace Helion.Resources.Definitions.Decorate.Properties;
+namespace Cerulion.Resources.Definitions.Decorate.Properties;
 
 public class PowerupColorMap
 {

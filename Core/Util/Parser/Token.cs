@@ -1,7 +1,7 @@
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 /// <summary>
 /// A token from a stream of characters.

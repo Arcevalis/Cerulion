@@ -1,8 +1,8 @@
-﻿using Helion.Maps.Specials;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
+﻿using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
 
-namespace Helion.Resources.Definitions.MapInfo;
+namespace Cerulion.Resources.Definitions.MapInfo;
 
 public class BossAction
 {

@@ -1,10 +1,10 @@
 using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Shader;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Shader;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 
 public class SkySphereShader : RenderProgram
 {

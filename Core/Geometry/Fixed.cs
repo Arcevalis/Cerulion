@@ -1,6 +1,6 @@
 using System;
 
-namespace Helion.Geometry;
+namespace Cerulion.Geometry;
 
 /// <summary>
 /// An implementation of a 16.16 fixed point number as a 32-bit integer.

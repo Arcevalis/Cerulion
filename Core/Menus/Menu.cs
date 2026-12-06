@@ -1,14 +1,14 @@
 using System.Collections.Immutable;
-using Helion.Audio.Sounds;
-using Helion.Menus.Base;
-using Helion.Resources.Archives.Collection;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Consoles;
-using Helion.Window;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Audio.Sounds;
+using Cerulion.Menus.Base;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Consoles;
+using Cerulion.Window;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Menus;
+namespace Cerulion.Menus;
 
 /// <summary>
 /// A menu that can be interacted with.
@@ -34,12 +34,12 @@ public abstract class Menu
     protected readonly IWindow Window;
     protected readonly IConfig Config;
     protected readonly SoundManager SoundManager;
-    protected readonly HelionConsole Console;
+    protected readonly CerulionConsole Console;
     protected int? ComponentIndex { get; set; }
 
     public IMenuComponent? CurrentComponent => ComponentIndex != null ? Components[ComponentIndex.Value] : null;
 
-    protected Menu(IWindow window, IConfig config, HelionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection,
+    protected Menu(IWindow window, IConfig config, CerulionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection,
         int topPixelPadding = 0, bool leftAlign = false, bool clearOnClose = false)
     {
         Precondition(topPixelPadding >= 0, "Should not have a menu with negative top pixel padding");

@@ -1,6 +1,6 @@
-using Helion.Util.Bytes;
+using Cerulion.Util.Bytes;
 
-namespace Helion.Util.Sounds.Mus;
+namespace Cerulion.Util.Sounds.Mus;
 
 public record MusHeader
 {

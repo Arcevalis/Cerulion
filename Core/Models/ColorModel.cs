@@ -1,7 +1,7 @@
-﻿using Helion.Graphics;
+﻿using Cerulion.Graphics;
 using System.Text.Json.Serialization;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public readonly struct ColorModel
 {

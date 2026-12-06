@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Shader;
+namespace Cerulion.Render.OpenGL.Shader;
 
 public record ProgramAttribute(string Name, int Index, int Size, ActiveAttribType Type);
 

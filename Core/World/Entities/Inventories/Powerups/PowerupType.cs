@@ -1,4 +1,4 @@
-namespace Helion.World.Entities.Inventories.Powerups;
+namespace Cerulion.World.Entities.Inventories.Powerups;
 
 public enum PowerupType
 {

@@ -1,4 +1,4 @@
-namespace Helion.Menus.Base.Text;
+namespace Cerulion.Menus.Base.Text;
 
 public class MenuLargeTextComponent : MenuTextComponent
 {

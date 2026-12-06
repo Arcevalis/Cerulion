@@ -1,11 +1,11 @@
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.Definitions.StatusBar.Enums;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.Definitions.StatusBar.Enums;
 using System;
 using System.Text.Json.Serialization;
 
-namespace Helion.Resources.Definitions.StatusBar;
+namespace Cerulion.Resources.Definitions.StatusBar;
 
 public record struct ElementBounds(int X1, int Y1, int X2, int Y2)
 {

@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public static partial class GameActions
     {

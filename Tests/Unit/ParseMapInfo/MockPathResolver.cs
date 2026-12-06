@@ -1,7 +1,7 @@
-﻿using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.MapInfo;
+﻿using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.MapInfo;
 
-namespace Helion.Tests.Unit.ParseMapInfo;
+namespace Cerulion.Tests.Unit.ParseMapInfo;
 
 internal sealed class MockPathResolver : IPathResolver
 {

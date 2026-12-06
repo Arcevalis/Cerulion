@@ -1,17 +1,17 @@
-﻿using Helion.Graphics;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Resources.Definitions.Id24;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Images;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.Util.RandomGenerators;
+﻿using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Resources.Definitions.Id24;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Images;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.RandomGenerators;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public class SkyFireAnimation(int[] firePalette, Texture texture, Image fireImage, int ticks)
 {

@@ -1,9 +1,9 @@
-﻿using Helion.Util.Configs.Components;
+﻿using Cerulion.Util.Configs.Components;
 using Microsoft.Win32;
 using System;
 using System.IO;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public enum InitGpuResult
 {

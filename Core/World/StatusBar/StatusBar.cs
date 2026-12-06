@@ -1,8 +1,8 @@
-using Helion.Util;
-using Helion.World.Entities.Players;
+using Cerulion.Util;
+using Cerulion.World.Entities.Players;
 using System.Collections.Generic;
 
-namespace Helion.World.StatusBar;
+namespace Cerulion.World.StatusBar;
 
 public class PlayerStatusBar
 {

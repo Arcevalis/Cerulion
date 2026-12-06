@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Decorate.Flags;
+namespace Cerulion.Resources.Definitions.Decorate.Flags;
 
 public struct ActorPlayerPawnFlags
 {

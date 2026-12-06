@@ -1,7 +1,7 @@
-using Helion.Graphics.Palettes;
+using Cerulion.Graphics.Palettes;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 public class TransferHeights
 {

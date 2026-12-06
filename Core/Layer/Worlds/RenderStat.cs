@@ -1,8 +1,8 @@
-﻿using Helion.Render.OpenGL.Texture.Fonts;
-using Helion.Strings;
-using Helion.World;
+﻿using Cerulion.Render.OpenGL.Texture.Fonts;
+using Cerulion.Strings;
+using Cerulion.World;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public enum StatType
 {

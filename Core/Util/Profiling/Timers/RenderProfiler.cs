@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helion.Util.Profiling.Timers;
+namespace Cerulion.Util.Profiling.Timers;
 
 public struct DrawCounts
 {

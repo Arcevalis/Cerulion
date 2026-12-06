@@ -1,16 +1,16 @@
-using Helion.Audio.Sounds;
-using Helion.Menus.Base;
-using Helion.Menus.Base.Text;
-using Helion.Resources.Archives.Collection;
-using Helion.Util.Configs;
-using Helion.Util.Consoles;
+using Cerulion.Audio.Sounds;
+using Cerulion.Menus.Base;
+using Cerulion.Menus.Base.Text;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Consoles;
 using System;
 using System.Collections.Generic;
-using Helion.Window;
-using Helion.Window.Input;
-using Helion.Util;
+using Cerulion.Window;
+using Cerulion.Window.Input;
+using Cerulion.Util;
 
-namespace Helion.Menus.Impl;
+namespace Cerulion.Menus.Impl;
 
 public class MessageMenu : Menu
 {
@@ -20,7 +20,7 @@ public class MessageMenu : Menu
     // True if IsYesNoConfirm and Y was pressed
     public event EventHandler<bool>? Cleared;
 
-    public MessageMenu(IWindow window, IConfig config, HelionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection,
+    public MessageMenu(IWindow window, IConfig config, CerulionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection,
         IList<string> text, bool isYesNoConfirm = false, bool clearMenus = true, string font = Constants.Fonts.Small)
         : base(window, config, console, soundManager, archiveCollection, 90, clearOnClose: clearMenus)
     {

@@ -1,7 +1,7 @@
-﻿using Helion.Util.Configs.Impl;
-using Helion.Util.Configs.Values;
+﻿using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Configs.Values;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public class ConfigDemo: ConfigElement<ConfigDemo>
 {

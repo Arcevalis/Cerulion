@@ -1,25 +1,25 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Textures;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Loggers;
-using Helion.World;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Textures;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Loggers;
+using Cerulion.World;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Diagnostics;
-using static Helion.Util.Constants;
+using static Cerulion.Util.Constants;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 public partial class Renderer
 {
@@ -123,8 +123,8 @@ public partial class Renderer
         m_worldRenderer.UpdateToNewWorld(world, options);
         m_automapRenderer.UpdateTo(world);
 
-        HelionLog.Debug($"SectorColor: {m_sectorColor.Current}");
-        HelionLog.Debug($"SectorFog: {m_sectorFog.Current}");
+        CerulionLog.Debug($"SectorColor: {m_sectorColor.Current}");
+        CerulionLog.Debug($"SectorFog: {m_sectorFog.Current}");
     }
 
     private void RecreateWorldShaderPrograms(RenderInfoOptions options)
@@ -134,7 +134,7 @@ public partial class Renderer
         m_stopwatch.Restart();
         m_renderPrograms.RecreateWorld();
         m_stopwatch.Stop();
-        HelionLog.Debug($"Recreated shader programs: {m_stopwatch.Elapsed.TotalMilliseconds}ms");
+        CerulionLog.Debug($"Recreated shader programs: {m_stopwatch.Elapsed.TotalMilliseconds}ms");
     }
 
     private void UnRegisterWorldEvents()

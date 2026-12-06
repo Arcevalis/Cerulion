@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Helion.Util.Config.Components;
+namespace Cerulion.Util.Config.Components;
 
 public enum WeaponSlots
 {

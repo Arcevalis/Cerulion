@@ -1,18 +1,18 @@
-using Helion.Graphics;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Consoles.Commands;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Window;
-using Helion.Window.Input;
-using Helion.World.Cheats;
+using Cerulion.Graphics;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Window;
+using Cerulion.Window.Input;
+using Cerulion.World.Cheats;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Layer.Consoles;
+namespace Cerulion.Layer.Consoles;
 
 public partial class ConsoleLayer
 {
@@ -164,14 +164,14 @@ public partial class ConsoleLayer
     {
         bool foundAtLeastOne = false;
         string input = m_console.Input;
-        HelionLog.Info($"Matching values for: {input}");
+        CerulionLog.Info($"Matching values for: {input}");
 
         SearchConsoleCommands();
         SearchConfigValues();
         SearchCheats();
 
         if (!foundAtLeastOne)
-            HelionLog.Info("No matches found");
+            CerulionLog.Info("No matches found");
 
         void SearchConsoleCommands()
         {

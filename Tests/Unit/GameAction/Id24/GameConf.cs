@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Impl.SinglePlayer;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Id24;
+namespace Cerulion.Tests.Unit.GameAction.Id24;
 
 [Collection("GameActions")]
 public class GameConf

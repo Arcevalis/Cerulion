@@ -1,8 +1,8 @@
 using System;
 using System.Threading.Tasks;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Client.Discord;
+namespace Cerulion.Client.Discord;
 
 public class DiscordHandler : IDisposable
 {

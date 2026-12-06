@@ -1,6 +1,6 @@
-using Helion.Graphics;
+using Cerulion.Graphics;
 
-namespace Helion.Util.Consoles;
+namespace Cerulion.Util.Consoles;
 
 public class ConsoleMessage
 {

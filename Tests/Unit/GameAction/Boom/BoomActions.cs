@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Resources;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Special.SectorMovement;
+using Cerulion.Resources;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Special.SectorMovement;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public partial class BoomActions
@@ -54,8 +54,8 @@ public partial class BoomActions
         texture.Image = CreateImage(64, 128);
     }
 
-    private static Helion.Graphics.Image CreateImage(int width, int height) =>
-        new((width, height), Helion.Graphics.ImageType.Argb);
+    private static Cerulion.Graphics.Image CreateImage(int width, int height) =>
+        new((width, height), Cerulion.Graphics.ImageType.Argb);
 
     [Fact(DisplayName = "Boom locked door red card")]
     public void DoorLockedRedCard()

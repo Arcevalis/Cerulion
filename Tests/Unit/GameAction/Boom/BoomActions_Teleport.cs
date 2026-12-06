@@ -1,12 +1,12 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.World.Physics;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.World.Physics;
 using System;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 public partial class BoomActions
 {

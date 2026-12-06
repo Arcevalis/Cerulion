@@ -1,6 +1,6 @@
-﻿using Helion.Render.OpenGL.Shader;
+﻿using Cerulion.Render.OpenGL.Shader;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Entities;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
 
 internal sealed class EntityCompositeProgram : EntityProgram
 {

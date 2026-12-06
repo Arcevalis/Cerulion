@@ -1,32 +1,32 @@
-using Helion.Audio;
-using Helion.Geometry.Vectors;
-using Helion.Graphics.Palettes;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Maps.Shared;
-using Helion.Models;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Util;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Entities.Definition.Properties;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Physics;
-using Helion.World.Sound;
+using Cerulion.Audio;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Maps.Shared;
+using Cerulion.Models;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Util;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Entities.Definition.Properties;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Physics;
+using Cerulion.World.Sound;
 using System;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Entities;
+namespace Cerulion.World.Entities;
 
 public struct IntersectSectorNode(Sector sector, LinkableNode<Entity> node)
 {

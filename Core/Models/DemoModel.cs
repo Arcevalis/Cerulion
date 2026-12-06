@@ -1,8 +1,8 @@
-﻿using Helion.Demo;
+﻿using Cerulion.Demo;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public enum DemoVersion
 {

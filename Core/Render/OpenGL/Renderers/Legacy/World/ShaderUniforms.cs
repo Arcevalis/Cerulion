@@ -1,9 +1,9 @@
 ﻿using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Graphics.Palettes;
-using Helion.Util.Configs.Components;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Util.Configs.Components;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public record struct ColorMapUniforms(int GlobalIndex, int SkyIndex, int SectorIndex);
 public record struct ColorMixUniforms(Vec3F Global, Vec3F Sky, Vec3F Sector);

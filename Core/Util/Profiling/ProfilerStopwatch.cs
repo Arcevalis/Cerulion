@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace Helion.Util.Profiling;
+namespace Cerulion.Util.Profiling;
 
 public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
 {

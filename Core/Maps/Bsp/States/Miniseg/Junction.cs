@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// Represents all the wedges of one sided lines that occur at a vertex.

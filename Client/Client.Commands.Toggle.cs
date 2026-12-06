@@ -1,13 +1,13 @@
-﻿using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Values;
-using Helion.Util.Consoles.Commands;
-using Helion.Util.Consoles;
-using Helion.Util.Loggers;
-using Helion.Util;
+﻿using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Loggers;
+using Cerulion.Util;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client
 {
@@ -21,12 +21,12 @@ public partial class Client
         string? configKey = args.Args.FirstOrDefault();
         if (configKey == null)
         {
-            HelionLog.Error("Config setting not provided");
+            CerulionLog.Error("Config setting not provided");
             return;
         }
         if (!m_config.TryGetComponent(configKey, out ConfigComponent? component))
         {
-            HelionLog.Error($"Config setting {configKey} not found");
+            CerulionLog.Error($"Config setting {configKey} not found");
             return;
         }
 
@@ -36,7 +36,7 @@ public partial class Client
             if (component.Value is ConfigValue<bool> boolConfigVal)
                 TryHandleConfigVariableCommand(new ConsoleCommandEventArgs($"{configKey} {!boolConfigVal.Value}"));
             else
-                HelionLog.Error($"Must provide values for {configKey}, since it is not a True/False config setting");
+                CerulionLog.Error($"Must provide values for {configKey}, since it is not a True/False config setting");
         }
         else
         {
@@ -45,7 +45,7 @@ public partial class Client
             {
                 if (!component.Value.TryConvert(arg, out object? parsedVal) || parsedVal == null)
                 {
-                    HelionLog.Error($"Invalid value '{arg}' provided for {configKey}");
+                    CerulionLog.Error($"Invalid value '{arg}' provided for {configKey}");
                     return;
                 }
                 parsedValues.Add(parsedVal);
@@ -103,7 +103,7 @@ public partial class Client
     {
         bool newValue = !m_config.Game.MarkSpecials.Value;
         m_config.Game.MarkSpecials.Set(newValue);
-        HelionLog.Info($"Special marking {(newValue ? "on" : "off")}");
+        CerulionLog.Info($"Special marking {(newValue ? "on" : "off")}");
     }
 
     [ConsoleCommand("marksecrets", "Toggles mark secrets")]
@@ -119,6 +119,6 @@ public partial class Client
         m_config.Render.GammaCorrection.Set(value + 0.1);
         if (value == m_config.Render.GammaCorrection)
             m_config.Render.GammaCorrection.Set(1);
-        HelionLog.Info($"Gamma correction level {m_config.Render.GammaCorrection:F1}");
+        CerulionLog.Info($"Gamma correction level {m_config.Render.GammaCorrection:F1}");
     }
 }

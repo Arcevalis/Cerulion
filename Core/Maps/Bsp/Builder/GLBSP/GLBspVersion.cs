@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.Builder.GLBSP;
+namespace Cerulion.Maps.Bsp.Builder.GLBSP;
 
 public enum GLBspVersion
 {

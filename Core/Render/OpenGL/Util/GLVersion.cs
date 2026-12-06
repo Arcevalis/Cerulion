@@ -3,7 +3,7 @@ using OpenTK.Graphics.OpenGL;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace Helion.Render.OpenGL.Util;
+namespace Cerulion.Render.OpenGL.Util;
 
 /// <summary>
 /// Represents a major/minor version that OpenGL can have.

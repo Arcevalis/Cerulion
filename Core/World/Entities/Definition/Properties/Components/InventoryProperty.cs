@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.World.Entities.Definition.Properties.Components;
+namespace Cerulion.World.Entities.Definition.Properties.Components;
 
 public enum AmountModifier
 {

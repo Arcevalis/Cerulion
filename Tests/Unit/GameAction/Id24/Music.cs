@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Id24;
+namespace Cerulion.Tests.Unit.GameAction.Id24;
 
 [Collection("GameActions")]
 public class Music

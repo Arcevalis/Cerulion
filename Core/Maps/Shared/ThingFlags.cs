@@ -1,4 +1,4 @@
-namespace Helion.Maps.Shared;
+namespace Cerulion.Maps.Shared;
 
 public class ThingFlags
 {

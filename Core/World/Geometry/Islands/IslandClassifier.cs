@@ -1,12 +1,12 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Util.Assertion;
-using Helion.World.Bsp;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Subsectors;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Assertion;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Subsectors;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.World.Geometry.Islands;
+namespace Cerulion.World.Geometry.Islands;
 
 /// <summary>
 /// A helper class that classifies subsectors into islands.

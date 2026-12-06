@@ -1,34 +1,34 @@
-using Helion.Audio;
-using Helion.Audio.Impl;
-using Helion.Audio.Sounds;
-using Helion.Client.Discord;
-using Helion.Client.Input;
-using Helion.Client.Music;
-using Helion.Graphics;
-using Helion.Layer;
-using Helion.Layer.IwadSelection;
-using Helion.Layer.Worlds;
-using Helion.Models;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Locator;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.CommandLine;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Consoles;
-using Helion.Util.Consoles.Commands;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Util.Profiling;
-using Helion.Util.RandomGenerators;
-using Helion.Util.Timing;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Save;
+using Cerulion.Audio;
+using Cerulion.Audio.Impl;
+using Cerulion.Audio.Sounds;
+using Cerulion.Client.Discord;
+using Cerulion.Client.Input;
+using Cerulion.Client.Music;
+using Cerulion.Graphics;
+using Cerulion.Layer;
+using Cerulion.Layer.IwadSelection;
+using Cerulion.Layer.Worlds;
+using Cerulion.Models;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Locator;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.CommandLine;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.Util.Timing;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Save;
 using NLog;
 using OpenTK.Audio.OpenAL;
 using OpenTK.Windowing.Common;
@@ -41,9 +41,9 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 public partial class Client : IDisposable, IInputManagement
 {
@@ -59,7 +59,7 @@ public partial class Client : IDisposable, IInputManagement
     private readonly CommandLineArgs m_commandLineArgs;
     private readonly PathsManager m_pathsManager;
     private readonly IConfig m_config;
-    private readonly HelionConsole m_console;
+    private readonly CerulionConsole m_console;
     private readonly GameLayerManager m_layerManager;
     private readonly SoundManager m_soundManager;
     private readonly SaveGameManager m_saveGameManager;
@@ -98,7 +98,7 @@ public partial class Client : IDisposable, IInputManagement
         new VersionTest(3, 3)
     ];
 
-    private Client(CommandLineArgs commandLineArgs, PathsManager pathsManager, IConfig config, HelionConsole console, IAudioSystem audioSystem,
+    private Client(CommandLineArgs commandLineArgs, PathsManager pathsManager, IConfig config, CerulionConsole console, IAudioSystem audioSystem,
         ArchiveCollection archiveCollection, AppState<EnvironmentAppState> envAppState, AppState<InstallAppState> installAppState)
     {
         m_commandLineArgs = commandLineArgs;
@@ -137,7 +137,7 @@ public partial class Client : IDisposable, IInputManagement
             SetOpenGLVersion(config);
         }
 
-        GLFW.WindowHint(WindowHintString.WaylandAppID, "Helion");
+        GLFW.WindowHint(WindowHintString.WaylandAppID, "Cerulion");
         m_window = new Window(AppInfo.ApplicationName, config, archiveCollection, m_fpsTracker, m_profiler, this, GlVersion.Major, GlVersion.Minor, GlVersion.Flags, 
             () => CheckOpenGLSupport(!commandLineArgs.GlVersion.HasValue));
         m_screenshotGenerator = new(m_window.Renderer);
@@ -218,7 +218,7 @@ public partial class Client : IDisposable, IInputManagement
                 m_minTimerResolution = timeCaps.wPeriodMin;
 
             if (!WinNative.TimeBeginPeriod(m_minTimerResolution))
-                HelionLog.Error("TimeBeginPeriod error");
+                CerulionLog.Error("TimeBeginPeriod error");
         }
     }
 
@@ -298,7 +298,7 @@ public partial class Client : IDisposable, IInputManagement
             return;
         }
 
-        // Helion supports a minimum of 3.3 but will use features from newer versions / extensions if supported.
+        // Cerulion supports a minimum of 3.3 but will use features from newer versions / extensions if supported.
         // Checks for 4.5 / ClipControl extension for reverse-z projection.
         // Checks for 4.4 to use MapPersistentBit. Specifically required for AMD Vega cards as they do not do this automatically.
         // AMD used to map persistent automatically, NVIDIA apparently always does.
@@ -330,8 +330,8 @@ public partial class Client : IDisposable, IInputManagement
     {
         try
         {
-            int size = (int)Math.Sqrt(HelionIcon.Pixels.Length / 4);
-            var image = new OpenTK.Windowing.Common.Input.Image(size, size, HelionIcon.Pixels);
+            int size = (int)Math.Sqrt(CerulionIcon.Pixels.Length / 4);
+            var image = new OpenTK.Windowing.Common.Input.Image(size, size, CerulionIcon.Pixels);
             window.Icon = new([image]);
         }
         catch { }
@@ -397,11 +397,11 @@ public partial class Client : IDisposable, IInputManagement
         if (!m_takeScreenshot)
             return;
 
-        string filename = $"helion_{DateTime.Now:yyyyMMdd_HH.mm.ss.FFFF}.png";
+        string filename = $"cerulion_{DateTime.Now:yyyyMMdd_HH.mm.ss.FFFF}.png";
         string dir = Path.Combine(m_pathsManager.UserDataFolder, "Screenshots");
         Directory.CreateDirectory(dir);
         string path = Path.Combine(dir, filename);
-        HelionLog.Info($"Saving screenshot to {filename}");
+        CerulionLog.Info($"Saving screenshot to {filename}");
 
         m_takeScreenshot = false;
         var image = m_window.Renderer.GetMainFramebufferData();
@@ -423,7 +423,7 @@ public partial class Client : IDisposable, IInputManagement
 
         m_profiler.Render.FlushPipeline.Start();
         if (m_config.Render.ForcePipelineFlush)
-            Helion.Render.Renderer.FlushPipeline();
+            Cerulion.Render.Renderer.FlushPipeline();
         m_profiler.Render.FlushPipeline.Stop();
 
         m_fpsTracker.FinishFrame();
@@ -583,7 +583,7 @@ public partial class Client : IDisposable, IInputManagement
 
         string displayName = worldLayer.World.MapInfo.GetMapNameWithPrefix(m_archiveCollection.Language);
         if (!worldLayer.SameAsPreviousMap)
-            HelionLog.Info(displayName);
+            CerulionLog.Info(displayName);
 
         m_console.ForceExpireMessages(false);
 
@@ -748,7 +748,7 @@ public partial class Client : IDisposable, IInputManagement
         SetToExecutingDirectory();
         CommandLineArgs commandLineArgs = CommandLineArgs.Parse(args);
         PathsManager pathsManager = new(workingDirectory, commandLineArgs.ForcePortableMode);
-        HelionLoggers.Initialize(commandLineArgs, pathsManager.UserDataFolder);
+        CerulionLoggers.Initialize(commandLineArgs, pathsManager.UserDataFolder);
         LogAnyCommandLineErrors(commandLineArgs);
 
 #if DEBUG
@@ -788,13 +788,13 @@ public partial class Client : IDisposable, IInputManagement
 
     private static void HandleFatalException(Exception e)
     {
-        Logger errorLogger = LogManager.GetLogger(HelionLoggers.ErrorLoggerName);
+        Logger errorLogger = LogManager.GetLogger(CerulionLoggers.ErrorLoggerName);
         errorLogger.Error(e, "Fatal error occurred");
         var showError = e.ToString();
         if (e.GetType() == typeof(GLFWException))
         {
             var minVersion = Versions[^1];
-            showError = $"Helion requires a minimum of OpenGL {minVersion.Major}.{minVersion.Minor}\n\n" + showError;
+            showError = $"Cerulion requires a minimum of OpenGL {minVersion.Major}.{minVersion.Minor}\n\n" + showError;
         }
 
         ShowFatalError(showError);
@@ -848,7 +848,7 @@ public partial class Client : IDisposable, IInputManagement
         try
         {
             ArchiveCollection archiveCollection = new(new FilesystemArchiveLocator(pathsManager, config, []), config, ArchiveCollection.StaticDataCache);
-            using HelionConsole console = new(archiveCollection.DataCache, config, commandLineArgs);
+            using CerulionConsole console = new(archiveCollection.DataCache, config, commandLineArgs);
             LogClientInfo();
             InitOpenAL();
 

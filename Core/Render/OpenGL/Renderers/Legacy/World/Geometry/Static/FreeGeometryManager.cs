@@ -1,12 +1,12 @@
-﻿using Helion.Render.OpenGL.Texture;
-using Helion.Util.Assertion;
-using Helion.World.Static;
+﻿using Cerulion.Render.OpenGL.Texture;
+using Cerulion.Util.Assertion;
+using Cerulion.World.Static;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 readonly struct GeometryKey(int textureHandle, GeometryType type, bool repeatY) : IEquatable<GeometryKey>
 {

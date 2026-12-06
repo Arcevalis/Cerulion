@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
-using Helion.Models;
-using Helion.Util.Container;
-using Helion.Util.Loggers;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Players;
+using Cerulion.Models;
+using Cerulion.Util.Container;
+using Cerulion.Util.Loggers;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.Entities.Inventories;
+namespace Cerulion.World.Entities.Inventories;
 
 /// <summary>
 /// A collection of weapons that a player owns.
@@ -40,7 +40,7 @@ public sealed class Weapons
                 var weaponDef = composer.GetByName(weapon);
                 if (weaponDef == null)
                 {
-                    HelionLog.Warn($"Failed to find weapon {weapon}");
+                    CerulionLog.Warn($"Failed to find weapon {weapon}");
                     continue;
                 }
 

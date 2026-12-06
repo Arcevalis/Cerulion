@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Intermission;
+namespace Cerulion.Resources.Definitions.Intermission;
 
 public class IntermissionDef
 {

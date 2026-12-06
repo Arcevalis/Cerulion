@@ -1,10 +1,10 @@
 using OpenTK.Audio.OpenAL;
 using System;
 using ZMusicWrapper;
-using static Helion.Audio.AudioHelper;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Audio.AudioHelper;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Impl.Components;
+namespace Cerulion.Audio.Impl.Components;
 
 public class OpenALBuffer : IDisposable
 {

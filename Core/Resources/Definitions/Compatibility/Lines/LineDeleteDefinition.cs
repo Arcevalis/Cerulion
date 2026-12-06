@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Compatibility.Lines;
+namespace Cerulion.Resources.Definitions.Compatibility.Lines;
 
 /// <summary>
 /// Information for deleting a line completely from the map.

@@ -1,7 +1,7 @@
 using System;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 public readonly struct UpdateParams(float distance)
 {

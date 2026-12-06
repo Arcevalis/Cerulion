@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Shared.World.ViewClipping;
+namespace Cerulion.Render.OpenGL.Shared.World.ViewClipping;
 
 /// <summary>
 /// Represents a range of start and end diamond angles.

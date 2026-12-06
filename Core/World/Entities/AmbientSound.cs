@@ -1,8 +1,8 @@
-﻿using Helion.Audio;
-using Helion.Resources.Definitions.SoundInfo;
+﻿using Cerulion.Audio;
+using Cerulion.Resources.Definitions.SoundInfo;
 using System;
 
-namespace Helion.World.Entities;
+namespace Cerulion.World.Entities;
 
 public class AmbientSound : Entity
 {

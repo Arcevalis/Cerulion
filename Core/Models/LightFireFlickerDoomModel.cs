@@ -1,8 +1,8 @@
-using Helion.World;
-using Helion.World.Special;
-using Helion.World.Special.Specials;
+using Cerulion.World;
+using Cerulion.World.Special;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct LightFireFlickerDoomModel : ISpecialModel
 {

@@ -1,12 +1,12 @@
-﻿using Helion.Render.OpenGL.Shader;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
-using Helion.Util.Loggers;
+﻿using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
+using Cerulion.Util.Loggers;
 using System;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public class RenderDataPool<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicFields)] TVertex> where TVertex : struct
 {
@@ -60,7 +60,7 @@ public class RenderDataPool<[DynamicallyAccessedMembers(DynamicallyAccessedMembe
     [Conditional("DEBUG")]
     public void LogExhaustion()
     {
-        HelionLog.Debug($"RenderDataPool exhausted. Consider increasing the size. {UseCount}");
+        CerulionLog.Debug($"RenderDataPool exhausted. Consider increasing the size. {UseCount}");
     }
 
     public void Dispose()

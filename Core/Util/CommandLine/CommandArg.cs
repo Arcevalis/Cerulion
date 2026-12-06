@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helion.Util.CommandLine;
+namespace Cerulion.Util.CommandLine;
 
 public record CommandArg
 {

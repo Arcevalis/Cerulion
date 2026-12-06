@@ -1,9 +1,9 @@
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Enums;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Enums;
 using System;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Menus.Base.Text;
+namespace Cerulion.Menus.Base.Text;
 
 /// <summary>
 /// A menu component that is made up of text.

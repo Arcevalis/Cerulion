@@ -1,4 +1,4 @@
-namespace Helion.World.Stats;
+namespace Cerulion.World.Stats;
 
 public class LevelStats
 {

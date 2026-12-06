@@ -1,10 +1,10 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
 
-namespace Helion.Maps.Udmf.Components;
+namespace Cerulion.Maps.Udmf.Components;
 
 public class UdmfThing : IThing
 {

@@ -1,8 +1,8 @@
 using System;
-using Helion.Graphics.Fonts;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Graphics.Fonts;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Texture;
+namespace Cerulion.Render.OpenGL.Texture;
 
 public class GLFontTexture<GLTextureType> : IDisposable where GLTextureType : GLTexture
 {

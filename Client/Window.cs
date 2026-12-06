@@ -1,29 +1,29 @@
 using System;
 using System.Collections.Generic;
-using Helion.Client.Input;
-using Helion.Client.Input.Controller;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Render;
-using Helion.Render.OpenGL.Context;
-using Helion.Resources.Archives.Collection;
-using Helion.Strings;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Profiling;
-using Helion.Util.Profiling.Timers;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.Window.Input;
-using Helion.World;
+using Cerulion.Client.Input;
+using Cerulion.Client.Input.Controller;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Strings;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.Profiling.Timers;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.Window.Input;
+using Cerulion.World;
 using NLog;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Client;
+namespace Cerulion.Client;
 
 /// <summary>
 /// A window that emits events and handles rendering.

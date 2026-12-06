@@ -1,10 +1,10 @@
-﻿using Helion.Geometry;
-using Helion.Graphics;
-using Helion.Render;
+﻿using Cerulion.Geometry;
+using Cerulion.Graphics;
+using Cerulion.Render;
 using System;
 using System.IO;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public class SaveGameScreenshotGenerator(Renderer renderer) : IScreenshotGenerator
 {

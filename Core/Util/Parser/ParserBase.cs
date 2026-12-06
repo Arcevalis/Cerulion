@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Helion.Resources.Archives.Entries;
-using Helion.Util.Assertion;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Extensions;
 using NLog;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 /// <summary>
 /// The base class for a parser. All implementations should extend this to

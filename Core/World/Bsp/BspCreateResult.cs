@@ -1,4 +1,4 @@
-namespace Helion.World.Bsp;
+namespace Cerulion.World.Bsp;
 
 /// <summary>
 /// A helper class for propagating recursive information when building.

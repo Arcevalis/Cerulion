@@ -1,40 +1,40 @@
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Models;
-using Helion.Resources;
-using Helion.Resources.Definitions;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Configs.Components;
-using Helion.Util.Container;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Physics;
-using Helion.World.Special.SectorMovement;
-using Helion.World.Special.Specials;
-using Helion.World.Special.Switches;
-using Helion.World.Static;
-using Helion.World.Stats;
+﻿using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Models;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Container;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Physics;
+using Cerulion.World.Special.SectorMovement;
+using Cerulion.World.Special.Specials;
+using Cerulion.World.Special.Switches;
+using Cerulion.World.Static;
+using Cerulion.World.Stats;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public sealed class SpecialManager : ITickable, IDisposable
 { 
-    // Doom used speeds 1/8 of map unit, Helion uses map units so doom speeds have to be multiplied by 1/8
+    // Doom used speeds 1/8 of map unit, Cerulion uses map units so doom speeds have to be multiplied by 1/8
     public const double SpeedFactor = 0.125;
     public const double VisualScrollFactor = 0.015625;
 
@@ -49,6 +49,7 @@ public sealed class SpecialManager : ITickable, IDisposable
     private readonly List<(Sector, SectorPlane)> m_sectorPlanes = [];
     private readonly List<(Player, QuakeIntensity)> m_playerQuakes = [];
     private readonly Line m_dummyLine;
+    private readonly LineSpecial m_dummyLineSpecial = new(ZDoomLineSpecialType.None, LineActivationType.Tag, LineSpecialCompatibility.Default);
     private IRandom m_random;
     private WorldBase m_world;
     private DataCache m_dataCache;
@@ -80,6 +81,15 @@ public sealed class SpecialManager : ITickable, IDisposable
 
     public LinkedList<ISpecial> GetSpecials() => m_specials;
 
+    /// <summary>
+    /// Inaccessible stand-in line used for entity-driven line effects (DEHACKED A_LineEffect,
+    /// ZDoom AddActivatedLineSpecial). Per-world on purpose: the activation flags and the fake
+    /// sector must not survive into the next map.
+    /// </summary>
+    public Line DummyLine => m_dummyLine;
+
+    public LineSpecial DummyLineSpecial => m_dummyLineSpecial;
+
     public EventHandler<SectorPlane>? SectorMoveComplete;
 
     public SpecialManager(WorldBase world, IRandom random)
@@ -88,8 +98,7 @@ public sealed class SpecialManager : ITickable, IDisposable
         m_random = random;
         m_dataCache = m_world.DataCache;
 
-        m_dummyLine = CreateDummyLine(new LineFlags(MapLineFlags.Doom(0)),
-            new(ZDoomLineSpecialType.None, LineActivationType.Tag, LineSpecialCompatibility.Default), default, Sector.CreateDefault());
+        m_dummyLine = CreateDummyLine(new LineFlags(MapLineFlags.Doom(0)), m_dummyLineSpecial, default, Sector.CreateDefault());
     }
 
     public static Line CreateDummyLine(LineFlags flags, LineSpecial special, SpecialArgs args, Sector sector)

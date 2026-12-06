@@ -1,12 +1,12 @@
-﻿namespace Helion.Layer.Endoom
+﻿namespace Cerulion.Layer.Endoom
 {
-    using Helion.Render.Common.Renderers;
-    using Helion.Render.Common.Textures;
-    using Helion.Resources.Archives.Collection;
-    using Helion.Util;
-    using Helion.Util.Extensions;
-    using Helion.Util.Timing;
-    using Helion.Window;
+    using Cerulion.Render.Common.Renderers;
+    using Cerulion.Render.Common.Textures;
+    using Cerulion.Resources.Archives.Collection;
+    using Cerulion.Util;
+    using Cerulion.Util.Extensions;
+    using Cerulion.Util.Timing;
+    using Cerulion.Window;
     using System;
 
     public class EndoomLayer : IGameLayer

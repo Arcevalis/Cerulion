@@ -1,7 +1,7 @@
-﻿using Helion.Maps.Specials.ZDoom;
-using Helion.World.Geometry.Lines;
+﻿using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.World.Geometry.Lines;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public static class LockSpecialUtil
 {

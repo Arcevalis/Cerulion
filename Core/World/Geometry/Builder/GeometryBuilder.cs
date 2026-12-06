@@ -1,20 +1,20 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-using Helion.Maps;
-using Helion.Maps.Bsp;
-using Helion.Maps.Bsp.Builder.GLBSP;
-using Helion.Maps.Doom;
-using Helion.Maps.Hexen;
-using Helion.Maps.Udmf;
-using Helion.Resources;
-using Helion.Util.Configs;
-using Helion.World.Bsp;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
+using Cerulion.Maps;
+using Cerulion.Maps.Bsp;
+using Cerulion.Maps.Bsp.Builder.GLBSP;
+using Cerulion.Maps.Doom;
+using Cerulion.Maps.Hexen;
+using Cerulion.Maps.Udmf;
+using Cerulion.Resources;
+using Cerulion.Util.Configs;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
 using NLog;
 
-namespace Helion.World.Geometry.Builder;
+namespace Cerulion.World.Geometry.Builder;
 
 public delegate CreateBspTreeResult? CreateBspTreeFunc();
 public readonly record struct CreateBspTreeResult(CompactBspTree BspTree);

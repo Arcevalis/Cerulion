@@ -1,10 +1,10 @@
-﻿using Helion.Util;
-using Helion.World.Entities.Players;
+﻿using Cerulion.Util;
+using Cerulion.World.Entities.Players;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace Helion.Demo;
+namespace Cerulion.Demo;
 
 public class DemoRecorder : IDemoRecorder
 {

@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Helion.Resources.Definitions.Boom;
+namespace Cerulion.Resources.Definitions.Boom;
 
 public static class BoomParseUtil
 {

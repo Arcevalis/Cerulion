@@ -1,8 +1,8 @@
 using System;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Render.Common.Enums;
+namespace Cerulion.Render.Common.Enums;
 
 /// <summary>
 /// An alignment position to anchor from.

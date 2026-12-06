@@ -1,10 +1,10 @@
-﻿namespace Helion.Layer.Options.Dialogs
+﻿namespace Cerulion.Layer.Options.Dialogs
 {
-    using Helion.Render.Common.Renderers;
-    using Helion.Util.Configs.Components;
-    using Helion.Util.Configs.Options;
-    using Helion.Util.Configs.Values;
-    using Helion.Window;
+    using Cerulion.Render.Common.Renderers;
+    using Cerulion.Util.Configs.Components;
+    using Cerulion.Util.Configs.Options;
+    using Cerulion.Util.Configs.Values;
+    using Cerulion.Window;
     using System;
     using System.Collections.Generic;
     using System.Linq;

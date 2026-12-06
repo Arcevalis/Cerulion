@@ -1,11 +1,11 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials.ZDoom;
-using Helion.World;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special;
-using Helion.World.Special.Specials;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.World;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.Models;
+namespace Cerulion.Models;
 
 public struct ScrollSideOffsets
 {

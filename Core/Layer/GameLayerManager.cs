@@ -1,45 +1,45 @@
-using Helion.Audio.Sounds;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Layer.Consoles;
-using Helion.Layer.EndGame;
-using Helion.Layer.Endoom;
-using Helion.Layer.Images;
-using Helion.Layer.IwadSelection;
-using Helion.Layer.Menus;
-using Helion.Layer.Options;
-using Helion.Layer.Transition;
-using Helion.Layer.Worlds;
-using Helion.Menus.Impl;
-using Helion.Render;
-using Helion.Render.Common.Context;
-using Helion.Render.Common.Renderers;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Consoles;
-using Helion.Util.Consoles.Commands;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Util.Profiling;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.Window.Input;
-using Helion.World;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Save;
+using Cerulion.Audio.Sounds;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Layer.Consoles;
+using Cerulion.Layer.EndGame;
+using Cerulion.Layer.Endoom;
+using Cerulion.Layer.Images;
+using Cerulion.Layer.IwadSelection;
+using Cerulion.Layer.Menus;
+using Cerulion.Layer.Options;
+using Cerulion.Layer.Transition;
+using Cerulion.Layer.Worlds;
+using Cerulion.Menus.Impl;
+using Cerulion.Render;
+using Cerulion.Render.Common.Context;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Consoles.Commands;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.Window.Input;
+using Cerulion.World;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Save;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading.Tasks;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Layer;
+namespace Cerulion.Layer;
 
 /// <summary>
 /// Responsible for coordinating input, logic, and rendering calls in order
@@ -69,7 +69,7 @@ public class GameLayerManager : IGameLayerManager
     public SaveGameEvent? LastSave;
     private readonly IConfig m_config;
     private readonly IWindow m_window;
-    private readonly HelionConsole m_console;
+    private readonly CerulionConsole m_console;
     private readonly ConsoleCommands m_consoleCommands;
     private readonly ArchiveCollection m_archiveCollection;
     public readonly SoundManager m_soundManager;
@@ -94,7 +94,7 @@ public class GameLayerManager : IGameLayerManager
         ConsoleLayer, OptionsLayer, MenuLayer, ReadThisLayer, TitlepicLayer, EndGameLayer, IntermissionLayer, TransitionLayer, WorldLayer, LoadingLayer, EndoomLayer
     }.WhereNotNull();
 
-    public GameLayerManager(IConfig config, IWindow window, HelionConsole console, ConsoleCommands consoleCommands,
+    public GameLayerManager(IConfig config, IWindow window, CerulionConsole console, ConsoleCommands consoleCommands,
         ArchiveCollection archiveCollection, PathsManager pathsManager, SoundManager soundManager, SaveGameManager saveGameManager,
         Profiler profiler, IScreenshotGenerator screenshotGenerator, IClipboard clipboard)
     {
@@ -650,7 +650,7 @@ public class GameLayerManager : IGameLayerManager
         if (!CanSave)
         {
             string[] text = m_archiveCollection.Definitions.Language.GetMessages("$SAVEDEAD");
-            HelionLog.Info(text[0]);
+            CerulionLog.Info(text[0]);
             return;
         }
 

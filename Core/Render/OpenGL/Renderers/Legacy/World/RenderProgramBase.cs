@@ -1,10 +1,10 @@
 ﻿using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Shader;
-using Helion.Util.Configs.Components;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Shader;
+using Cerulion.Util.Configs.Components;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public abstract class RenderProgramBase : RenderProgram
 {

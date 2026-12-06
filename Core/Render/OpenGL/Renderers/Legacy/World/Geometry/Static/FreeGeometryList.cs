@@ -1,5 +1,5 @@
-﻿using Helion.Util.Container;
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+﻿using Cerulion.Util.Container;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 internal sealed class FreeGeometryList
 {

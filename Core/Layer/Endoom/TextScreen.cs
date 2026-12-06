@@ -1,4 +1,4 @@
-﻿namespace Helion.Layer.Endoom
+﻿namespace Cerulion.Layer.Endoom
 {
     using SixLabors.Fonts;
     using SixLabors.ImageSharp;

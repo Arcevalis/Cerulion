@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.World.Geometry.Lines;
+using Cerulion.Geometry.Vectors;
+using Cerulion.World.Geometry.Lines;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 public partial class BoomActions
 {

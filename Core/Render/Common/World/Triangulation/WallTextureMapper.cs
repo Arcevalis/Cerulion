@@ -1,10 +1,10 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Textures;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sides;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Textures;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sides;
 
-namespace Helion.Render.Common.World.Triangulation;
+namespace Cerulion.Render.Common.World.Triangulation;
 
 /// <summary>
 /// A helper to take texture geometry and turn it into UV coordinates.

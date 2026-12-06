@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
-using Helion.World.Physics;
+using Cerulion.World.Physics;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Physics
     {

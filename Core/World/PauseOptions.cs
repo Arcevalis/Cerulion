@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 [Flags]
 public enum PauseOptions

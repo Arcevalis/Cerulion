@@ -1,4 +1,4 @@
-﻿namespace Helion.Client.Music;
+﻿namespace Cerulion.Client.Music;
 
 using OpenTK.Audio.OpenAL;
 using System;
@@ -99,7 +99,7 @@ public sealed class AudioStream : IOutputStream
             // We'll try to wake up when about half of the buffers have been played.
             m_bufferRefreshInterval = bufferCount * blockLength * 1000 / (sampleRate * 2);
 
-            // Work around some other quirks in Helion's audio by _always_ requesting stereo.
+            // Work around some other quirks in Cerulion's audio by _always_ requesting stereo.
             m_format = ALFormat.Stereo16;
 
             m_alSource = AL.GenSource();

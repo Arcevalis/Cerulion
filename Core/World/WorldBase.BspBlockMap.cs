@@ -1,12 +1,12 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Util;
-using Helion.World.Blockmap;
-using Helion.World.Bsp;
-using Helion.World.Geometry.Subsectors;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
+using Cerulion.World.Blockmap;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Subsectors;
 using System;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public partial class WorldBase
 {

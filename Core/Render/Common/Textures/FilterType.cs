@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Helion.Render.Common.Textures;
+namespace Cerulion.Render.Common.Textures;
 
 public enum FilterType
 {

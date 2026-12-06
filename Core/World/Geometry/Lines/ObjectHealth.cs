@@ -1,6 +1,6 @@
-﻿using Helion.Maps.Specials.ZDoom;
+﻿using Cerulion.Maps.Specials.ZDoom;
 
-namespace Helion.World.Geometry.Lines;
+namespace Cerulion.World.Geometry.Lines;
 
 public sealed class ObjectHealth
 {

@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources;
-using Helion.Resources.Definitions.Retro;
-using Helion.Resources.IWad;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions.Retro;
+using Cerulion.Resources.IWad;
 using Xunit;
-using static Helion.Dehacked.DehackedDefinition;
+using static Cerulion.Dehacked.DehackedDefinition;
 
-namespace Helion.Tests.Unit.Definitions;
+namespace Cerulion.Tests.Unit.Definitions;
 
 public class RetroBrightmap
 {

@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Maps.Specials;
+namespace Cerulion.Maps.Specials;
 
 public struct RenderOffsets
 {

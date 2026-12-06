@@ -1,4 +1,4 @@
-﻿namespace Helion.World;
+﻿namespace Cerulion.World;
 
 public readonly struct DamageFuncParams(bool ignorePlayerRefire, object? obj = null, int arg0 = 0, int arg1 = 0, int arg2 = 0)
 {

@@ -1,17 +1,17 @@
 using System;
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.OpenGL.Texture;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions;
-using Helion.Util.Configs.Components;
-using Helion.Util.Container;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Texture;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Container;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 
 public record struct SkyTexture(GLLegacyTexture GlTexture, int AnimatedTextureIndex, Vec4F TopColor, Vec4F BottomColor, int TopColorIndex, int BottomColorIndex, bool IsFire);
 

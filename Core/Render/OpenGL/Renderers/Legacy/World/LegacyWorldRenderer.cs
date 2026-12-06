@@ -1,32 +1,32 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Framebuffer;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Entities;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Render.OpenGL.Shared;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Loggers;
-using Helion.Util.Profiling.Timers;
-using Helion.World;
-using Helion.World.Entities;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Framebuffer;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Profiling.Timers;
+using Cerulion.World;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Sectors;
 using NLog;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public partial class LegacyWorldRenderer : WorldRenderer
 {
@@ -436,7 +436,7 @@ public partial class LegacyWorldRenderer : WorldRenderer
         m_stopwatch.Restart();
         m_programs.Recreate();
         m_stopwatch.Stop();
-        HelionLog.Debug($"Recreated shader programs: {m_stopwatch.Elapsed.TotalMilliseconds}ms");
+        CerulionLog.Debug($"Recreated shader programs: {m_stopwatch.Elapsed.TotalMilliseconds}ms");
     }
 
     private void RenderFloodFill(RenderInfo renderInfo)

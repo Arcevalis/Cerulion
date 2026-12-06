@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
-using Helion.Layer.Intermission;
-using Helion.Resources.Definitions.Intermission;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
+using Cerulion.Layer.Intermission;
+using Cerulion.Resources.Definitions.Intermission;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class IntermissionLayer
 {

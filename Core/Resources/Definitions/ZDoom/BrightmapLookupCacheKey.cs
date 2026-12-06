@@ -1,7 +1,7 @@
 using System;
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Resources.Definitions.ZDoom
+namespace Cerulion.Resources.Definitions.ZDoom
 {
     public struct BrightmapLookupCacheKey(string textureName, ResourceNamespace textureNamespace) : IEquatable<BrightmapLookupCacheKey>
     {

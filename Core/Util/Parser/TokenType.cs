@@ -1,4 +1,4 @@
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 /// <summary>
 /// All the different token types the parser supports.

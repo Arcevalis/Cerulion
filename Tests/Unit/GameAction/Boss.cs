@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Resources;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class Boss
@@ -28,8 +28,8 @@ public class Boss
         texture.Image = CreateImage(64, 128);
     }
 
-    private static Helion.Graphics.Image CreateImage(int width, int height) =>
-        new((width, height), Helion.Graphics.ImageType.Argb);
+    private static Cerulion.Graphics.Image CreateImage(int width, int height) =>
+        new((width, height), Cerulion.Graphics.ImageType.Argb);
 
     [Fact(DisplayName = "E1M8 baron boss death multiple triggers")]
     public void BossMultipleTriggers()

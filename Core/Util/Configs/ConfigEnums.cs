@@ -1,21 +1,21 @@
-﻿using Helion.Maps.Shared;
-using Helion.Render.Common.Textures;
-using Helion.Resources.Definitions;
-using Helion.Util.Config.Components;
-using Helion.Util.Configs.Components;
-using Helion.Util.RandomGenerators;
-using Helion.World;
-using Helion.World.Entities.Players;
+﻿using Cerulion.Maps.Shared;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Resources.Definitions;
+using Cerulion.Util.Config.Components;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
 using OpenTK.Windowing.Common;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Helion.World.StatusBar;
-using Helion.Resources.Definitions.Id24;
+using Cerulion.World.StatusBar;
+using Cerulion.Resources.Definitions.Id24;
 
-namespace Helion.Util.Configs
+namespace Cerulion.Util.Configs
 {
     /// <summary>
     /// This convenience class is an unfortunate consequence of optimizing for AOT compilation--we need to use GetValues<T> 

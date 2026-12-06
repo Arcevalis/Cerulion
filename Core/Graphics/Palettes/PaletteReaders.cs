@@ -1,11 +1,11 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
-using Helion.Util.Bytes;
-using Helion.Util.Extensions;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
+using Cerulion.Util.Bytes;
+using Cerulion.Util.Extensions;
 using System;
 
-namespace Helion.Graphics.Palettes;
+namespace Cerulion.Graphics.Palettes;
 
 public readonly record struct PaletteImage(ushort[] Indices, Dimension Dimension, Vec2I Offset, ResourceNamespace Namespace);
 

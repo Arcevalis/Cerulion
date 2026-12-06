@@ -1,6 +1,6 @@
-﻿using Helion.World.Entities.Players;
+﻿using Cerulion.World.Entities.Players;
 
-namespace Helion.Tests.Unit.GameAction.Util;
+namespace Cerulion.Tests.Unit.GameAction.Util;
 
 internal sealed class TestTickCommand : TickCommand
 {

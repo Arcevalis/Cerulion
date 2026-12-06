@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Compatibility.Lines;
+namespace Cerulion.Resources.Definitions.Compatibility.Lines;
 
 /// <summary>
 /// A definition for some mutation to a line in a map.

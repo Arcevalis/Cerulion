@@ -1,4 +1,4 @@
-namespace Helion.Maps.Specials;
+namespace Cerulion.Maps.Specials;
 
 /// <summary>
 /// A wrapper around five argument values that guarantees no out of range

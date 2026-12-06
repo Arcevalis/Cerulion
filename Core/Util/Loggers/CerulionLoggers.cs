@@ -1,13 +1,13 @@
 using System.IO;
-using Helion.Util.CommandLine;
-using Helion.Util.Extensions;
+using Cerulion.Util.CommandLine;
+using Cerulion.Util.Extensions;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
 
-namespace Helion.Util.Loggers;
+namespace Cerulion.Util.Loggers;
 
-public static class HelionLoggers
+public static class CerulionLoggers
 {
     public const string ErrorLoggerName = "error";
     public const string ProfilerLoggerName = "profiler";
@@ -65,7 +65,7 @@ public static class HelionLoggers
         FileTarget LogFileTarget = new("logFileTarget")
         {
             // Note: The file name is overridden, but is here as a safeguard.
-            FileName = Path.Combine(userDataFolder, "helion.log"),
+            FileName = Path.Combine(userDataFolder, "cerulion.log"),
             DeleteOldFileOnStartup = true,
             Layout = "${time} [${level:uppercase=true}] ${message} ${exception}"
         };
@@ -73,10 +73,10 @@ public static class HelionLoggers
         LogLevel minLevel = GetMinLogLevel(args);
 
         config.AddTarget(ConsoleTarget);
-        config.AddRule(minLevel, LogLevel.Fatal, ConsoleTarget, "Helion.*");
+        config.AddRule(minLevel, LogLevel.Fatal, ConsoleTarget, "Cerulion.*");
 
         config.AddTarget(DebuggerTarget);
-        config.AddRule(minLevel, LogLevel.Fatal, DebuggerTarget, "Helion.*");
+        config.AddRule(minLevel, LogLevel.Fatal, DebuggerTarget, "Cerulion.*");
 
         if (args.LogFileName != null)
         {
@@ -84,7 +84,7 @@ public static class HelionLoggers
                 LogFileTarget.FileName = GetLogFilePath(userDataFolder, args.LogFileName);
 
             config.AddTarget(LogFileTarget);
-            config.AddRule(minLevel, LogLevel.Fatal, LogFileTarget, "Helion.*");
+            config.AddRule(minLevel, LogLevel.Fatal, LogFileTarget, "Cerulion.*");
         }
     }
 

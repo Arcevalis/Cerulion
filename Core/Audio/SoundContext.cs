@@ -1,4 +1,4 @@
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 public struct SoundContext(SoundEventType eventType, ushort lowFrequencyIntensity, ushort highFrequencyIntensity, uint durationMilliseconds)
 {

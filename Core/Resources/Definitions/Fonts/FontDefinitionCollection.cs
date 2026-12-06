@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Fonts.Definition;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Fonts.Definition;
 
-namespace Helion.Resources.Definitions.Fonts;
+namespace Cerulion.Resources.Definitions.Fonts;
 
 /// <summary>
 /// A collection of fonts that have been parsed.

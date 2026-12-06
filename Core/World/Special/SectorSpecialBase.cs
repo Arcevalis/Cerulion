@@ -1,10 +1,10 @@
-using Helion.Models;
-using Helion.World.Entities;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Models;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Sectors;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.World.Special;
+namespace Cerulion.World.Special;
 
 public abstract class SectorSpecialBase : ISectorSpecial
 {

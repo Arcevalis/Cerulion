@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using Helion.Graphics.Fonts;
-using Helion.Graphics.Palettes;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
 using NLog;
 
-namespace Helion.Resources.Data;
+namespace Cerulion.Resources.Data;
 
 /// <summary>
 /// A collection of data entries, whereby the data part means they are

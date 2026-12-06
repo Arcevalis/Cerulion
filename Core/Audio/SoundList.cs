@@ -1,7 +1,7 @@
-﻿using Helion.Util;
+﻿using Cerulion.Util;
 using System.Collections.Generic;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 public class SoundList
 {

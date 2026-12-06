@@ -1,6 +1,6 @@
-﻿using Helion.World.Entities.Players;
+﻿using Cerulion.World.Entities.Players;
 
-namespace Helion.Demo;
+namespace Cerulion.Demo;
 
 public static class CommandExtensions
 {

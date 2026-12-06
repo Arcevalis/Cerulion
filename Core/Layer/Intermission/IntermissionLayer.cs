@@ -1,21 +1,21 @@
-using Helion.Audio;
-using Helion.Audio.Sounds;
-using Helion.Layer.Intermission;
-using Helion.Render.Common.Renderers;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Intermission;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Parser;
-using Helion.World;
-using Helion.World.Stats;
+using Cerulion.Audio;
+using Cerulion.Audio.Sounds;
+using Cerulion.Layer.Intermission;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Intermission;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Parser;
+using Cerulion.World;
+using Cerulion.World.Stats;
 using NLog;
 using System;
 using System.Text.RegularExpressions;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class IntermissionLayer : IGameLayer
 {

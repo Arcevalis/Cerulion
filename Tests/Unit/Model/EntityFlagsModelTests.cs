@@ -1,9 +1,9 @@
 using FluentAssertions;
-using Helion.Models;
-using Helion.World.Entities.Definition.Flags;
+using Cerulion.Models;
+using Cerulion.World.Entities.Definition.Flags;
 using Xunit;
 
-namespace Helion.Tests.Unit.Model;
+namespace Cerulion.Tests.Unit.Model;
 
 public class EntityFlagsModelTests
 {

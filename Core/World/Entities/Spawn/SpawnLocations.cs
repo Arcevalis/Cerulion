@@ -1,10 +1,10 @@
-using Helion.Util.Container;
+using Cerulion.Util.Container;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World.Entities.Spawn;
+namespace Cerulion.World.Entities.Spawn;
 
 /// <summary>
 /// A collection of all the spawn entity locations in the map.

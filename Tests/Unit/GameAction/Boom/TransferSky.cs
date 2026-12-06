@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources.Definitions;
-using Helion.Resources.IWad;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Boom;
+namespace Cerulion.Tests.Unit.GameAction.Boom;
 
 [Collection("GameActions")]
 public class TransferSky

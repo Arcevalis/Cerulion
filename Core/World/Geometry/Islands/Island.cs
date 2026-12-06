@@ -1,12 +1,12 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.World.Bsp;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Subsectors;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.World.Bsp;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Subsectors;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Geometry.Islands;
+namespace Cerulion.World.Geometry.Islands;
 public readonly record struct DynamicIsland(Sector Sector, Island Island);
 
 /// <summary>

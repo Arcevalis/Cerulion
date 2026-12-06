@@ -1,7 +1,7 @@
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.World.Sound;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.World.Sound;
 
-namespace Helion.Audio;
+namespace Cerulion.Audio;
 
 public struct AudioData(ISoundSource soundSource, SoundInfo soundInfo, SoundChannel channel, Attenuation attenuation,
     int priority, bool loop, bool relative, float volume, float attenuationFactor, float offsetSeconds, int gametick)

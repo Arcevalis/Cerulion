@@ -1,8 +1,8 @@
 using FluentAssertions;
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Extensions;
+namespace Cerulion.Tests.Unit.Util.Extensions;
 
 public class ArrayExtensions
 {

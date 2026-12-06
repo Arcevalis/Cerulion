@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Globalization;
 using FluentAssertions;
-using Helion.Strings;
+using Cerulion.Strings;
 using Xunit;
 
-namespace Helion.Tests.Unit.Strings;
+namespace Cerulion.Tests.Unit.Strings;
 
 public class SpanStringTests
 {

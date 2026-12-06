@@ -1,21 +1,21 @@
 using System;
-using Helion.Audio.Sounds;
-using Helion.Menus.Base;
-using Helion.Menus.Base.Text;
-using Helion.Resources.Archives.Collection;
-using Helion.Util.Configs;
-using Helion.Util.Consoles;
-using Helion.Util.RandomGenerators;
-using Helion.Window;
-using Helion.Window.Input;
+using Cerulion.Audio.Sounds;
+using Cerulion.Menus.Base;
+using Cerulion.Menus.Base.Text;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 
-namespace Helion.Menus.Impl;
+namespace Cerulion.Menus.Impl;
 
 public class QuitGameMenu : Menu
 {
     private readonly Func<Menu?> m_quitAction;
 
-    public QuitGameMenu(IWindow window, IConfig config, HelionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection) :
+    public QuitGameMenu(IWindow window, IConfig config, CerulionConsole console, SoundManager soundManager, ArchiveCollection archiveCollection) :
         base(window, config, console, soundManager, archiveCollection, 90)
     {
         m_quitAction = () =>

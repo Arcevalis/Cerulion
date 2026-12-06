@@ -1,9 +1,9 @@
-﻿using Helion.Render.OpenGL.Util;
-using Helion.Util.Assertion;
+﻿using Cerulion.Render.OpenGL.Util;
+using Cerulion.Util.Assertion;
 using OpenTK.Graphics.OpenGL;
 using System;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 public class GLBufferTextureStorage<T> where T : struct
 {

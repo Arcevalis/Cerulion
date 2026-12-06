@@ -1,10 +1,10 @@
 using System.Runtime.InteropServices;
-using Helion.Graphics;
-using Helion.Graphics.Geometry;
-using Helion.Resources;
-using Helion.Resources.Definitions.Zdoom;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Geometry;
+using Cerulion.Resources;
+using Cerulion.Resources.Definitions.Zdoom;
 
-namespace Helion.Render.OpenGL.Commands.Types;
+namespace Cerulion.Render.OpenGL.Commands.Types;
 
 [StructLayout(LayoutKind.Sequential)]
 public readonly struct DrawImageCommand(string textureName, ResourceNamespace ns, ImageBox2I drawArea, Color multiplyColor,

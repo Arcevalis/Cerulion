@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 using System.Runtime.InteropServices;
 
-namespace Helion.World.Geometry.Subsectors;
+namespace Cerulion.World.Geometry.Subsectors;
 
 /// <summary>
 /// An edge of a subsector.

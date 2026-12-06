@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Helion.Graphics;
-using Helion.Util.CommandLine;
-using Helion.Util.Configs;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.Util.Loggers;
+using Cerulion.Graphics;
+using Cerulion.Util.CommandLine;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.Util.Loggers;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Util.Consoles;
+namespace Cerulion.Util.Consoles;
 
 /// <summary>
 /// A console object that accepts input, emits console commands, and will
@@ -23,9 +23,9 @@ namespace Helion.Util.Consoles;
 /// be a medium for user pressed characters and messages from a variety of
 /// message emitters (ex: loggers).
 /// </remarks>
-public class HelionConsole : Target
+public class CerulionConsole : Target
 {
-    private const string TargetName = "HelionConsole";
+    private const string TargetName = "CerulionConsole";
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
     private static readonly Color DebugColor = (255, 128, 255);
     private static readonly Color TraceColor = (255, 200, 255);
@@ -79,7 +79,7 @@ public class HelionConsole : Target
     private bool m_disposed;
     private bool m_forceExpireMessages;
 
-    public HelionConsole(DataCache dataCache, IConfig? cfg = null, CommandLineArgs? args = null)
+    public CerulionConsole(DataCache dataCache, IConfig? cfg = null, CommandLineArgs? args = null)
     {
         Name = TargetName;
         m_config = cfg;
@@ -94,10 +94,10 @@ public class HelionConsole : Target
             AddToLogger(args);
         }
 
-        HelionLog.Message += HelionMessageLogger_Message;
+        CerulionLog.Message += CerulionMessageLogger_Message;
     }
 
-    ~HelionConsole()
+    ~CerulionConsole()
     {
         FailedToDispose(this);
         PerformDispose();
@@ -237,7 +237,7 @@ public class HelionConsole : Target
     public void ForceExpireMessages(bool set) => m_forceExpireMessages = set;
 
     protected override void Write(LogEventInfo logEvent) =>
-        HelionMessageLogger_Message(null, new(logEvent.FormattedMessage, ToMessageLevel(logEvent.Level.Ordinal)));
+        CerulionMessageLogger_Message(null, new(logEvent.FormattedMessage, ToMessageLevel(logEvent.Level.Ordinal)));
 
     private static MessageLevel ToMessageLevel(int logLevel)
     {
@@ -258,7 +258,7 @@ public class HelionConsole : Target
         return MessageLevel.Info;
     }
 
-    private void HelionMessageLogger_Message(object? sender, MessageLogEvent e)
+    private void CerulionMessageLogger_Message(object? sender, MessageLogEvent e)
     {
         switch (e.Level)
         {

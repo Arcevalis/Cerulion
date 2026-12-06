@@ -1,8 +1,8 @@
-﻿using Helion.World.Entities.Players;
+﻿using Cerulion.World.Entities.Players;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Demo;
+namespace Cerulion.Demo;
 
 public enum DemoTickResult
 {

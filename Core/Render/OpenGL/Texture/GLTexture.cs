@@ -1,12 +1,12 @@
 using System;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Render.Common.Textures;
-using Helion.Resources;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Resources;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Texture;
+namespace Cerulion.Render.OpenGL.Texture;
 
 public enum TextureContext
 {

@@ -1,21 +1,21 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sides;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
-using Helion.World.Special.Specials;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
+using Cerulion.World.Special.Specials;
 using Microsoft.VisualStudio.TestPlatform.ObjectModel;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.ACS;
+namespace Cerulion.Tests.Unit.GameAction.ACS;
 
 [Collection("GameActions")]
 public class AcsScripts
@@ -27,7 +27,8 @@ public class AcsScripts
 
     public AcsScripts()
     {
-        World = WorldAllocator.LoadMap("Resources/acs-scripts.zip", "acs-scripts.wad", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2);
+        World = WorldAllocator.LoadMap("Resources/acs-scripts.zip", "acs-scripts.wad", "MAP01", GetType().Name, (world) => { }, IWadType.Doom2,
+                cacheWorld: false);
         World.MapInfo.SecretNext = "MAP03";
         World.Player.Inventory.Clear();
         World.Player.SetDefaultInventory();
@@ -859,7 +860,7 @@ public class AcsScripts
     public void SectorSetFriction()
     {
         var sector = GameActions.GetSectorByTag(World, 35);
-        sector.Friction.Should().Be(Helion.Util.Constants.DefaultFriction);
+        sector.Friction.Should().Be(Cerulion.Util.Constants.DefaultFriction);
         sector.SectorEffect.Should().Be(SectorEffect.None);
         GameActions.ActivateLine(World, Player, 345, ActivationContext.UseLine).Should().BeTrue();
         World.Tick();

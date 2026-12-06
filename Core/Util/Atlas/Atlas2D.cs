@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Helion.Geometry;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Util.Atlas;
+namespace Cerulion.Util.Atlas;
 
 /// <summary>
 /// A two dimensional atlas that tracks consumed space.

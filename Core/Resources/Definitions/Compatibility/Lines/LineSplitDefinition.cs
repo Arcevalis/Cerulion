@@ -1,4 +1,4 @@
-namespace Helion.Resources.Definitions.Compatibility.Lines;
+namespace Cerulion.Resources.Definitions.Compatibility.Lines;
 
 /// <summary>
 /// Splits a line at some vertex that is intersecting the line but somehow

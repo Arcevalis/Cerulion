@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
-namespace Helion.Util.Profiling;
+namespace Cerulion.Util.Profiling;
 
 public record class ProfilerPath(IProfileComponent Parent, string Name, ProfilerStopwatch Stopwatch);
 

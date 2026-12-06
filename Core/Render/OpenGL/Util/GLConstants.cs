@@ -1,6 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Util;
+namespace Cerulion.Render.OpenGL.Util;
 
 public static class GLConstants
 {

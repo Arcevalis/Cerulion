@@ -1,4 +1,4 @@
-namespace Helion.Geometry.Segments;
+namespace Cerulion.Geometry.Segments;
 
 /// <summary>
 /// A rotation with respect to a segment.

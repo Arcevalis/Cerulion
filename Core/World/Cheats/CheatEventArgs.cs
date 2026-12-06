@@ -1,6 +1,6 @@
-using Helion.World.Entities.Players;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.Cheats;
+namespace Cerulion.World.Cheats;
 
 public readonly struct CheatEventArgs
 {

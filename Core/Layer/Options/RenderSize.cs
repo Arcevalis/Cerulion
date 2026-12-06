@@ -1,4 +1,4 @@
-﻿namespace Helion.Layer.Options;
+﻿namespace Cerulion.Layer.Options;
 
 public enum SizeMetric { Pixel, Percent };
 

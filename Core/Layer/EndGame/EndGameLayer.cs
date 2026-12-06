@@ -1,20 +1,20 @@
-using Helion.Audio;
-using Helion.Audio.Sounds;
-using Helion.Render.Common.Renderers;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Language;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util.Configs;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.World;
-using Helion.World.Entities;
+using Cerulion.Audio;
+using Cerulion.Audio.Sounds;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Language;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.World;
+using Cerulion.World.Entities;
 using NLog;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Layer.EndGame;
+namespace Cerulion.Layer.EndGame;
 
 public partial class EndGameLayer : IGameLayer
 {

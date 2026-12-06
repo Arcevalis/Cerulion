@@ -1,6 +1,6 @@
-using static Helion.Maps.Components.GL.GLComponents;
+using static Cerulion.Maps.Components.GL.GLComponents;
 
-namespace Helion.Maps.Components.GL;
+namespace Cerulion.Maps.Components.GL;
 
 public class GLSegment
 {

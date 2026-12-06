@@ -1,7 +1,7 @@
-﻿using Helion.Util.Container;
+﻿using Cerulion.Util.Container;
 using System.Collections.Generic;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
 
 public class RenderGeometry
 {

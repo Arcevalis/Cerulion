@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Helion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Geometry;
 
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// All the states for the miniseg creator.

@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Udmf;
+namespace Cerulion.Tests.Unit.GameAction.Udmf;
 
 [Collection("GameActions")]
 public class UdmfLineActivations

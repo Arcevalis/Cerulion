@@ -1,6 +1,6 @@
-﻿using Helion.Graphics;
+﻿using Cerulion.Graphics;
 
-namespace Helion.Resources.Textures;
+namespace Cerulion.Resources.Textures;
 
 /// <summary>
 /// A texture that derives itself from a resource. This is intended only for

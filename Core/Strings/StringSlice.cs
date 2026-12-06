@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Helion.Strings;
+namespace Cerulion.Strings;
 
 public struct StringSlice(string source, int start, int length)
 {

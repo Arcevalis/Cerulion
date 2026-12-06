@@ -1,11 +1,11 @@
-using Helion.Audio.Impl.Components;
-using Helion.Geometry.Vectors;
+using Cerulion.Audio.Impl.Components;
+using Cerulion.Geometry.Vectors;
 using OpenTK.Audio.OpenAL;
 using OpenTK.Mathematics;
 using System;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Audio.Impl;
+namespace Cerulion.Audio.Impl;
 
 public class OpenALAudioSource : IAudioSource
 {

@@ -1,4 +1,4 @@
-namespace Helion.Util.RandomGenerators;
+namespace Cerulion.Util.RandomGenerators;
 
 /// <summary>
 /// Uses the Doom RNG table.

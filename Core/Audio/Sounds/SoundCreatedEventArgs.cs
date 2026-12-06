@@ -1,7 +1,7 @@
-﻿namespace Helion.Audio.Sounds
+﻿namespace Cerulion.Audio.Sounds
 {
-    using Helion.Resources.Definitions.SoundInfo;
-    using Helion.World.Sound;
+    using Cerulion.Resources.Definitions.SoundInfo;
+    using Cerulion.World.Sound;
 
     public struct SoundCreatedEventArgs
     {

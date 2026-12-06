@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Resources;
-using Helion.Resources.Archives.Directories;
-using Helion.Resources.Archives.Entries;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Directories;
+using Cerulion.Resources.Archives.Entries;
 using System.IO.Compression;
 using System.Linq;
 using Xunit;
 using System.IO;
 
-namespace Helion.Tests.Unit.Archives.Directories;
+namespace Cerulion.Tests.Unit.Archives.Directories;
 
 public class SpriteChar
 {

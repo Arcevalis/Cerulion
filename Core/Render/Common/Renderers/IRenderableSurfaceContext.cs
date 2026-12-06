@@ -1,10 +1,10 @@
 using System;
-using Helion.Geometry.Boxes;
-using Helion.Graphics;
-using Helion.Render.Common.Context;
-using Helion.World;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Graphics;
+using Cerulion.Render.Common.Context;
+using Cerulion.World;
 
-namespace Helion.Render.Common.Renderers;
+namespace Cerulion.Render.Common.Renderers;
 
 /// <summary>
 /// A renderable surface context which maintains state while allowing calls

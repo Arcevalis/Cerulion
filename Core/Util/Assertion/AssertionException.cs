@@ -1,12 +1,12 @@
 using System;
 
-namespace Helion.Util.Assertion;
+namespace Cerulion.Util.Assertion;
 
 /// <summary>
 /// An exception triggered when an assertion fails.
 /// </summary>
 [Serializable]
-public class AssertionException : HelionException
+public class AssertionException : CerulionException
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="AssertionException"/> class.

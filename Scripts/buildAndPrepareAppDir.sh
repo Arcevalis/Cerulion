@@ -21,23 +21,23 @@ fi
 cd ..
 echo 'Copying files to AppDir/';
 mkdir -p AppDir/usr/bin;
-cp Publish/linux-x64_AOT/Helion AppDir/usr/bin;
+cp Publish/linux-x64_AOT/Cerulion AppDir/usr/bin;
 
-mkdir -p AppDir/usr/share/Helion;
-cp -r Publish/linux-x64_AOT/* AppDir/usr/share/Helion;
-rm AppDir/usr/share/Helion/Helion;
+mkdir -p AppDir/usr/share/Cerulion;
+cp -r Publish/linux-x64_AOT/* AppDir/usr/share/Cerulion;
+rm AppDir/usr/share/Cerulion/Cerulion;
 
-# Copy all transitive dependencies; patch Helion ELF to use copied lib dir
+# Copy all transitive dependencies; patch Cerulion ELF to use copied lib dir
 mkdir -p AppDir/usr/lib;
-ldd Publish/linux-x64_AOT/Helion | awk 'NF == 4 { system("cp " $3 " AppDir/usr/lib") }';
+ldd Publish/linux-x64_AOT/Cerulion | awk 'NF == 4 { system("cp " $3 " AppDir/usr/lib") }';
 rm AppDir/usr/lib/libm.so.*;
 rm AppDir/usr/lib/libc.so.*;
-patchelf --force-rpath --set-rpath '$ORIGIN'/../usr/lib AppDir/usr/bin/Helion
+patchelf --force-rpath --set-rpath '$ORIGIN'/../usr/lib AppDir/usr/bin/Cerulion
 
 mkdir -p AppDir/usr/share/applications
-cp Assets/Misc/Helion.desktop AppDir/usr/share/applications
+cp Assets/Misc/Cerulion.desktop AppDir/usr/share/applications
 
 mkdir -p AppDir/usr/share/pixmaps
-cp Scripts/packageResources/Helion.png AppDir/usr/share/pixmaps
+cp Scripts/packageResources/Cerulion.png AppDir/usr/share/pixmaps
 
 cd $startdir;

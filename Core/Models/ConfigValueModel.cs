@@ -1,4 +1,4 @@
-﻿namespace Helion.Models;
+﻿namespace Cerulion.Models;
 
 public struct ConfigValueModel(string key, object value)
 {

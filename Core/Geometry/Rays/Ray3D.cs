@@ -1,9 +1,9 @@
 using System;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Geometry.Rays;
+namespace Cerulion.Geometry.Rays;
 
 public readonly struct Ray3D
 {

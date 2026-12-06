@@ -1,13 +1,13 @@
-﻿using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Automap;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
-using Helion.Util;
+﻿using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Automap;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+using Cerulion.Util;
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace Helion.World.Entities.Players;
+namespace Cerulion.World.Entities.Players;
 
 public record struct PlayerTracerInfo(int Id, int Gametick, int Ticks, Vec3F Color, Color? AutomapColor, PrimitiveRenderType Type)
 {

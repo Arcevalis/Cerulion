@@ -1,6 +1,6 @@
-﻿using Helion.Render.Common.Textures;
+﻿using Cerulion.Render.Common.Textures;
 
-namespace Helion.Render.OpenGL.Texture.Legacy;
+namespace Cerulion.Render.OpenGL.Texture.Legacy;
 
 public interface IArrayTexture
 {

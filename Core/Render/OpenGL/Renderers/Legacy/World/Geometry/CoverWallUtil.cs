@@ -1,9 +1,9 @@
-﻿using Helion.World;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.World;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
 
 public class CoverWallUtil
 {

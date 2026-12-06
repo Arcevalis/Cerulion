@@ -1,11 +1,11 @@
 using System;
 using System.Globalization;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Util.Configs.Impl;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Configs.Impl;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Geometry;
+namespace Cerulion.Geometry;
 
 /// <summary>
 /// A simple dimension wrapper around a width and height.

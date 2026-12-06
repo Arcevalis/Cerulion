@@ -1,7 +1,7 @@
-﻿using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+﻿using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 using System.Runtime.CompilerServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
 
 public enum GeometryType
 {

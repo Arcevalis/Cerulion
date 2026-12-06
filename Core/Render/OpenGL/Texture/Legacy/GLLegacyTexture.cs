@@ -1,9 +1,9 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Texture.Legacy;
+namespace Cerulion.Render.OpenGL.Texture.Legacy;
 
 public class GLLegacyTexture : GLTexture
 {

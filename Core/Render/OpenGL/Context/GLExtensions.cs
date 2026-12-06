@@ -2,7 +2,7 @@ using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Render.OpenGL.Context;
+namespace Cerulion.Render.OpenGL.Context;
 
 public static class GLExtensions
 {

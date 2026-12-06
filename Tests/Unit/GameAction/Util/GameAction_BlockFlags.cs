@@ -1,8 +1,8 @@
-﻿using Helion.World.Geometry.Lines;
+﻿using Cerulion.World.Geometry.Lines;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public static partial class GameActions
 {

@@ -1,22 +1,22 @@
-﻿using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Render.Common;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Strings;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Extensions;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.Window;
-using Helion.Window.Input;
+﻿using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Render.Common;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Strings;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Extensions;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
+using Cerulion.Window.Input;
 using System;
 using System.Collections.Generic;
 
-namespace Helion.Layer.Options.Dialogs;
+namespace Cerulion.Layer.Options.Dialogs;
 
 internal abstract class DialogBase(ConfigWindow config, string? acceptButton, string? cancelButton) : IDialog
 {

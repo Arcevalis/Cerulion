@@ -1,4 +1,4 @@
-﻿namespace Helion.World.Geometry.Lines;
+﻿namespace Cerulion.World.Geometry.Lines;
 
 public readonly struct MidTexSpan(double bottom, double top, double prevBottom, double prevTop)
 {

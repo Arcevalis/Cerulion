@@ -1,8 +1,8 @@
-using Helion.Models;
-using Helion.Util.RandomGenerators;
-using Helion.World.Geometry.Sectors;
+using Cerulion.Models;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public class LightFireFlickerDoom : SectorSpecialBase
 {

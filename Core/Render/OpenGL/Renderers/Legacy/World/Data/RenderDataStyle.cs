@@ -1,4 +1,4 @@
-﻿namespace Helion.Render.OpenGL.Renderers.Legacy.World.Data;
+﻿namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
 
 public enum RenderDataStyle
 {

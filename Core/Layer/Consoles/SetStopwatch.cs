@@ -2,7 +2,7 @@
 using System;
 using System.Diagnostics;
 
-namespace Helion.Layer.Consoles;
+namespace Cerulion.Layer.Consoles;
 
 public class SetStopwatch : Stopwatch
 {

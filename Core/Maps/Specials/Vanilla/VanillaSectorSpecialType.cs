@@ -1,4 +1,4 @@
-namespace Helion.Maps.Specials.Vanilla;
+namespace Cerulion.Maps.Specials.Vanilla;
 
 public enum VanillaSectorSpecialType
 {

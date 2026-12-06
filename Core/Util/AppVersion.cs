@@ -1,6 +1,6 @@
 ﻿using System.Reflection;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public class AppVersion
 {

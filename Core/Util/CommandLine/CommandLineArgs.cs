@@ -1,10 +1,10 @@
-using Helion.Geometry.Vectors;
-using Helion.Resources.IWad;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.IWad;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Util.CommandLine;
+namespace Cerulion.Util.CommandLine;
 
 /// <summary>
 /// A collection of all the command line arguments we support, which have

@@ -1,76 +1,76 @@
-using Helion.ACS;
-using Helion.Audio;
-using Helion.Dehacked;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
-using Helion.Maps;
-using Helion.Maps.Components;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Maps.Specials.Compatibility;
-using Helion.Maps.Specials.Vanilla;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Models;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Primitives;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Resources.Definitions.Locks;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.MusInfo;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Container;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.Util.Profiling;
-using Helion.Util.RandomGenerators;
-using Helion.Util.Timing;
-using Helion.World.Blockmap;
-using Helion.World.Bsp;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Flags;
-using Helion.World.Entities.Definition.Properties.Components;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Inventories.Powerups;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry;
-using Helion.World.Geometry.Islands;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
-using Helion.World.Physics.Blockmap;
-using Helion.World.Sound;
-using Helion.World.Special;
-using Helion.World.Special.Specials;
-using Helion.World.Static;
-using Helion.World.Stats;
-using Helion.World.Util;
+using Cerulion.ACS;
+using Cerulion.Audio;
+using Cerulion.Dehacked;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Maps.Specials.Compatibility;
+using Cerulion.Maps.Specials.Vanilla;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Models;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Primitives;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Locks;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.MusInfo;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Container;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Profiling;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.Util.Timing;
+using Cerulion.World.Blockmap;
+using Cerulion.World.Bsp;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Flags;
+using Cerulion.World.Entities.Definition.Properties.Components;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Inventories.Powerups;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry;
+using Cerulion.World.Geometry.Islands;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
+using Cerulion.World.Physics.Blockmap;
+using Cerulion.World.Sound;
+using Cerulion.World.Special;
+using Cerulion.World.Special.Specials;
+using Cerulion.World.Static;
+using Cerulion.World.Stats;
+using Cerulion.World.Util;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static Helion.Dehacked.DehackedDefinition;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Dehacked.DehackedDefinition;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public abstract partial class WorldBase : IWorld
 {
@@ -264,7 +264,7 @@ public abstract partial class WorldBase : IWorld
         {
             int rejectSize = (Sectors.Count * Sectors.Count + 7) / 8;
             if (map.Reject.Length != rejectSize)
-                HelionLog.Warn($"Expected reject size to be {rejectSize} but read {map.Reject.Length} bytes");
+                CerulionLog.Warn($"Expected reject size to be {rejectSize} but read {map.Reject.Length} bytes");
             m_lineOfSightReject = map.Reject;
         }
 
@@ -339,7 +339,7 @@ public abstract partial class WorldBase : IWorld
     private void LoadAcsState(uint hubId, uint mapId, ReadOnlyMemory<byte> acsState)
     {
         if (!AcsExecutor.LoadStateFromBuffer(hubId, mapId, acsState))
-            HelionLog.Error("Failed load ACS state.");
+            CerulionLog.Error("Failed load ACS state.");
     }
 
     private void LoadAcsHubMap(IMap map, uint hubId)
@@ -1414,7 +1414,7 @@ public abstract partial class WorldBase : IWorld
         var definition = EntityManager.DefinitionComposer.GetByName(definitionName);
         if (definition != null)
             return definition;
-        HelionLog.Error($"Invalid actor name for ${forName}: {definitionName}");
+        CerulionLog.Error($"Invalid actor name for ${forName}: {definitionName}");
         return null;
     }
 

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using Helion.Util.Bytes;
+using Cerulion.Util.Bytes;
 
-namespace Helion.Resources.Definitions.Texture;
+namespace Cerulion.Resources.Definitions.Texture;
 
 /// <summary>
 /// The data that represents a Pnames entry.

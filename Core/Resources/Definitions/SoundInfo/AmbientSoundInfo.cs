@@ -1,5 +1,5 @@
-﻿using Helion.Util;
-namespace Helion.Resources.Definitions.SoundInfo;
+﻿using Cerulion.Util;
+namespace Cerulion.Resources.Definitions.SoundInfo;
 
 public enum AmbientSoundType
 {

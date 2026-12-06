@@ -1,8 +1,8 @@
 using System;
-using Helion.Util.Timing;
-using Helion.Window;
+using Cerulion.Util.Timing;
+using Cerulion.Window;
 
-namespace Helion.Layer;
+namespace Cerulion.Layer;
 
 public interface IGameLayer : IDisposable
 {

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Helion.Tests.Helpers;
+namespace Cerulion.Tests.Helpers;
 
 public static class FileHelper
 {

@@ -1,10 +1,10 @@
 ﻿using FluentAssertions;
-using Helion.Maps.Shared;
-using Helion.Resources.IWad;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Maps.Shared;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Vanilla;
+namespace Cerulion.Tests.Unit.GameAction.Vanilla;
 
 [Collection("GameActions")]
 public class VanillaThingFlags

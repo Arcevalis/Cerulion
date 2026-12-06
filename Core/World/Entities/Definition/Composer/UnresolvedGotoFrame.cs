@@ -1,7 +1,7 @@
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.World.Entities.Definition.States;
 
-namespace Helion.World.Entities.Definition.Composer;
+namespace Cerulion.World.Entities.Definition.Composer;
 
 public class UnresolvedGotoFrame
 {

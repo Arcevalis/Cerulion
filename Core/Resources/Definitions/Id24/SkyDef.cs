@@ -1,6 +1,6 @@
-﻿using Helion.Geometry.Vectors;
+﻿using Cerulion.Geometry.Vectors;
 
-namespace Helion.Resources.Definitions.Id24;
+namespace Cerulion.Resources.Definitions.Id24;
 
 public class SkyFire
 {

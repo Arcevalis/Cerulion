@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.World.Entities.Players;
-using Helion.World.Geometry.Lines;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Physics;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Physics;
 using System;
 using System.Collections.Generic;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Udmf;
+namespace Cerulion.Tests.Unit.GameAction.Udmf;
 
 [Collection("GameActions")]
 public class UdmfSetLineBlocking : IDisposable

@@ -1,6 +1,6 @@
 ﻿using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render.OpenGL.Vertex;
+namespace Cerulion.Render.OpenGL.Vertex;
 
 public class VaoAttribute
 {

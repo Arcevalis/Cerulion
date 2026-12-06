@@ -1,17 +1,17 @@
-﻿using Helion.Geometry;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Context;
-using Helion.Resources;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Container;
-using Helion.Util.Loggers;
+﻿using Cerulion.Geometry;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Resources;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Container;
+using Cerulion.Util.Loggers;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 
-namespace Helion.Render.OpenGL.Texture.Legacy;
+namespace Cerulion.Render.OpenGL.Texture.Legacy;
 
 public record struct TextureBuckets(int MaxTextureIndex, TextureBucket[] Buckets);
 public record struct TextureBucket(Dimension Dimension, DynamicArray<Resources.Texture> Textures);
@@ -162,7 +162,7 @@ public static class GLTextureArrayBuilder
     [Conditional("DEBUG")]
     private static void DebugLog(TextureContext textureContext, int totalTextures, int compressed)
     {
-        HelionLog.Debug($"Compressed {textureContext} textures {totalTextures} -> {compressed}");
+        CerulionLog.Debug($"Compressed {textureContext} textures {totalTextures} -> {compressed}");
     }
 
     private static int BuildTextureArrayFromTextures(IRendererTextureManager renderTextureManager, DynamicArray<Resources.Texture> textures, TextureContext textureContext, TextureFlags textureFlags, bool addToTextureTracker = false)

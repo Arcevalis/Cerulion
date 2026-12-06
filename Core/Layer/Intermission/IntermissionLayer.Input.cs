@@ -1,9 +1,9 @@
-using Helion.Layer.Intermission;
-using Helion.Util;
-using Helion.Window;
+using Cerulion.Layer.Intermission;
+using Cerulion.Util;
+using Cerulion.Window;
 using System;
 
-namespace Helion.Layer.Worlds;
+namespace Cerulion.Layer.Worlds;
 
 public partial class IntermissionLayer
 {
@@ -91,7 +91,7 @@ public partial class IntermissionLayer
             case IntermissionState.Complete:
                 break;
             default:
-                throw new HelionException($"Unknown intermission state: {IntermissionState}");
+                throw new CerulionException($"Unknown intermission state: {IntermissionState}");
         }
     }
 }

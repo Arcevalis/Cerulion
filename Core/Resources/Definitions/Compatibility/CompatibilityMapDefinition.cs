@@ -1,8 +1,8 @@
 using System.Collections.Generic;
-using Helion.Resources.Definitions.Compatibility.Lines;
-using Helion.Resources.Definitions.Compatibility.Sides;
+using Cerulion.Resources.Definitions.Compatibility.Lines;
+using Cerulion.Resources.Definitions.Compatibility.Sides;
 
-namespace Helion.Resources.Definitions.Compatibility;
+namespace Cerulion.Resources.Definitions.Compatibility;
 
 public class CompatibilityMapDefinition(CompatibilityDefinition parent)
 {

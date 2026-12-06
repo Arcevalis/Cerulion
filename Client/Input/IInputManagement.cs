@@ -1,4 +1,4 @@
-﻿namespace Helion.Client.Input;
+﻿namespace Cerulion.Client.Input;
 
 public interface IInputManagement
 {

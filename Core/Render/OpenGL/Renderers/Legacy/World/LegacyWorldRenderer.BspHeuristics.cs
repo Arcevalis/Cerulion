@@ -1,9 +1,9 @@
-﻿using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.World;
+﻿using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.World;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World;
 
 public partial class LegacyWorldRenderer
 {

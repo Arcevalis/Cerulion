@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace Helion.Util.Configs.Components;
+namespace Cerulion.Util.Configs.Components;
 
 public enum RandomPitch
 {

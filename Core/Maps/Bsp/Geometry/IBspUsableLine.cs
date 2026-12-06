@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
 
-namespace Helion.Maps.Bsp.Geometry;
+namespace Cerulion.Maps.Bsp.Geometry;
 
 /// <summary>
 /// Indicates a line can be used for BSP actions within the BSP builder.

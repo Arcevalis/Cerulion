@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Helion.Resources.Definitions.Animdefs.Textures;
+namespace Cerulion.Resources.Definitions.Animdefs.Textures;
 
 public sealed class AnimatedTexture
 {

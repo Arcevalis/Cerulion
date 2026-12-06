@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Components;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Components;
 
-namespace Helion.Maps.Doom.Components;
+namespace Cerulion.Maps.Doom.Components;
 
 public class DoomSide : ISide
 {

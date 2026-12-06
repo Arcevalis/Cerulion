@@ -1,7 +1,7 @@
-using Helion.Geometry;
-using Helion.Render.Common.Enums;
+using Cerulion.Geometry;
+using Cerulion.Render.Common.Enums;
 
-namespace Helion.Render.OpenGL.Commands;
+namespace Cerulion.Render.OpenGL.Commands;
 
 /// <summary>
 /// Information when handling resolution.

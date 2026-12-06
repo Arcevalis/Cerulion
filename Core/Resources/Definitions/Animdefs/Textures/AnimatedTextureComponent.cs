@@ -1,7 +1,7 @@
-using Helion.Util.Extensions;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util.Extensions;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Definitions.Animdefs.Textures;
+namespace Cerulion.Resources.Definitions.Animdefs.Textures;
 
 public sealed class AnimatedTextureComponent
 {

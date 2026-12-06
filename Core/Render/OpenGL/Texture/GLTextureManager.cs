@@ -1,26 +1,26 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Graphics;
-using Helion.Graphics.Fonts;
-using Helion.Render.Common.Textures;
-using Helion.Render.OpenGL.Context;
-using Helion.Render.OpenGL.Shared;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Resources.Definitions.ZDoom;
-using Helion.Util;
-using Helion.Util.Assertion;
-using Helion.Util.Configs;
-using Helion.Util.Container;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Render.OpenGL.Context;
+using Cerulion.Render.OpenGL.Shared;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Resources.Definitions.ZDoom;
+using Cerulion.Util;
+using Cerulion.Util.Assertion;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Container;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
-using Font = Helion.Graphics.Fonts.Font;
-using Image = Helion.Graphics.Image;
+using Font = Cerulion.Graphics.Fonts.Font;
+using Image = Cerulion.Graphics.Image;
 
-namespace Helion.Render.OpenGL.Texture;
+namespace Cerulion.Render.OpenGL.Texture;
 
 [Flags]
 public enum TextureFlags

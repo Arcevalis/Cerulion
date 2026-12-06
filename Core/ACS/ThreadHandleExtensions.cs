@@ -1,10 +1,10 @@
-﻿using Helion.World;
-using Helion.World.Entities;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sides;
+﻿using Cerulion.World;
+using Cerulion.World.Entities;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sides;
 using HelionACS;
 
-namespace Helion.ACS;
+namespace Cerulion.ACS;
 
 public static class ThreadHandleExtensions
 {

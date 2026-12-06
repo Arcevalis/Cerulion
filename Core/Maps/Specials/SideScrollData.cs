@@ -1,7 +1,7 @@
-using Helion.Geometry.Vectors;
-using Helion.World.Geometry.Walls;
+using Cerulion.Geometry.Vectors;
+using Cerulion.World.Geometry.Walls;
 
-namespace Helion.Maps.Specials;
+namespace Cerulion.Maps.Specials;
 
 public enum ScrollOffsetType
 {

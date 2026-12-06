@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions;
 using System;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky;
 
 readonly struct SkyKey(int id, SkyOptions options, Vec2F offset) : IEquatable<SkyKey>
 {

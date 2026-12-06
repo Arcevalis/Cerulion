@@ -1,9 +1,9 @@
 using FluentAssertions;
-using Helion.Graphics;
-using Helion.Graphics.Palettes;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Palettes;
 using Xunit;
 
-namespace Helion.Tests.Unit.Graphics.Palettes;
+namespace Cerulion.Tests.Unit.Graphics.Palettes;
 
 public class PaletteTest
 {

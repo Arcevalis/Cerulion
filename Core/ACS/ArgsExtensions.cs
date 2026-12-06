@@ -1,10 +1,10 @@
-﻿using Helion.Util;
-using Helion.World;
-using Helion.World.Entities;
+﻿using Cerulion.Util;
+using Cerulion.World;
+using Cerulion.World.Entities;
 using HelionACS;
 using System;
 
-namespace Helion.ACS;
+namespace Cerulion.ACS;
 
 public static class ArgsExtensions
 {

@@ -1,13 +1,13 @@
 using System;
 using System.Linq;
 using FluentAssertions;
-using Helion.Resources.Archives;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Util.Extensions;
 using Xunit;
 
-namespace Helion.Tests.Unit.Definitions;
+namespace Cerulion.Tests.Unit.Definitions;
 
 public class GldefsTests
 {

@@ -1,40 +1,40 @@
-using Helion.Dehacked;
-using Helion.Graphics;
-using Helion.Graphics.Fonts;
-using Helion.Graphics.Palettes;
-using Helion.Maps;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Shader;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Archives.Iterator;
-using Helion.Resources.Archives.Locator;
-using Helion.Resources.Data;
-using Helion.Resources.Definitions;
-using Helion.Resources.Definitions.Animdefs;
-using Helion.Resources.Definitions.Boom;
-using Helion.Resources.Definitions.Compatibility;
-using Helion.Resources.Definitions.Decorate;
-using Helion.Resources.Definitions.Fonts.Definition;
-using Helion.Resources.Definitions.Id24;
-using Helion.Resources.Definitions.Language;
-using Helion.Resources.Definitions.Locks;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Resources.Definitions.Texture;
-using Helion.Resources.Definitions.Zdoom;
-using Helion.Resources.Definitions.ZDoom;
-using Helion.Resources.Images;
-using Helion.Resources.IWad;
-using Helion.Resources.Textures;
-using Helion.Util;
-using Helion.Util.Bytes;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Components;
-using Helion.Util.Configs.Impl;
-using Helion.Util.Extensions;
-using Helion.Util.Loggers;
-using Helion.World.Entities.Definition;
-using Helion.World.Entities.Definition.Composer;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Dehacked;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Archives.Iterator;
+using Cerulion.Resources.Archives.Locator;
+using Cerulion.Resources.Data;
+using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.Animdefs;
+using Cerulion.Resources.Definitions.Boom;
+using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.Decorate;
+using Cerulion.Resources.Definitions.Fonts.Definition;
+using Cerulion.Resources.Definitions.Id24;
+using Cerulion.Resources.Definitions.Language;
+using Cerulion.Resources.Definitions.Locks;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Resources.Definitions.Texture;
+using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Resources.Definitions.ZDoom;
+using Cerulion.Resources.Images;
+using Cerulion.Resources.IWad;
+using Cerulion.Resources.Textures;
+using Cerulion.Util;
+using Cerulion.Util.Bytes;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Loggers;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Definition.Composer;
+using Cerulion.World.Entities.Definition.States;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -42,7 +42,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 
-namespace Helion.Resources.Archives.Collection;
+namespace Cerulion.Resources.Archives.Collection;
 
 /// <summary>
 /// A collection of archives along with the processed results of all their
@@ -212,7 +212,7 @@ public class ArchiveCollection : IResources, IPathResolver
                     return map;
                 }
 
-                HelionLog.Warn($"Unable to use map {mapName}, it is corrupt");
+                CerulionLog.Warn($"Unable to use map {mapName}, it is corrupt");
                 return null;
             }
         }
@@ -407,7 +407,7 @@ public class ArchiveCollection : IResources, IPathResolver
         }
         catch (IOException)
         {
-            HelionLog.Error($"Unable to open dehacked patch {dehackedPatch}");
+            CerulionLog.Error($"Unable to open dehacked patch {dehackedPatch}");
             return false;
         }
     }
@@ -457,7 +457,7 @@ public class ArchiveCollection : IResources, IPathResolver
             const string Id24ResName = "id24res.wad";
             Archive? id24ResArchive = LoadArchive(Id24ResName, LoadArchiveOptions.CalculateMd5);
             if (id24ResArchive == null)
-                HelionLog.Error($"Unable to open {Id24ResName} for ID24 config");
+                CerulionLog.Error($"Unable to open {Id24ResName} for ID24 config");
             else
                 gameConfArchives.Add(id24ResArchive);
         }

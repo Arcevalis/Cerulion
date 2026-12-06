@@ -1,8 +1,8 @@
-using Helion.Maps.Specials;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Special.Specials;
+using Cerulion.Maps.Specials;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Special.Specials;
 
-namespace Helion.World.Special.SectorMovement;
+namespace Cerulion.World.Special.SectorMovement;
 
 public struct SectorMoveData
 {

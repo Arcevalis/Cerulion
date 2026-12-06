@@ -1,20 +1,20 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials;
-using Helion.Render.OpenGL.Renderers.Legacy.World;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Resources.IWad;
-using Helion.Util.Container;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Container;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using System.Collections.Generic;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction._3DSector;
+namespace Cerulion.Tests.Unit.GameAction._3DSector;
 
 [Collection("GameActions")]
 public class Sector3D_Walls

@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using Helion.Util.Extensions;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 /// <summary>
 /// An exception thrown by the parser.
 /// </summary>
-public class ParserException : HelionException
+public class ParserException : CerulionException
 {
     /// <summary>
     /// The line number in the source file that the parsing error occurred

@@ -1,14 +1,14 @@
 using System;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Planes;
-using Helion.Geometry.Quads;
-using Helion.Geometry.Rays;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Triangles;
-using Helion.Graphics;
-using Helion.World;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Planes;
+using Cerulion.Geometry.Quads;
+using Cerulion.Geometry.Rays;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Triangles;
+using Cerulion.Graphics;
+using Cerulion.World;
 
-namespace Helion.Render.Common.Renderers;
+namespace Cerulion.Render.Common.Renderers;
 
 /// <summary>
 /// Performs world drawing commands.

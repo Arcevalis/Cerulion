@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace Helion.Util.Streams;
+namespace Cerulion.Util.Streams;
 
 public sealed class SubStream : Stream
 {

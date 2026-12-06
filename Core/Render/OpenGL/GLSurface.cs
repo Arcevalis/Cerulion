@@ -1,10 +1,10 @@
 using System;
-using Helion.Geometry;
-using Helion.Render.Common.Renderers;
-using Helion.Util.Profiling;
-using Helion.Window;
+using Cerulion.Geometry;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Util.Profiling;
+using Cerulion.Window;
 
-namespace Helion.Render.OpenGL;
+namespace Cerulion.Render.OpenGL;
 
 public class GLSurface : IRenderableSurface
 {

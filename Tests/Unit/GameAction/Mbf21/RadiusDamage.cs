@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Dehacked;
-using Helion.Resources.IWad;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Dehacked;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Mbf21;
+namespace Cerulion.Tests.Unit.GameAction.Mbf21;
 
 [Collection("GameActions")]
 public class RadiusDamage : IDisposable

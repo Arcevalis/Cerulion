@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Maps.Bsp.Node;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Node;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States;
+namespace Cerulion.Maps.Bsp.States;
 
 /// <summary>
 /// A collection of work item information for some stage in the BSP tree.

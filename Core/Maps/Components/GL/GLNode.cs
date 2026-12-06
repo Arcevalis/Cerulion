@@ -1,8 +1,8 @@
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using static Helion.Maps.Components.GL.GLComponents;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using static Cerulion.Maps.Components.GL.GLComponents;
 
-namespace Helion.Maps.Components.GL;
+namespace Cerulion.Maps.Components.GL;
 
 public class GLNode
 {

@@ -1,4 +1,4 @@
-﻿namespace Helion.Resources.Definitions.StatusBar;
+﻿namespace Cerulion.Resources.Definitions.StatusBar;
 
 public static class StatusBarDeserializeContext
 {

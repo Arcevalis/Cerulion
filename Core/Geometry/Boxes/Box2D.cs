@@ -2,16 +2,16 @@
 // CHANGES WILL NOT BE PROPAGATED.
 // ----------------------------------------------------------------------------
 
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Util.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Geometry.Boxes
+namespace Cerulion.Geometry.Boxes
 {
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public readonly struct Box2D

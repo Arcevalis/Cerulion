@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <RootNamespace>Helion.Tests</RootNamespace>
+    <RootNamespace>Cerulion.Tests</RootNamespace>
     <AssemblyName>Tests</AssemblyName>
   </PropertyGroup>
 
@@ -28,14 +28,14 @@
   <Target Name="GetSupportFiles">
     <ItemGroup>
       <!-- Source files used for input into "zip" task  -->
-      <CompressedAssetSources Include="$(HelionRootDir)Assets\Assets\**\*" />
+      <CompressedAssetSources Include="$(CerulionRootDir)Assets\Assets\**\*" />
       <TargetAssetsFile Include="$(TargetDir)assets.pk3" />
     </ItemGroup>
   </Target>
 
   <Target Name="MakeAssetsZip" AfterTargets="PostBuildEvent" DependsOnTargets="GetSupportFiles" Inputs="@(CompressedAssetSources)" Outputs="@(TargetAssetsFile)">
     <!-- Zip the (Root)\Assets directory to a .pk3 file in the target directory -->
-    <ZipDirectory SourceDirectory="$(HelionRootDir)Assets\Assets" DestinationFile="@(TargetAssetsFile)" Overwrite="true" />
+    <ZipDirectory SourceDirectory="$(CerulionRootDir)Assets\Assets" DestinationFile="@(TargetAssetsFile)" Overwrite="true" />
   </Target>
 
 </Project>

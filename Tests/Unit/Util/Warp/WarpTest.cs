@@ -1,15 +1,15 @@
 using FluentAssertions;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Archives.Locator;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util;
-using Helion.Util.Configs.Impl;
-using Helion.World.Util;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Archives.Locator;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Impl;
+using Cerulion.World.Util;
 using System;
 using System.IO;
 using Xunit;
 
-namespace Helion.Tests.Unit.Util.Warp;
+namespace Cerulion.Tests.Unit.Util.Warp;
 
 public class WarpTest
 {

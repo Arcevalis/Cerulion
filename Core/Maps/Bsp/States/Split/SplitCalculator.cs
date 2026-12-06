@@ -1,13 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Helion.Geometry.Segments;
-using Helion.Geometry.Vectors;
-using Helion.Maps.Bsp.Geometry;
-using Helion.Util;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Bsp.Geometry;
+using Cerulion.Util;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Split;
+namespace Cerulion.Maps.Bsp.States.Split;
 
 public class SplitCalculator
 {

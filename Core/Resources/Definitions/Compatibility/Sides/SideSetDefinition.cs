@@ -1,6 +1,6 @@
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 
-namespace Helion.Resources.Definitions.Compatibility.Sides;
+namespace Cerulion.Resources.Definitions.Compatibility.Sides;
 
 /// <summary>
 /// Information for a change of data to a side.

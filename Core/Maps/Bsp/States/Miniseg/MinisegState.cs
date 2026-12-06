@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// The states the miniseg generator can be in.

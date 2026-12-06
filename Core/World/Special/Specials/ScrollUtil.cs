@@ -1,10 +1,10 @@
-using Helion.Geometry.Vectors;
-using Helion.Maps.Specials.ZDoom;
-using Helion.Util;
-using Helion.World.Geometry.Lines;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Util;
+using Cerulion.World.Geometry.Lines;
 using System;
 
-namespace Helion.World.Special.Specials;
+namespace Cerulion.World.Special.Specials;
 
 public struct ScrollSpeeds
 {

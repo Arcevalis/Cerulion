@@ -1,4 +1,4 @@
-﻿namespace Helion.World.Entities;
+﻿namespace Cerulion.World.Entities;
 
 // Represents a weak reference to an entity.
 // Used for handling references that can be disposed.

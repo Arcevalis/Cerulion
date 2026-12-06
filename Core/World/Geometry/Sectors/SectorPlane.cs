@@ -1,9 +1,9 @@
-using Helion.Geometry.Planes;
-using Helion.Maps.Specials;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
-using Helion.World.Static;
+using Cerulion.Geometry.Planes;
+using Cerulion.Maps.Specials;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+using Cerulion.World.Static;
 
-namespace Helion.World.Geometry.Sectors;
+namespace Cerulion.World.Geometry.Sectors;
 
 public sealed class SectorPlane : SectorSoundSource
 {

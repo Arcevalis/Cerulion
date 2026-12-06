@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Models;
-using Helion.Resources.IWad;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Models;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class MonsterCloset

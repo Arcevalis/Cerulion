@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Util.Extensions;
+namespace Cerulion.Util.Extensions;
 
 public static class IEnumerableExtensions
 {

@@ -1,10 +1,10 @@
-﻿using Helion.Geometry;
-using Helion.Render.OpenGL.Util;
+﻿using Cerulion.Geometry;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Diagnostics;
 
-namespace Helion.Render.OpenGL.Framebuffer;
+namespace Cerulion.Render.OpenGL.Framebuffer;
 
 public class GLRenderbuffer : IDisposable
 {

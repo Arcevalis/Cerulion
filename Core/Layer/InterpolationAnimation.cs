@@ -1,8 +1,8 @@
-﻿using Helion.Layer.Consoles;
-using Helion.Util;
+﻿using Cerulion.Layer.Consoles;
+using Cerulion.Util;
 using System;
 
-namespace Helion.Layer;
+namespace Cerulion.Layer;
 
 public enum InterpolationAnimationState
 {

@@ -1,11 +1,11 @@
 ﻿using FluentAssertions;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class MusInfoMap02

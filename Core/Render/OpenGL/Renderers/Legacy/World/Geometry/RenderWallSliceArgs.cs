@@ -1,9 +1,9 @@
-﻿using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Sides;
-using Helion.World.Geometry.Walls;
+﻿using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Sides;
+using Cerulion.World.Geometry.Walls;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Geometry;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry;
 
 public struct RenderWallSliceArgs
 {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Geometry.Grids;
+namespace Cerulion.Geometry.Grids;
 
 public class QuantizedGrid<T>
 {

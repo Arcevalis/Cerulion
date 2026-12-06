@@ -1,10 +1,10 @@
-﻿using Helion.Geometry.Boxes;
-using Helion.Graphics.Fonts;
-using Helion.Render.OpenGL.Util;
+﻿using Cerulion.Geometry.Boxes;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Render.OpenGL.Util;
 using OpenTK.Graphics.OpenGL;
 using System.Collections.Generic;
 
-namespace Helion.Render.OpenGL.Textures;
+namespace Cerulion.Render.OpenGL.Textures;
 
 public readonly record struct GLFontGlyph(char Char, Box2F UV);
 

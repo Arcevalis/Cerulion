@@ -1,7 +1,7 @@
 using System;
 using System.Diagnostics;
 
-namespace Helion.Util.Timing;
+namespace Cerulion.Util.Timing;
 
 /// <summary>
 /// A helper class that allows tracking of how many frames have elapsed.

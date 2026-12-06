@@ -1,16 +1,16 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
-using Helion.Resources.IWad;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
+using Cerulion.Resources.IWad;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction.Udmf;
+namespace Cerulion.Tests.Unit.GameAction.Udmf;
 
 [Collection("GameActions")]
 public class MidTex3D : IDisposable
@@ -48,8 +48,8 @@ public class MidTex3D : IDisposable
         GameActions.DestroyCreatedEntities(World);
     }
 
-    private static Helion.Graphics.Image CreateImage(int width, int height) =>
-        new((width, height), Helion.Graphics.ImageType.Argb);
+    private static Cerulion.Graphics.Image CreateImage(int width, int height) =>
+        new((width, height), Cerulion.Graphics.ImageType.Argb);
 
     [Fact(DisplayName = "Player walks on midtex")]
     public void PlayerWalksOnMidTex()
@@ -220,7 +220,7 @@ public class MidTex3D : IDisposable
     {
         GameActions.SetEntityPosition(World, Player, new Vec3D(512, -96, 192));
         Player.OnGround.Should().BeTrue();
-        GameActions.ActivateLine(World, Player, 128, Helion.World.Physics.ActivationContext.CrossLine);
+        GameActions.ActivateLine(World, Player, 128, Cerulion.World.Physics.ActivationContext.CrossLine);
         var sector = GameActions.GetSectorByTag(World, 1);
 
         GameActions.RunSectorPlaneSpecial(World, sector, () =>
@@ -237,7 +237,7 @@ public class MidTex3D : IDisposable
     {
         GameActions.SetEntityPosition(World, Player, new Vec2D(960, -96));
         Player.OnGround.Should().BeTrue();
-        GameActions.ActivateLine(World, Player, 137, Helion.World.Physics.ActivationContext.CrossLine);
+        GameActions.ActivateLine(World, Player, 137, Cerulion.World.Physics.ActivationContext.CrossLine);
         var sector = GameActions.GetSectorByTag(World, 2);
 
         GameActions.TickWorld(World, 35);
@@ -266,7 +266,7 @@ public class MidTex3D : IDisposable
         AssertZ(demons, 288, true);
         AssertZ(zombies, 416, true);
 
-        GameActions.ActivateLine(World, Player, 154, Helion.World.Physics.ActivationContext.UseLine);
+        GameActions.ActivateLine(World, Player, 154, Cerulion.World.Physics.ActivationContext.UseLine);
         sector.ActiveCeilingMove.Should().NotBeNull();
 
         GameActions.TickWorld(World, () => { return demons[0].Position.Z > 0; }, () => { });

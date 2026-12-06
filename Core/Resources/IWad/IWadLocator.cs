@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Helion.Util;
-using Helion.Util.Configs;
+using Cerulion.Util;
+using Cerulion.Util.Configs;
 
-namespace Helion.Resources.IWad;
+namespace Cerulion.Resources.IWad;
 
 public class IWadLocator
 {

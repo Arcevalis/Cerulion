@@ -1,7 +1,7 @@
 ﻿using GlmSharp;
-using Helion.Geometry.Vectors;
-using Helion.Render.OpenGL.Buffer.Array.Vertex;
-using Helion.Render.OpenGL.Shader;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
+using Cerulion.Render.OpenGL.Shader;
 using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
@@ -10,7 +10,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Vertex;
+namespace Cerulion.Render.OpenGL.Vertex;
 
 public static class Attributes
 {

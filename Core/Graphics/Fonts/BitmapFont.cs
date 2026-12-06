@@ -1,16 +1,16 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.Fonts.Definition;
-using Helion.Resources.Images;
-using Helion.Util.Extensions;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.Fonts.Definition;
+using Cerulion.Resources.Images;
+using Cerulion.Util.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Graphics.Fonts;
+namespace Cerulion.Graphics.Fonts;
 
 public static class BitmapFont
 {

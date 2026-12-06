@@ -1,7 +1,7 @@
-using Helion.Maps.Specials.ZDoom;
-using Helion.Models;
+using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Models;
 
-namespace Helion.World.Special.SectorMovement;
+namespace Cerulion.World.Special.SectorMovement;
 
 public struct CrushData
 {

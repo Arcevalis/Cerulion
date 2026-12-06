@@ -1,23 +1,23 @@
-using Helion.Audio.Sounds;
-using Helion.Maps.Shared;
-using Helion.Menus.Base;
-using Helion.Render.Common.Enums;
-using Helion.Resources.Archives.Collection;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util.Configs;
-using Helion.Util.Configs.Values;
-using Helion.Util.Consoles;
-using Helion.Window;
+using Cerulion.Audio.Sounds;
+using Cerulion.Maps.Shared;
+using Cerulion.Menus.Base;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Resources.Archives.Collection;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util.Configs;
+using Cerulion.Util.Configs.Values;
+using Cerulion.Util.Consoles;
+using Cerulion.Window;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Helion.Menus.Impl;
+namespace Cerulion.Menus.Impl;
 
 public class NewGameSkillMenu : Menu
 {
     private readonly IConfig m_config;
-    private readonly HelionConsole m_console;
+    private readonly CerulionConsole m_console;
     private readonly string? m_episode;
     private readonly List<SkillDef> m_confirmSkills = new();
     private SkillDef? m_confirmSkillLevel;
@@ -25,7 +25,7 @@ public class NewGameSkillMenu : Menu
     private const int OffsetX = 48;
     private const int PaddingY = 0;
 
-    public NewGameSkillMenu(IWindow window, IConfig config, HelionConsole console, SoundManager soundManager,
+    public NewGameSkillMenu(IWindow window, IConfig config, CerulionConsole console, SoundManager soundManager,
             ArchiveCollection archiveCollection, string? episode) :
         base(window, config, console, soundManager, archiveCollection, 6, true)
     {

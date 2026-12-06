@@ -1,8 +1,8 @@
-using Helion.Geometry;
-using Helion.Geometry.Vectors;
-using Helion.Resources;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources;
 
-namespace Helion.Render.OpenGL.Shared;
+namespace Cerulion.Render.OpenGL.Shared;
 
 /// <summary>
 /// A helper class used with calculating the area that a string would take

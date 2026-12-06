@@ -1,14 +1,14 @@
 ﻿using FluentAssertions;
-using Helion.Dehacked;
-using Helion.Resources.Definitions.Decorate.Properties.Enums;
-using Helion.Resources.IWad;
-using Helion.World;
-using Helion.World.Entities.Definition.States;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Dehacked;
+using Cerulion.Resources.Definitions.Decorate.Properties.Enums;
+using Cerulion.Resources.IWad;
+using Cerulion.World;
+using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Impl.SinglePlayer;
 using Xunit;
-using static Helion.Dehacked.DehackedDefinition;
+using static Cerulion.Dehacked.DehackedDefinition;
 
-namespace Helion.Tests.Unit.GameAction.Mbf21;
+namespace Cerulion.Tests.Unit.GameAction.Mbf21;
 
 [Collection("GameActions")]
 public class Flags

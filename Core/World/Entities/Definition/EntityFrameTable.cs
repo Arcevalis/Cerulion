@@ -1,10 +1,10 @@
-using Helion.Util;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Util;
+using Cerulion.World.Entities.Definition.States;
 using System;
 using System.Collections.Generic;
-using static Helion.Dehacked.DehackedDefinition;
+using static Cerulion.Dehacked.DehackedDefinition;
 
-namespace Helion.World.Entities.Definition;
+namespace Cerulion.World.Entities.Definition;
 
 public class EntityFrameTable
 {

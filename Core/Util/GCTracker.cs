@@ -1,9 +1,9 @@
 using System;
 using System.Globalization;
-using Helion.Util.Configs;
+using Cerulion.Util.Configs;
 using NLog;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 /// <summary>
 /// Tracks when GC events happen and logs them if the user wants.

@@ -1,7 +1,7 @@
-using Helion.Render.OpenGL.Texture.Legacy;
-using Helion.Util.Container;
+using Cerulion.Render.OpenGL.Texture.Legacy;
+using Cerulion.Util.Container;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.Hud;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
 
 public class HudDrawBufferData(GLLegacyTexture texture, GLLegacyTexture? brightmapTexture = null)
 {

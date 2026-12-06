@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics.Contracts;
 
-namespace Helion.Strings;
+namespace Cerulion.Strings;
 
 public partial class SpanString
 {

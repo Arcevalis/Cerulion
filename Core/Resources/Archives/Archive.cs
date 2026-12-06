@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Helion.Graphics.Palettes;
-using Helion.Models;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.IWad;
-using Helion.Util.Extensions;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Models;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.IWad;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Resources.Archives;
+namespace Cerulion.Resources.Archives;
 
 /// <summary>
 /// A container of entries. Intended to be the representation of a wad/pk3.

@@ -1,8 +1,8 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World.Entities.Definition;
-using Helion.World.Geometry.Sectors;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World.Entities.Definition;
+using Cerulion.World.Geometry.Sectors;
 
-namespace Helion.World.Entities.Players;
+namespace Cerulion.World.Entities.Players;
 
 public class CameraPlayer : Player
 {

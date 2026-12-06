@@ -1,7 +1,7 @@
-﻿using Helion.Util.Extensions;
+﻿using Cerulion.Util.Extensions;
 using System;
 
-namespace Helion.Resources.Definitions.Retro;
+namespace Cerulion.Resources.Definitions.Retro;
 
 public readonly struct BrightmapKey(ResourceNamespace ns, string name) : IEquatable<BrightmapKey>
 {

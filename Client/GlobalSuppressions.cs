@@ -5,5 +5,5 @@
 
 using System.Diagnostics.CodeAnalysis;
 
-[assembly: SuppressMessage("Interoperability", "CA1401:P/Invokes should not be visible", Justification = "<Pending>", Scope = "member", Target = "~M:Helion.Client.WinNative.TimeBeginPeriod(System.UInt32)~System.UInt32")]
-[assembly: SuppressMessage("Interoperability", "CA1401:P/Invokes should not be visible", Justification = "<Pending>", Scope = "member", Target = "~M:Helion.Client.WinNative.TimeEndPeriod(System.UInt32)~System.UInt32")]
+[assembly: SuppressMessage("Interoperability", "CA1401:P/Invokes should not be visible", Justification = "<Pending>", Scope = "member", Target = "~M:Cerulion.Client.WinNative.TimeBeginPeriod(System.UInt32)~System.UInt32")]
+[assembly: SuppressMessage("Interoperability", "CA1401:P/Invokes should not be visible", Justification = "<Pending>", Scope = "member", Target = "~M:Cerulion.Client.WinNative.TimeEndPeriod(System.UInt32)~System.UInt32")]

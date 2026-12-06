@@ -1,8 +1,8 @@
-using Helion.Graphics;
-using Helion.Render.OpenGL.Vertex;
+using Cerulion.Graphics;
+using Cerulion.Render.OpenGL.Vertex;
 using System.Runtime.InteropServices;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.Hud;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.Hud;
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct HudVertex

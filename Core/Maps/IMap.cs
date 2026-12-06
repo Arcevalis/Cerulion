@@ -1,13 +1,13 @@
 using System.Collections.Generic;
-using Helion.Maps.Components;
-using Helion.Maps.Components.GL;
-using Helion.Maps.Doom;
-using Helion.Maps.Hexen;
-using Helion.Maps.Udmf;
-using Helion.Resources.Archives;
-using Helion.Resources.Definitions.Compatibility;
+using Cerulion.Maps.Components;
+using Cerulion.Maps.Components.GL;
+using Cerulion.Maps.Doom;
+using Cerulion.Maps.Hexen;
+using Cerulion.Maps.Udmf;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Definitions.Compatibility;
 
-namespace Helion.Maps;
+namespace Cerulion.Maps;
 
 /// <summary>
 /// The interface for a map with map components. This can be loaded by a

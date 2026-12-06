@@ -2,7 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace Helion.Util.Bytes;
+namespace Cerulion.Util.Bytes;
 
 /// <summary>
 /// A collection of helper functions for operating on/with files.

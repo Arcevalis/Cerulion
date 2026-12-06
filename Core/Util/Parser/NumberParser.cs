@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Globalization;
 
-namespace Helion.Util.Parser;
+namespace Cerulion.Util.Parser;
 
 public static class NumberParser
 {

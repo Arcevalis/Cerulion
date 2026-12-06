@@ -1,4 +1,4 @@
-namespace Helion.Maps.Bsp.States.Split;
+namespace Cerulion.Maps.Bsp.States.Split;
 
 /// <summary>
 /// Score weights for all the negatives when splitting. A larger score

@@ -1,15 +1,15 @@
 using System;
 using System.Linq;
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Graphics.Fonts;
-using Helion.Render.Common.Enums;
-using Helion.Util;
-using Helion.Util.Container;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Graphics.Fonts;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Util;
+using Cerulion.Util.Container;
 
-namespace Helion.Render.OpenGL.Texture.Fonts;
+namespace Cerulion.Render.OpenGL.Texture.Fonts;
 
 /// <summary>
 /// A collection of render information that can be used to draw a string.

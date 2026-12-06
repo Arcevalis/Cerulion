@@ -1,7 +1,7 @@
-﻿using Helion.Geometry.Vectors;
-using Helion.World.Entities;
+﻿using Cerulion.Geometry.Vectors;
+using Cerulion.World.Entities;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 internal struct SightTraverseData
 {

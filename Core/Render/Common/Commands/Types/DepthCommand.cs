@@ -1,4 +1,4 @@
-﻿namespace Helion.Render.OpenGL.Commands.Types;
+﻿namespace Cerulion.Render.OpenGL.Commands.Types;
 
 public struct DepthCommand(bool enable)
 {

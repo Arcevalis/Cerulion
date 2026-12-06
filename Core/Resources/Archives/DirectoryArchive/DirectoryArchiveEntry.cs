@@ -1,7 +1,7 @@
-﻿using Helion.Resources.Archives.Entries;
+﻿using Cerulion.Resources.Archives.Entries;
 using System.IO;
 
-namespace Helion.Resources.Archives.Directories;
+namespace Cerulion.Resources.Archives.Directories;
 
 public class DirectoryArchiveEntry : Entry
 {

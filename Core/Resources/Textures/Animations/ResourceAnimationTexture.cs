@@ -1,6 +1,6 @@
-﻿using static Helion.Util.Assertion.Assert;
+﻿using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Resources.Textures.Animations;
+namespace Cerulion.Resources.Textures.Animations;
 
 /// <summary>
 /// An animation is composed of one or more of these.

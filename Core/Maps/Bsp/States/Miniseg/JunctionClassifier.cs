@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Helion.Maps.Bsp.Geometry;
+using Cerulion.Maps.Bsp.Geometry;
 using NLog;
-using static Helion.Util.Assertion.Assert;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Maps.Bsp.States.Miniseg;
+namespace Cerulion.Maps.Bsp.States.Miniseg;
 
 /// <summary>
 /// The main helper class which tracks all the junctions in the map and is

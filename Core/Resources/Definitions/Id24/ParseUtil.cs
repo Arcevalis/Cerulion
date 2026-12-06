@@ -1,7 +1,7 @@
-﻿using Helion.Resources.Archives.Entries;
+﻿using Cerulion.Resources.Archives.Entries;
 using System;
 
-namespace Helion.Resources.Definitions.Id24;
+namespace Cerulion.Resources.Definitions.Id24;
 
 public static class ParseUtil
 {

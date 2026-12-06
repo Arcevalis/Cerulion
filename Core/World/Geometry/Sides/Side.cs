@@ -1,17 +1,17 @@
-using Helion.Geometry.Vectors;
-using Helion.Graphics.Palettes;
-using Helion.Maps.Shared;
-using Helion.Maps.Specials;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Data;
-using Helion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
-using Helion.World.Geometry.Lines;
-using Helion.World.Geometry.Sectors;
-using Helion.World.Geometry.Walls;
-using Helion.World.Static;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics.Palettes;
+using Cerulion.Maps.Shared;
+using Cerulion.Maps.Specials;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Data;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Static;
+using Cerulion.World.Geometry.Lines;
+using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Geometry.Walls;
+using Cerulion.World.Static;
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Helion.World.Geometry.Sides;
+namespace Cerulion.World.Geometry.Sides;
 
 public record class SideColormaps(Colormap? Upper, Colormap? Middle, Colormap? Lower);
 

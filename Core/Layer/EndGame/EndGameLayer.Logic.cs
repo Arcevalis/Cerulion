@@ -1,14 +1,14 @@
-using Helion.Geometry.Vectors;
-using Helion.Resources.Definitions.Decorate.States;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.Util.Timing;
-using Helion.World.Entities;
-using Helion.World.Entities.Definition.States;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Resources.Definitions.Decorate.States;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.Util.Timing;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.States;
 using System;
 using System.Diagnostics;
 
-namespace Helion.Layer.EndGame;
+namespace Cerulion.Layer.EndGame;
 
 public partial class EndGameLayer
 {

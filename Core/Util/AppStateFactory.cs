@@ -1,8 +1,8 @@
-﻿using Helion.Util.SerializationContexts;
+﻿using Cerulion.Util.SerializationContexts;
 using System.Collections.Generic;
 using System.Text.Json.Serialization.Metadata;
 
-namespace Helion.Util;
+namespace Cerulion.Util;
 
 public interface IAppStateFactory
 {

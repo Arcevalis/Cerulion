@@ -1,6 +1,6 @@
-﻿using Helion.World.Entities.Players;
+﻿using Cerulion.World.Entities.Players;
 
-namespace Helion.World;
+namespace Cerulion.World;
 
 public readonly struct PlayerMessageEvent(Player player, DisplayMessageArgs args)
 {

@@ -1,16 +1,16 @@
 ﻿using FluentAssertions;
-using Helion.Resources.IWad;
-using Helion.Util;
-using Helion.World;
-using Helion.World.Cheats;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
+using Cerulion.Resources.IWad;
+using Cerulion.Util;
+using Cerulion.World;
+using Cerulion.World.Cheats;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
 using System;
 using Xunit;
-using static Helion.World.Entities.Definition.States.EntityActionFunctions;
+using static Cerulion.World.Entities.Definition.States.EntityActionFunctions;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 [Collection("GameActions")]
 public class EnemyState : IDisposable

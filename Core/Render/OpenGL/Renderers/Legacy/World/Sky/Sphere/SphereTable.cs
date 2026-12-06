@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Helion.Util;
-using static Helion.Util.Assertion.Assert;
+using Cerulion.Util;
+using static Cerulion.Util.Assertion.Assert;
 
-namespace Helion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
+namespace Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 
 /// <summary>
 /// A collection of all the spherical coordinates which map onto a mercator

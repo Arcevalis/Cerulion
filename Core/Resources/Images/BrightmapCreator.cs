@@ -1,5 +1,5 @@
-﻿using Helion.Graphics;
-namespace Helion.Resources.Images;
+﻿using Cerulion.Graphics;
+namespace Cerulion.Resources.Images;
 
 public static class BrightmapCreator
 {

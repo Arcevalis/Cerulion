@@ -1,6 +1,6 @@
-using Helion.Graphics;
+using Cerulion.Graphics;
 
-namespace Helion.Resources;
+namespace Cerulion.Resources;
 
 public class Texture
 {

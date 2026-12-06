@@ -1,8 +1,8 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
+using Cerulion.Geometry.Vectors;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction
+namespace Cerulion.Tests.Unit.GameAction
 {
     public partial class Inventory
     {

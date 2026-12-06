@@ -1,13 +1,13 @@
 ﻿using FluentAssertions;
-using Helion.Resources.Archives;
-using Helion.Resources.Archives.Entries;
-using Helion.Resources.Definitions.MapInfo;
-using Helion.Util.Extensions;
+using Cerulion.Resources.Archives;
+using Cerulion.Resources.Archives.Entries;
+using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util.Extensions;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace Helion.Tests.Unit.ParseMapInfo;
+namespace Cerulion.Tests.Unit.ParseMapInfo;
 
 public class MapInfoTests
 {

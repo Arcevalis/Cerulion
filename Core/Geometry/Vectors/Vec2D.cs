@@ -5,11 +5,11 @@
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Segments;
-using Helion.Util.Extensions;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Segments;
+using Cerulion.Util.Extensions;
 
-namespace Helion.Geometry.Vectors
+namespace Cerulion.Geometry.Vectors
 {
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
     public struct Vec2D(double x, double y) : IEquatable<Vec2D>

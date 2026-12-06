@@ -1,7 +1,7 @@
 ﻿
 using OpenTK.Graphics.OpenGL;
 
-namespace Helion.Render;
+namespace Cerulion.Render;
 
 public static class BindTextures
 {

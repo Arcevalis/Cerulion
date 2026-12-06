@@ -1,29 +1,29 @@
-using Helion.Geometry;
-using Helion.Geometry.Boxes;
-using Helion.Geometry.Vectors;
-using Helion.Graphics;
-using Helion.Menus;
-using Helion.Menus.Base;
-using Helion.Menus.Base.Text;
-using Helion.Menus.Impl;
-using Helion.Render.Common;
-using Helion.Render.Common.Enums;
-using Helion.Render.Common.Renderers;
-using Helion.Render.Common.Textures;
-using Helion.Strings;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.World.Save;
-using Helion.World.Util;
+using Cerulion.Geometry;
+using Cerulion.Geometry.Boxes;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
+using Cerulion.Menus;
+using Cerulion.Menus.Base;
+using Cerulion.Menus.Base.Text;
+using Cerulion.Menus.Impl;
+using Cerulion.Render.Common;
+using Cerulion.Render.Common.Enums;
+using Cerulion.Render.Common.Renderers;
+using Cerulion.Render.Common.Textures;
+using Cerulion.Strings;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Save;
+using Cerulion.World.Util;
 using System;
 using System.Collections.Generic;
-using static Helion.Render.Common.RenderDimensions;
+using static Cerulion.Render.Common.RenderDimensions;
 
-namespace Helion.Layer.Menus;
+namespace Cerulion.Layer.Menus;
 
 public partial class MenuLayer
 {
-    const string StaticMenuImageName = "HELION_STATIC_MENU_IMAGE";
+    const string StaticMenuImageName = "CERULION_STATIC_MENU_IMAGE";
     const int StaticMenuWidth = 200;
 
     private bool m_resetMouse = true;

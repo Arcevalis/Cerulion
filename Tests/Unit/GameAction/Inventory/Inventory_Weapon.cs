@@ -1,15 +1,15 @@
 ﻿using FluentAssertions;
-using Helion.Geometry.Vectors;
-using Helion.Tests.Unit.GameAction.Util;
-using Helion.Util;
-using Helion.Util.Extensions;
-using Helion.World.Entities;
-using Helion.World.Entities.Inventories;
-using Helion.World.Entities.Players;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Tests.Unit.GameAction.Util;
+using Cerulion.Util;
+using Cerulion.Util.Extensions;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Inventories;
+using Cerulion.World.Entities.Players;
 using System;
 using Xunit;
 
-namespace Helion.Tests.Unit.GameAction;
+namespace Cerulion.Tests.Unit.GameAction;
 
 public partial class Inventory
 {

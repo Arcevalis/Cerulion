@@ -1,15 +1,15 @@
 using System;
-using Helion.Audio;
-using Helion.Audio.Sounds;
-using Helion.Resources.Definitions.SoundInfo;
-using Helion.Strings;
-using Helion.Util;
-using Helion.Util.Configs.Components;
-using Helion.Util.RandomGenerators;
-using Helion.World.Entities;
-using Helion.World.Entities.Players;
+using Cerulion.Audio;
+using Cerulion.Audio.Sounds;
+using Cerulion.Resources.Definitions.SoundInfo;
+using Cerulion.Strings;
+using Cerulion.Util;
+using Cerulion.Util.Configs.Components;
+using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
 
-namespace Helion.World.Sound;
+namespace Cerulion.World.Sound;
 
 public class WorldSoundManager : SoundManager, ITickable
 {

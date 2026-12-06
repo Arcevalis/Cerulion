@@ -1,21 +1,21 @@
-﻿namespace Helion.Tests.Unit.GameLayer;
+﻿namespace Cerulion.Tests.Unit.GameLayer;
 
 using FluentAssertions;
-using Helion.Audio.Sounds;
-using Helion.Geometry.Vectors;
-using Helion.Layer;
-using Helion.Layer.Worlds;
-using Helion.Resources.IWad;
-using Helion.Tests.Unit.GameAction;
-using Helion.Util;
-using Helion.Util.Consoles;
-using Helion.Util.Container;
-using Helion.Util.Loggers;
-using Helion.Util.Timing;
-using Helion.Window.Input;
-using Helion.World.Entities.Players;
-using Helion.World.Impl.SinglePlayer;
-using Helion.World.Save;
+using Cerulion.Audio.Sounds;
+using Cerulion.Geometry.Vectors;
+using Cerulion.Layer;
+using Cerulion.Layer.Worlds;
+using Cerulion.Resources.IWad;
+using Cerulion.Tests.Unit.GameAction;
+using Cerulion.Util;
+using Cerulion.Util.Consoles;
+using Cerulion.Util.Container;
+using Cerulion.Util.Loggers;
+using Cerulion.Util.Timing;
+using Cerulion.Window.Input;
+using Cerulion.World.Entities.Players;
+using Cerulion.World.Impl.SinglePlayer;
+using Cerulion.World.Save;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -90,13 +90,13 @@ public class GameLayerInput
 
     public GameLayerInput()
     {
-        HelionLoggers.Initialize(new(), ".");
+        CerulionLoggers.Initialize(new(), ".");
         World = WorldAllocator.LoadMap("Resources/playermovement.zip", "playermovement.WAD", "MAP01", GetType().Name, WorldInit, IWadType.Doom2);
         InputManager = new InputManager();
         AnalogAdapter = new FakeAnalogAdapter();
         InputManager.AnalogAdapter = AnalogAdapter;
         MockWindow window = new(InputManager);
-        HelionConsole console = new(new DataCache(), World.Config);
+        CerulionConsole console = new(new DataCache(), World.Config);
         PathsManager = new();
         SaveGameManager saveGameManager = new(World.Config, PathsManager, World.ArchiveCollection, null);
         GameLayerManager = new(World.Config, window, console, new(), World.ArchiveCollection, PathsManager, World.SoundManager, saveGameManager, new(), 

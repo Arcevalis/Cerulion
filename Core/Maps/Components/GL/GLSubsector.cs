@@ -1,4 +1,4 @@
-namespace Helion.Maps.Components.GL;
+namespace Cerulion.Maps.Components.GL;
 
 public class GLSubsector
 {

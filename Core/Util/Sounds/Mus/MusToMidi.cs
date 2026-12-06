@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using Helion.Util.Bytes;
+using Cerulion.Util.Bytes;
 
-namespace Helion.Util.Sounds.Mus;
+namespace Cerulion.Util.Sounds.Mus;
 
 /// <summary>
 /// A helper class for converting a MUS file to MIDI.
