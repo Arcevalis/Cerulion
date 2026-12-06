@@ -1,0 +1,329 @@
+using System.Collections.Generic;
+using Cerulion.ZSharp.Ast;
+
+namespace Cerulion.ZSharp.Semantic;
+
+/// <summary>
+/// Native actor members M1 can execute. The compiler maps each one to a fixed
+/// expression, so no reflection or name lookup happens at run time.
+/// </summary>
+public enum ZSharpNativeField
+{
+    None,
+    Health,
+    Position,
+    Angle,
+    Velocity,
+    Target,
+    Owner
+}
+
+/// <summary>
+/// Native actor functions M1 can execute. The three overridable hooks are
+/// dispatched by the engine; the rest are direct calls.
+/// </summary>
+public enum ZSharpNativeMethod
+{
+    None,
+    Tick,
+    PostBeginPlay,
+    Initialize,
+    IsDead,
+    ALog
+}
+
+public abstract class ZSharpMemberInfo
+{
+    public readonly string Name;
+    public readonly ZSharpClassInfo DeclaringClass;
+    public readonly ZSharpSpan Span;
+
+    /// <summary>
+    /// The identifier a backend emits for this member. Names are unique across
+    /// the inheritance chain (they include the declaring class slot), so a
+    /// subclass field or function can never hide an inherited one by accident.
+    /// Native members leave this empty and are emitted from
+    /// <see cref="ZSharpFieldInfo.Native"/> instead.
+    /// </summary>
+    public string CodegenName { get; internal set; } = string.Empty;
+
+    protected ZSharpMemberInfo(string name, ZSharpClassInfo declaringClass, ZSharpSpan span)
+    {
+        Name = name;
+        DeclaringClass = declaringClass;
+        Span = span;
+    }
+
+    public abstract bool IsPrivateMember { get; }
+    public abstract bool IsProtectedMember { get; }
+
+    public override string ToString() => $"{DeclaringClass.Name}.{Name}";
+}
+
+public sealed class ZSharpFieldInfo : ZSharpMemberInfo
+{
+    public readonly ZSharpTypeInfo Type;
+    public readonly bool IsStatic;
+    public readonly bool IsReadOnly;
+    public readonly bool IsPrivate;
+    public readonly bool IsProtected;
+    public readonly ZSharpExpression? Initializer;
+
+    /// <summary>Storage slot inside the generated behavior class.</summary>
+    public readonly int Slot;
+
+    public readonly ZSharpNativeField Native;
+
+    public ZSharpFieldInfo(string name, ZSharpClassInfo declaringClass, ZSharpTypeInfo type, bool isStatic,
+        bool isReadOnly, bool isPrivate, bool isProtected, ZSharpExpression? initializer, int slot,
+        ZSharpNativeField native, ZSharpSpan span) : base(name, declaringClass, span)
+    {
+        Type = type;
+        IsStatic = isStatic;
+        IsReadOnly = isReadOnly;
+        IsPrivate = isPrivate;
+        IsProtected = isProtected;
+        Initializer = initializer;
+        Slot = slot;
+        Native = native;
+    }
+
+    public bool IsNative => Native != ZSharpNativeField.None;
+
+    public override bool IsPrivateMember => IsPrivate;
+    public override bool IsProtectedMember => IsProtected;
+}
+
+public sealed class ZSharpParameterInfo
+{
+    public readonly string Name;
+    public readonly ZSharpTypeInfo Type;
+    public readonly ZSharpSpan Span;
+
+    public ZSharpParameterInfo(string name, ZSharpTypeInfo type, ZSharpSpan span)
+    {
+        Name = name;
+        Type = type;
+        Span = span;
+    }
+}
+
+public sealed class ZSharpMethodInfo : ZSharpMemberInfo
+{
+    public readonly ZSharpTypeInfo ReturnType;
+    public readonly IReadOnlyList<ZSharpParameterInfo> Parameters;
+    public readonly bool IsStatic;
+    public readonly bool IsVirtual;
+    public readonly bool IsOverride;
+    public readonly bool IsFinal;
+    public readonly bool IsPrivate;
+    public readonly bool IsProtected;
+    public readonly ZSharpBlockStatement? Body;
+
+    /// <summary>Method index inside the generated behavior class.</summary>
+    public readonly int Slot;
+
+    public readonly ZSharpNativeMethod Native;
+
+    public ZSharpMethodInfo(string name, ZSharpClassInfo declaringClass, ZSharpTypeInfo returnType,
+        IReadOnlyList<ZSharpParameterInfo> parameters, bool isStatic, bool isVirtual, bool isOverride, bool isFinal,
+        bool isPrivate, bool isProtected, ZSharpBlockStatement? body, int slot, ZSharpNativeMethod native,
+        ZSharpSpan span) : base(name, declaringClass, span)
+    {
+        ReturnType = returnType;
+        Parameters = parameters;
+        IsStatic = isStatic;
+        IsVirtual = isVirtual;
+        IsOverride = isOverride;
+        IsFinal = isFinal;
+        IsPrivate = isPrivate;
+        IsProtected = isProtected;
+        Body = body;
+        Slot = slot;
+        Native = native;
+    }
+
+    public bool IsNative => Native != ZSharpNativeMethod.None;
+
+    /// <summary>A script function declared abstract has no body and is never emitted.</summary>
+    public bool IsAbstract => Body == null && !IsNative;
+
+    public override bool IsPrivateMember => IsPrivate;
+    public override bool IsProtectedMember => IsProtected;
+
+    /// <summary>
+    /// True for the three native virtuals the engine dispatches into a script
+    /// class. These are emitted with the fixed override names rather than a
+    /// generated method name.
+    /// </summary>
+    public bool IsEngineHook => Native is ZSharpNativeMethod.Tick or ZSharpNativeMethod.PostBeginPlay or
+        ZSharpNativeMethod.Initialize;
+
+    public bool MatchesSignature(ZSharpMethodInfo other)
+    {
+        if (!ReturnType.Equals(other.ReturnType) || Parameters.Count != other.Parameters.Count)
+            return false;
+
+        for (int i = 0; i < Parameters.Count; i++)
+        {
+            if (!Parameters[i].Type.Equals(other.Parameters[i].Type))
+                return false;
+        }
+
+        return true;
+    }
+}
+
+/// <summary>
+/// A script class. Native classes (<c>Object</c> and <c>Actor</c>) are built
+/// once by <see cref="ZSharpNativeClasses"/>; script classes are created per
+/// compilation unit.
+/// </summary>
+public sealed class ZSharpClassInfo
+{
+    private readonly List<ZSharpFieldInfo> m_fields = [];
+    private readonly List<ZSharpMethodInfo> m_methods = [];
+    private readonly Dictionary<string, ZSharpFieldInfo> m_fieldsByName = new(System.StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ZSharpMethodInfo> m_methodsByName = new(System.StringComparer.OrdinalIgnoreCase);
+
+    public readonly string Name;
+    public readonly ZSharpSpan Span;
+    public readonly bool IsNative;
+    public readonly int ClassIndex;
+
+    public ZSharpClassInfo? BaseClass;
+
+    /// <summary>
+    /// False when the class cannot execute, for example because it declared a
+    /// native method or extends a class that does not exist.
+    /// </summary>
+    public bool IsExecutable = true;
+
+    /// <summary>The ZScript type for this class, created once on first use.</summary>
+    public ZSharpTypeInfo Type { get; }
+
+    public ZSharpClassInfo(string name, ZSharpSpan span, ZSharpClassInfo? baseClass, bool isNative, int classIndex)
+    {
+        Name = name;
+        Span = span;
+        BaseClass = baseClass;
+        IsNative = isNative;
+        ClassIndex = classIndex;
+        Type = ZSharpTypeInfo.ForClass(this);
+    }
+
+    public IReadOnlyList<ZSharpFieldInfo> Fields => m_fields;
+    public IReadOnlyList<ZSharpMethodInfo> Methods => m_methods;
+
+    public bool TryAddField(ZSharpFieldInfo field) => m_fieldsByName.TryAdd(field.Name, field) && Add(m_fields, field);
+
+    public bool TryAddMethod(ZSharpMethodInfo method) => m_methodsByName.TryAdd(method.Name, method) && Add(m_methods, method);
+
+    private static bool Add<T>(List<T> list, T item)
+    {
+        list.Add(item);
+        return true;
+    }
+
+    public ZSharpFieldInfo? FindField(string name)
+    {
+        ZSharpClassInfo? current = this;
+        while (current != null)
+        {
+            if (current.m_fieldsByName.TryGetValue(name, out ZSharpFieldInfo? field))
+                return field;
+
+            current = current.BaseClass;
+        }
+
+        return null;
+    }
+
+    public ZSharpMethodInfo? FindMethod(string name)
+    {
+        ZSharpClassInfo? current = this;
+        while (current != null)
+        {
+            if (current.m_methodsByName.TryGetValue(name, out ZSharpMethodInfo? method))
+                return method;
+
+            current = current.BaseClass;
+        }
+
+        return null;
+    }
+
+    public ZSharpFieldInfo? FindOwnField(string name) =>
+        m_fieldsByName.TryGetValue(name, out ZSharpFieldInfo? field) ? field : null;
+
+    public ZSharpMethodInfo? FindOwnMethod(string name) =>
+        m_methodsByName.TryGetValue(name, out ZSharpMethodInfo? method) ? method : null;
+
+    public bool IsDescendantOf(ZSharpClassInfo candidate) => ZSharpConversions.IsAssignableToClass(this, candidate);
+
+    public override string ToString() => Name;
+}
+
+/// <summary>A local variable or parameter of the method currently being bound.</summary>
+public sealed class ZSharpLocalInfo
+{
+    public readonly string Name;
+    public readonly ZSharpTypeInfo Type;
+    public readonly bool IsParameter;
+    public readonly int Slot;
+    public readonly ZSharpSpan Span;
+
+    public ZSharpLocalInfo(string name, ZSharpTypeInfo type, bool isParameter, int slot, ZSharpSpan span)
+    {
+        Name = name;
+        Type = type;
+        IsParameter = isParameter;
+        Slot = slot;
+        Span = span;
+    }
+}
+
+/// <summary>Block scoped locals for one method body.</summary>
+public sealed class ZSharpScope
+{
+    private readonly List<Dictionary<string, ZSharpLocalInfo>> m_frames = [new(System.StringComparer.OrdinalIgnoreCase)];
+    private int m_nextSlot;
+
+    public void Enter() => m_frames.Add(new Dictionary<string, ZSharpLocalInfo>(System.StringComparer.OrdinalIgnoreCase));
+
+    public void Exit()
+    {
+        if (m_frames.Count > 1)
+            m_frames.RemoveAt(m_frames.Count - 1);
+    }
+
+    public bool TryLookup(string name, out ZSharpLocalInfo? local)
+    {
+        for (int i = m_frames.Count - 1; i >= 0; i--)
+        {
+            if (m_frames[i].TryGetValue(name, out local))
+                return true;
+        }
+
+        local = null;
+        return false;
+    }
+
+    /// <summary>
+    /// Declares a local in the innermost frame. Returns null when the name is
+    /// already used in that frame, which the binder reports.
+    /// </summary>
+    public ZSharpLocalInfo? Declare(string name, ZSharpTypeInfo type, bool isParameter, ZSharpSpan span)
+    {
+        Dictionary<string, ZSharpLocalInfo> frame = m_frames[^1];
+        if (frame.ContainsKey(name))
+            return null;
+
+        ZSharpLocalInfo local = new(name, type, isParameter, m_nextSlot++, span);
+        frame[name] = local;
+        return local;
+    }
+
+    /// <summary>Reserves a slot for a parameter without declaring it, used before the body is entered.</summary>
+    public int ReserveSlot() => m_nextSlot++;
+}

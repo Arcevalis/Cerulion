@@ -27,4 +27,28 @@ public static class ZSharpDiagnosticCode
     /// warning: the class still binds.
     /// </summary>
     public const string RecoveredMember = "ZS0015";
+
+    /// <summary>
+    /// A member of a function body or field did not type check. The class keeps
+    /// its actor definition but does not execute.
+    /// </summary>
+    public const string SemanticError = "ZS0016";
+
+    /// <summary>Code generation or C# compilation failed for the whole unit.</summary>
+    public const string CodeGenerationFailed = "ZS0017";
+
+    /// <summary>
+    /// Script execution is not available in this build (for example a NativeAOT
+    /// publish). Declarations still load.
+    /// </summary>
+    public const string ExecutionUnavailable = "ZS0018";
+
+    /// <summary>The script compilation cache could not be read or written; the build ran without it.</summary>
+    public const string CacheFailure = "ZS0019";
+
+    /// <summary>
+    /// A script method threw or exceeded its execution budget at run time and
+    /// the behavior was disabled.
+    /// </summary>
+    public const string RuntimeFault = "ZS0020";
 }

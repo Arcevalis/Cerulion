@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -161,6 +161,26 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+  <!--
+    Script execution needs a compiler at run time. NativeAOT (and any AOT publish)
+    cannot generate code, so the compiler is not referenced there at all and
+    Client installs no backend; ZScript declarations keep loading.
+  -->
+  <ItemGroup Condition="'$(AOT)' != 'true' AND '$(PublishAot)' != 'true'">
+    <ProjectReference Include="..\Compiler\Cerulion.ZSharp.Compiler.csproj" />
+  </ItemGroup>
+
+  <!--
+    Trimmed publishes have to keep the engine assembly intact: script code binds
+    to its members by name at run time, which the trimmer cannot see. Roslyn is
+    rooted for the same reason, since script compilation is reflection heavy.
+  -->
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
+    <TrimmerRootAssembly Include="Core" />
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis" />
+    <TrimmerRootAssembly Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
 
   <Target Name="SetPublishDir" BeforeTargets="Build">

@@ -79,6 +79,13 @@ public sealed class ZScriptClassBinder
                 continue;
             }
 
+            // Actor is the native root and has no definition of its own.
+            if (declaration.ParentName!.Equals("Actor", System.StringComparison.OrdinalIgnoreCase))
+            {
+                usable++;
+                continue;
+            }
+
             if (sink.Contains(declaration.ParentName!))
             {
                 usable++;

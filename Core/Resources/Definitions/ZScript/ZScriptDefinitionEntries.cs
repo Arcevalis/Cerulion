@@ -10,8 +10,11 @@ using Cerulion.Util.Configs.Components;
 using Cerulion.ZSharp;
 using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Binding;
+using Cerulion.ZSharp.Compilation;
 using Cerulion.ZSharp.Diagnostics;
 using Cerulion.ZSharp.Parser;
+using Cerulion.ZSharp.Runtime;
+using Cerulion.ZSharp.Semantic;
 using NLog;
 
 namespace Cerulion.Resources.Definitions.ZScript;
@@ -34,15 +37,26 @@ public sealed class ZScriptDefinitionEntries
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
 
     private readonly ArchiveCollection m_archiveCollection;
+    private readonly ConfigCompat m_config;
     private readonly List<Entry> m_entries = [];
     private readonly Dictionary<string, Archive> m_sourceArchives = new(StringComparer.OrdinalIgnoreCase);
     private readonly ZSharpDiagnosticBag m_diagnostics = new();
 
+    /// <summary>
+    /// Every source that was actually read, roots first and then each expanded
+    /// include. The compilation cache hashes exactly this list, so editing an
+    /// included file invalidates the cached assembly.
+    /// </summary>
+    private readonly List<ZSharpSourceFile> m_sources = [];
+    private readonly HashSet<string> m_sourceKeys = new(StringComparer.Ordinal);
+
     private bool m_bound;
+    private double m_compileMilliseconds;
 
     public ZScriptDefinitionEntries(ArchiveCollection archiveCollection, ConfigCompat config)
     {
         m_archiveCollection = archiveCollection;
+        m_config = config;
         Enabled = config.EnableZScript.Value;
     }
 
@@ -52,6 +66,22 @@ public sealed class ZScriptDefinitionEntries
     /// counted.
     /// </summary>
     public int ClassCount { get; private set; }
+
+    /// <summary>
+    /// The compiled script unit. <see cref="ZSharpRuntime.None"/> when the mod has
+    /// no executable code, when execution is unavailable in this build, or when
+    /// the unit failed to compile; declarations load either way.
+    /// </summary>
+    public ZSharpRuntime Runtime { get; private set; } = ZSharpRuntime.None;
+
+    /// <summary>Script classes that have a behavior that runs.</summary>
+    public int ExecutableClassCount { get; private set; }
+
+    /// <summary>
+    /// Files that make up the compilation unit: the root lumps plus every file an
+    /// <c>#include</c> expanded. The compilation cache is keyed by exactly these.
+    /// </summary>
+    public int SourceCount => m_sources.Count;
 
     public bool Enabled { get; }
 
@@ -83,35 +113,73 @@ public sealed class ZScriptDefinitionEntries
         catch (Exception e)
         {
             Log.Error(e, "ZScript: compilation failed, running without scripts");
+
+            // Diagnostics are the mod author's only clue about what went wrong, so
+            // they are reported on the failure path too.
+            ReportDiagnostics();
         }
     }
 
     private void BindCore()
     {
-        List<ZSharpSourceFile> sources = [];
         foreach (var entry in m_entries)
         {
             string? text = ReadText(entry);
             if (text == null)
                 continue;
 
-            m_sourceArchives[entry.Path.FullPath] = entry.Parent;
-            sources.Add(new ZSharpSourceFile(entry.Path.FullPath, text));
+            AddSource(entry, text);
         }
 
-        if (sources.Count == 0)
+        if (m_sources.Count == 0)
             return;
 
-        ZSharpScript script = ZSharpParser.Parse(sources, ResolveInclude, m_diagnostics);
+        // The resolver appends to m_sources while parsing, so the roots are copied
+        // out first: iterating the same list that includes grow would read the
+        // includes twice.
+        ZSharpSourceFile[] roots = [.. m_sources];
+        ZSharpScript script = ZSharpParser.Parse(roots, ResolveInclude, m_diagnostics);
 
         DecorateDefinitionSink sink = new(m_archiveCollection.Definitions.Decorate);
         int usable = new ZScriptClassBinder(m_diagnostics).TryBindAll(script.Classes, sink);
 
         ClassCount = usable;
-        Report(script, usable);
+
+        // Declarations are already in the definition store at this point, so a
+        // failure below removes script execution and nothing else.
+        try
+        {
+            ZSharpBoundTree tree = new ZSharpSemanticBinder(m_diagnostics, sink).Bind(script, m_sources);
+
+            System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
+            Runtime = Compile(tree);
+            stopwatch.Stop();
+            m_compileMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+            ExecutableClassCount = Runtime.Behaviors.Count;
+        }
+        finally
+        {
+            Report(script, usable);
+        }
+    }
+
+    private ZSharpRuntime Compile(ZSharpBoundTree tree)
+    {
+        ZSharpCompilationCache cache = new(ZSharpCompilationHost.CacheDirectory, m_config.EnableZScriptCache.Value);
+
+        return new ZSharpCompiler(ZSharpCompilationHost.Backend, cache).Compile(tree, m_diagnostics);
     }
 
     private void Report(ZSharpScript script, int usable)
+    {
+        ReportDiagnostics();
+
+        Log.Info("ZScript: {0} usable class(es), {1} executable class(es) from {2} source file(s) in {3} lump(s), version {4}, {5} error(s), {6} warning(s), {7:0.0} ms",
+            usable, ExecutableClassCount, script.Sources.Count, m_entries.Count, script.Version ?? "unspecified",
+            m_diagnostics.ErrorCount, m_diagnostics.WarningCount, m_compileMilliseconds);
+    }
+
+    private void ReportDiagnostics()
     {
         foreach (var diagnostic in m_diagnostics.Diagnostics)
         {
@@ -125,10 +193,18 @@ public sealed class ZScriptDefinitionEntries
 
         if (m_diagnostics.SuppressedCount > 0)
             Log.Error("ZScript: {0} further diagnostic(s) suppressed", m_diagnostics.SuppressedCount);
+    }
 
-        Log.Info("ZScript: {0} usable class(es) from {1} source file(s) in {2} lump(s), version {3}, {4} error(s), {5} warning(s)",
-            usable, script.Sources.Count, m_entries.Count, script.Version ?? "unspecified",
-            m_diagnostics.ErrorCount, m_diagnostics.WarningCount);
+    /// <summary>
+    /// Records a source in read order. The key is the name plus the text, because
+    /// two archives can legitimately hold different files at the same path.
+    /// </summary>
+    private void AddSource(Entry entry, string text)
+    {
+        m_sourceArchives[entry.Path.FullPath] = entry.Parent;
+
+        if (m_sourceKeys.Add($"{entry.Path.FullPath}\0{text}"))
+            m_sources.Add(new ZSharpSourceFile(entry.Path.FullPath, text));
     }
 
     private ZSharpSourceFile? ResolveInclude(string includingFile, string includePath)
@@ -164,7 +240,9 @@ public sealed class ZScriptDefinitionEntries
         if (text == null)
             return null;
 
-        m_sourceArchives[entry.Path.FullPath] = entry.Parent;
+        // An included file is part of the compilation unit, so it has to be
+        // recorded as a source for the cache key to cover it.
+        AddSource(entry, text);
         return new ZSharpSourceFile(entry.Path.FullPath, text);
     }
 

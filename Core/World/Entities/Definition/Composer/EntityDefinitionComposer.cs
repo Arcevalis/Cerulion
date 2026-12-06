@@ -6,6 +6,7 @@ using Cerulion.Resources.Definitions.Decorate;
 using Cerulion.Util;
 using Cerulion.Util.Container;
 using Cerulion.World.Entities.Inventories;
+using Cerulion.ZSharp.Runtime;
 using NLog;
 
 namespace Cerulion.World.Entities.Definition.Composer;
@@ -111,10 +112,21 @@ public class EntityDefinitionComposer
     public void Add(EntityDefinition definition)
     {
         definition.Id = m_indexTracker.Next();
+        AttachScriptBehavior(definition);
         m_definitions[definition.Name] = definition;
         if (definition.EditorId != null)
             m_editorNumToDefinition[definition.EditorId.Value] = definition;
         m_listDefinitions.Add(definition);
+    }
+
+    private void AttachScriptBehavior(EntityDefinition definition)
+    {
+        ZSharpRuntime runtime = m_archiveCollection.Definitions.ZScript.Runtime;
+        if (!runtime.HasExecution)
+            return;
+
+        if (runtime.Behaviors.TryGetValue(definition.Name, out ZSharpBehaviorInfo? info))
+            definition.ScriptBehavior = info;
     }
 
     public IList<EntityDefinition> GetEntityDefinitions() => m_listDefinitions;
@@ -237,6 +249,10 @@ public class EntityDefinitionComposer
 
         ApplyFlagsAndPropertiesFrom(definition, definitions);
         m_definitionStateApplier.Apply(m_archiveCollection.Definitions.EntityFrameTable, definition, definitions);
+
+        // A script class is a normal actor definition plus a behavior that runs
+        // its functions. Attaching here covers both direct spawns and replaces.
+        AttachScriptBehavior(definition);
 
         // TODO: Check if well formed after everything was added.
 

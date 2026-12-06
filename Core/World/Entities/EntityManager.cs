@@ -48,6 +48,15 @@ public class EntityManager : IDisposable
     private readonly LookupArray<Entity?> EntityLookup = new(1024);
     private readonly Dictionary<int, LinkableList<Entity>> TidToEntity = [];
 
+    /// <summary>
+    /// Behaviors whose <c>PostBeginPlay</c> is waiting for the map to finish
+    /// populating. ZDoom runs it after every thing exists and after its per thing
+    /// data is applied, and a script can observe health and flags that are set
+    /// after the entity is created.
+    /// </summary>
+    private readonly List<ZSharp.Runtime.ZBehavior> m_deferredPostBeginPlay = [];
+    private bool m_deferScriptPostBeginPlay;
+
     public EntityManager(IWorld world)
     {
         World = world;
@@ -228,6 +237,42 @@ public class EntityManager : IDisposable
     }
 
     public void PopulateFrom(IMap map, LevelStats levelStats)
+    {
+        m_deferScriptPostBeginPlay = true;
+        try
+        {
+            PopulateMapThings(map, levelStats);
+        }
+        finally
+        {
+            m_deferScriptPostBeginPlay = false;
+            FlushScriptPostBeginPlay();
+        }
+    }
+
+    /// <summary>
+    /// Whether a freshly spawned behavior has to wait for the map to finish
+    /// populating before <c>PostBeginPlay</c> runs.
+    /// </summary>
+    internal bool DefersScriptPostBeginPlay => m_deferScriptPostBeginPlay;
+
+    internal void DeferScriptPostBeginPlay(ZSharp.Runtime.ZBehavior behavior) => m_deferredPostBeginPlay.Add(behavior);
+
+    private void FlushScriptPostBeginPlay()
+    {
+        if (m_deferredPostBeginPlay.Count == 0)
+            return;
+
+        // Copied first so a behavior that spawns another cannot change the list
+        // while it is being run.
+        ZSharp.Runtime.ZBehavior[] pending = [.. m_deferredPostBeginPlay];
+        m_deferredPostBeginPlay.Clear();
+
+        foreach (var behavior in pending)
+            behavior.PostBeginPlay();
+    }
+
+    private void PopulateMapThings(IMap map, LevelStats levelStats)
     {
         List<Entity> relinkEntities = [];
         var things = map.GetThings();
@@ -428,6 +473,8 @@ public class EntityManager : IDisposable
 
     public void FinalizeFromWorldLoad(WorldModelPopulateResult result)
     {
+        List<Entity> restored = [];
+
         for (var entity = Head; entity != null; entity = entity.Next)
         {
             World.Link(entity);
@@ -453,12 +500,22 @@ public class EntityManager : IDisposable
 
             PostProcessEntity(entity);
             FinalizeEntity(entity, false, initSpawn: false);
+
             if (setOnGround != null)
                 entity.OnGround = setOnGround.Value;
 
             if (entity.Definition.Type == EntityType.MusicChanger)
                 MusicChangers.Add(entity);
+
+            restored.Add(entity);
         }
+
+        // Behaviors are created only after every entity is linked, registered and
+        // restored, so a field initializer that resolves Target or Owner finds the
+        // entity it names. A restored entity keeps its behavior but does not replay
+        // PostBeginPlay: the save already holds the result of spawn logic.
+        foreach (var entity in restored)
+            entity.InitializeScriptBehavior(postBeginPlay: false);
 
         // The linked list is backwards so the starts have to be reversed
         SpawnLocations.ReversePlayerStarts();
@@ -630,6 +687,10 @@ public class EntityManager : IDisposable
         }
 
         PostProcessEntity(entity);
+
+        // After PostProcessEntity so the entity resolves through its own handle,
+        // and before the map starts ticking.
+        entity.InitializeScriptBehavior(postBeginPlay: true);
     }
 
     private void PostProcessEntity(Entity entity)

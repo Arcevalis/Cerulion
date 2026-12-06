@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using Cerulion.ZSharp.Diagnostics;
+using Cerulion.ZSharp.Runtime;
+using Cerulion.ZSharp.Semantic;
+using NLog;
+
+namespace Cerulion.ZSharp.Compilation;
+
+/// <summary>
+/// Orchestrates one script compilation: cache, backend, load, and the map from
+/// class name to generated type. Every failure path returns
+/// <see cref="ZSharpRuntime.None"/> and reports once, so the map always loads.
+/// </summary>
+public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompilationCache cache)
+{
+    private const int MaxReportedErrors = 5;
+
+    private static readonly Logger Log = LogManager.GetCurrentClassLogger();
+
+    private readonly IZSharpCompilerBackend? m_backend = backend;
+    private readonly ZSharpCompilationCache m_cache = cache;
+
+    /// <summary>
+    /// Engine version, part of the cache key so an upgraded engine never loads an
+    /// assembly compiled against the old one.
+    /// </summary>
+    public static string EngineVersion =>
+        typeof(ZSharpCompiler).Assembly.GetName().Version?.ToString() ?? "0";
+
+    /// <summary>Uses the process wide configuration installed by the host.</summary>
+    public static ZSharpCompiler FromHost() => new(ZSharpCompilationHost.Backend,
+        new ZSharpCompilationCache(ZSharpCompilationHost.CacheDirectory));
+
+    public ZSharpRuntime Compile(ZSharpBoundTree tree, ZSharpDiagnosticBag diagnostics)
+    {
+        if (!tree.HasExecutableCode)
+            return ZSharpRuntime.None;
+
+        if (m_backend == null)
+        {
+            diagnostics.Warning(ZSharpDiagnosticCode.ExecutionUnavailable,
+                "Script execution is not available in this build; ZScript classes load as definitions only",
+                FirstSpan(tree));
+            return ZSharpRuntime.None;
+        }
+
+        string key = ZSharpCompilationCache.ComputeKey(tree.Sources, m_backend.Name, m_backend.Version, EngineVersion);
+
+        if (m_cache.TryRead(key, out byte[] cachedBytes, out _))
+        {
+            ZSharpRuntime? cached = TryLoad(tree, cachedBytes);
+            if (cached != null)
+                return cached;
+
+            // A cached assembly that no longer loads is worse than no cache.
+            Log.Warn("ZScript: the cached script assembly could not be loaded, recompiling");
+            m_cache.Delete(key);
+        }
+
+        ZSharpCompilationResult result;
+        try
+        {
+            result = m_backend.Compile(new ZSharpCompilationRequest(tree, AssemblyNameFor(key)));
+        }
+        catch (Exception e)
+        {
+            diagnostics.Error(ZSharpDiagnosticCode.CodeGenerationFailed,
+                $"The script compiler failed: {e.GetType().Name}: {e.Message}", FirstSpan(tree));
+            return ZSharpRuntime.None;
+        }
+
+        if (!result.Success || result.AssemblyBytes == null)
+        {
+            ReportBackendDiagnostics(tree, result, diagnostics);
+            return ZSharpRuntime.None;
+        }
+
+        m_cache.Write(key, result.AssemblyBytes, result.GeneratedSource);
+        if (m_cache.LastError != null)
+        {
+            diagnostics.Warning(ZSharpDiagnosticCode.CacheFailure, m_cache.LastError, FirstSpan(tree));
+        }
+
+        ZSharpRuntime? runtime = TryLoad(tree, result.AssemblyBytes);
+        if (runtime != null)
+        {
+            Log.Info("ZScript: compiled {0} class(es) into {1} generated type(s)", tree.Classes.Count,
+                runtime.BehaviorClassCount);
+            return runtime;
+        }
+
+        diagnostics.Error(ZSharpDiagnosticCode.CodeGenerationFailed,
+            "The generated script assembly could not be loaded; scripts will not run", FirstSpan(tree));
+        return ZSharpRuntime.None;
+    }
+
+    /// <summary>Assembly names have to be stable per source set and safe as an identifier.</summary>
+    private static string AssemblyNameFor(string key) => $"Cerulion.ZSharp.Scripts.{key[..16]}";
+
+    /// <summary>
+    /// Loads the generated assembly and resolves one type per behavior slot.
+    /// </summary>
+    /// <remarks>
+    /// Loading code at run time is inherently invisible to the trimmer: neither
+    /// the assembly nor the members script code calls can be seen from here.
+    /// Trimmed publishes therefore root the engine assembly (see Client.csproj),
+    /// and script execution is absent from AOT publishes, which cannot generate
+    /// code at all.
+    /// </remarks>
+#pragma warning disable IL2026
+    private static ZSharpRuntime? TryLoad(ZSharpBoundTree tree, byte[] assemblyBytes)
+    {
+        ZSharpScriptLoadContext? context = null;
+
+        try
+        {
+            context = new ZSharpScriptLoadContext("Cerulion.ZSharp.Scripts");
+
+            using MemoryStream stream = new(assemblyBytes, writable: false);
+            Assembly assembly = context.LoadFromStream(stream);
+
+            Dictionary<string, ZSharpBehaviorInfo> behaviors = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<int, Type> typesBySlot = [];
+
+            foreach (var boundClass in tree.Classes)
+            {
+                if (boundClass.BehaviorOwner == null)
+                    continue;
+
+                int slot = boundClass.BehaviorOwner.Slot;
+
+                if (!typesBySlot.TryGetValue(slot, out Type? behaviorType))
+                {
+                    behaviorType = assembly.GetType(ZSharpGeneratedContract.TypeName(slot), throwOnError: false);
+                    if (behaviorType == null)
+                    {
+                        throw new InvalidOperationException(
+                            $"the generated type '{ZSharpGeneratedContract.TypeName(slot)}' is missing");
+                    }
+
+                    typesBySlot[slot] = behaviorType;
+                }
+
+                behaviors[boundClass.Name] = new ZSharpBehaviorInfo(boundClass.Name, behaviorType);
+            }
+
+            return new ZSharpRuntime(context, behaviors, typesBySlot.Count);
+        }
+        catch (Exception e)
+        {
+            try
+            {
+                context?.Unload();
+            }
+            catch (Exception unloadError)
+            {
+                Log.Warn(unloadError, "ZScript: the failed script load context did not unload");
+            }
+
+            Log.Error(e, "ZScript: cannot load the generated script assembly");
+            return null;
+        }
+    }
+#pragma warning restore IL2026
+
+    private static void ReportBackendDiagnostics(ZSharpBoundTree tree, ZSharpCompilationResult result,
+        ZSharpDiagnosticBag diagnostics)
+    {
+        int reported = 0;
+
+        foreach (var diagnostic in result.Diagnostics)
+        {
+            if (diagnostic.Severity != ZSharpSeverity.Error)
+                continue;
+
+            if (reported++ >= MaxReportedErrors)
+                break;
+
+            ZSharpSpan span = diagnostic.Span.IsValid ? diagnostic.Span : FirstSpan(tree);
+            diagnostics.Error(ZSharpDiagnosticCode.CodeGenerationFailed,
+                $"Script compilation failed: {diagnostic.Code}: {diagnostic.Message}", span);
+        }
+
+        if (reported == 0)
+        {
+            diagnostics.Error(ZSharpDiagnosticCode.CodeGenerationFailed,
+                "Script compilation failed without a reported reason", FirstSpan(tree));
+        }
+    }
+
+    private static ZSharpSpan FirstSpan(ZSharpBoundTree tree)
+    {
+        foreach (var boundClass in tree.Classes)
+        {
+            if (boundClass.Info.Span.IsValid)
+                return boundClass.Info.Span;
+        }
+
+        return ZSharpSpan.None;
+    }
+}

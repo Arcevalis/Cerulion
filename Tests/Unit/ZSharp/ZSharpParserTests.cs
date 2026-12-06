@@ -142,7 +142,7 @@ public class ZSharpParserTests
         script.Classes.Should().HaveCount(1);
     }
 
-    [Fact(DisplayName = "ZScript parser skips functions and mixins but keeps the class")]
+    [Fact(DisplayName = "ZScript parser keeps fields and functions and reports native members")]
     public void SkipsUnsupportedMembers()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
@@ -156,7 +156,7 @@ public class ZSharpParserTests
                     Super.Tick();
                 }
 
-                void Attack();
+                native void Attack();
 
                 default { Health 60; }
             }
@@ -164,7 +164,14 @@ public class ZSharpParserTests
 
         diagnostics.ErrorCount.Should().Be(0);
         script.Classes[0].DefaultEntries.Should().HaveCount(1);
-        script.Classes[0].Unsupported.Should().HaveCount(3);
+
+        // The field and the function with a body are supported now; the native
+        // function is read but cannot run, so the class keeps its definition and
+        // loses only its script behavior.
+        script.Classes[0].Fields.Should().HaveCount(1);
+        script.Classes[0].Methods.Should().HaveCount(2);
+        script.Classes[0].Unsupported.Should().HaveCount(1);
+        script.Classes[0].HasUncompilableMembers.Should().BeTrue();
         script.Classes[0].HasErrors.Should().BeFalse();
     }
 

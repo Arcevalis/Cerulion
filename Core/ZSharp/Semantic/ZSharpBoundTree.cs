@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+
+namespace Cerulion.ZSharp.Semantic;
+
+public sealed class ZSharpBoundField
+{
+    public readonly ZSharpFieldInfo Field;
+    public readonly ZSharpBoundExpression? Initializer;
+
+    public ZSharpBoundField(ZSharpFieldInfo field, ZSharpBoundExpression? initializer)
+    {
+        Field = field;
+        Initializer = initializer;
+    }
+}
+
+public sealed class ZSharpBoundMethod
+{
+    public readonly ZSharpMethodInfo Method;
+    public readonly ZSharpBoundBlock Body;
+
+    public ZSharpBoundMethod(ZSharpMethodInfo method, ZSharpBoundBlock body)
+    {
+        Method = method;
+        Body = body;
+    }
+}
+
+/// <summary>
+/// One script class, ready for code generation. <see cref="Slot"/> is the index
+/// of its generated class, or -1 when the class needs no class of its own.
+/// </summary>
+public sealed class ZSharpBoundClass
+{
+    public readonly string Name;
+    public readonly ZSharpClassInfo Info;
+    public readonly List<ZSharpBoundField> Fields = [];
+    public readonly List<ZSharpBoundMethod> Methods = [];
+
+    public int Slot = -1;
+
+    /// <summary>The generated class this one derives from, or null for ZBehavior.</summary>
+    public ZSharpBoundClass? BehaviorBase;
+
+    /// <summary>The class whose generated type this class uses, or null for none.</summary>
+    public ZSharpBoundClass? BehaviorOwner;
+
+    public ZSharpBoundClass(string name, ZSharpClassInfo info)
+    {
+        Name = name;
+        Info = info;
+    }
+
+    public bool HasOwnBehavior => Slot >= 0;
+    public bool HasBehavior => BehaviorOwner != null;
+}
+
+/// <summary>
+/// The typed program: everything a backend needs, and nothing that depends on a
+/// particular backend.
+/// </summary>
+public sealed class ZSharpBoundTree
+{
+    public static readonly ZSharpBoundTree Empty = new([], []);
+
+    public readonly IReadOnlyList<ZSharpBoundClass> Classes;
+    public readonly IReadOnlyList<ZSharpSourceFile> Sources;
+
+    public ZSharpBoundTree(IReadOnlyList<ZSharpBoundClass> classes, IReadOnlyList<ZSharpSourceFile> sources)
+    {
+        Classes = classes;
+        Sources = sources;
+    }
+
+    public bool HasExecutableCode
+    {
+        get
+        {
+            foreach (var boundClass in Classes)
+            {
+                if (boundClass.HasOwnBehavior)
+                    return true;
+            }
+
+            return false;
+        }
+    }
+
+    public int BehaviorClassCount
+    {
+        get
+        {
+            int count = 0;
+            foreach (var boundClass in Classes)
+            {
+                if (boundClass.HasOwnBehavior)
+                    count++;
+            }
+
+            return count;
+        }
+    }
+}

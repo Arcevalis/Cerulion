@@ -22,6 +22,9 @@ public class ConfigCompat: ConfigElement<ConfigCompat>
     [ConfigInfo("Load ZSCRIPT lumps when a mod provides them. Disable to run a mod without its scripts.", save: false)]
     public readonly ConfigValue<bool> EnableZScript = new(true);
 
+    [ConfigInfo("Cache compiled ZScript assemblies between runs. Disable when testing script changes.", save: false)]
+    public readonly ConfigValue<bool> EnableZScriptCache = new(true);
+
     [ConfigInfo("Allow items to drop off tall ledges.", serialize: true, demo: true)]
     [OptionMenu(OptionSectionType.Compat, "Items Drop Off Ledges")]
     public readonly ConfigCompatValue AllowItemDropoff = new(CompatSetting.True);

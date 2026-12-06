@@ -40,7 +40,11 @@ public sealed class ZScriptToDecorateEmitter(ZSharpDiagnosticBag diagnostics)
         header.Append("actor ");
         header.Append(declaration.Name);
 
-        if (!string.IsNullOrEmpty(declaration.ParentName))
+        // "actor X : Actor" would make the DECORATE frontend look for a definition
+        // named Actor, which does not exist. Actor is the implicit base of every
+        // actor, so the parent is simply omitted.
+        if (!string.IsNullOrEmpty(declaration.ParentName) &&
+            !declaration.ParentName.Equals("Actor", System.StringComparison.OrdinalIgnoreCase))
         {
             header.Append(" : ");
             header.Append(declaration.ParentName);

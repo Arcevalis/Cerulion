@@ -80,7 +80,7 @@ public class ArchiveCollection : IResources, IPathResolver
     public MapInfoDefinition MapInfo => Definitions.MapInfoDefinition;
     public GameInfoDef GameInfo => Definitions.MapInfoDefinition.GameDefinition;
     public EntityFrameTable EntityFrameTable => Definitions.EntityFrameTable;
-    public EntityDefinitionComposer EntityDefinitionComposer { get; }
+    public EntityDefinitionComposer EntityDefinitionComposer { get; private set; }
     public TextureManager TextureManager { get; private set; }
     public DataCache DataCache { get; }
     public IImageRetriever ImageRetriever { get; }
@@ -292,6 +292,11 @@ public class ArchiveCollection : IResources, IPathResolver
     public void Dispose()
     {
         IsDisposed = true;
+
+        // Script behaviors live in a collectible load context; releasing it here
+        // keeps map reloads from accumulating assemblies.
+        Definitions.ZScript.Runtime?.Dispose();
+
         foreach (var archive in m_archives)
             archive.Dispose();
 
@@ -392,6 +397,11 @@ public class ArchiveCollection : IResources, IPathResolver
 
     private void ClearArchivesAndData()
     {
+        // The script load context belongs to the definitions that built it. It has
+        // to be released here, before the definitions are replaced, or every reload
+        // leaks a collectible assembly that nothing can unload.
+        Definitions.ZScript.Runtime.Dispose();
+
         foreach (var archive in m_archives)
             archive.Dispose();
         m_archives.Clear();
@@ -399,6 +409,11 @@ public class ArchiveCollection : IResources, IPathResolver
         Entries = new();
         Data = new();
         Definitions = new(this, m_config.Compatibility);
+
+        // The composer holds definitions composed against the old definition store,
+        // so it has to be rebuilt with it. A stale composer would hand out entities
+        // whose behaviors belong to the previous mod set.
+        EntityDefinitionComposer = new EntityDefinitionComposer(this);
     }
 
     private bool IsAssetsOnly() => m_archives.Count == 1 && m_archives[0].ArchiveType == ArchiveType.Assets;

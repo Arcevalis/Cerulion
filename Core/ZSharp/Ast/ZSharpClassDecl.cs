@@ -62,7 +62,18 @@ public sealed class ZSharpClassDecl
     public bool IsNative;
     public bool HasInlineStateCode;
     public bool HasErrors;
+
+    /// <summary>
+    /// Set when the class contains a member that the parser could read but the
+    /// build cannot execute, such as an inline state block or an array field.
+    /// The actor definition still loads, but the class gets no script behavior,
+    /// because a half applied class looks like an engine bug.
+    /// </summary>
+    public bool HasUncompilableMembers;
+
     public readonly List<ZSharpDefaultEntry> DefaultEntries = [];
+    public readonly List<ZSharpFieldDecl> Fields = [];
+    public readonly List<ZSharpMethodDecl> Methods = [];
     public ZSharpStatesBlock? States;
     public readonly List<ZSharpUnsupportedConstruct> Unsupported = [];
     public readonly ZSharpSpan Span;

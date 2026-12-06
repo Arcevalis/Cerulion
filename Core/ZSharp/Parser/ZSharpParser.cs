@@ -12,7 +12,7 @@ namespace Cerulion.ZSharp.Parser;
 /// Cerulion supports. Unsupported members are parsed (so the rest of the class
 /// still loads) and reported, never silently dropped.
 /// </summary>
-public sealed class ZSharpParser
+public sealed partial class ZSharpParser
 {
     private const int MaxIncludeDepth = 64;
     private const int MaxTotalCharacters = 16 * 1024 * 1024;
@@ -333,9 +333,14 @@ public sealed class ZSharpParser
             {
                 ParseEnum();
             }
-            else if (token.Kind == ZSharpTokenKind.Identifier)
+            else if (IsUnsupportedClassMember(token))
             {
                 SkipConstruct(token.Span, token.Text, declaration.Unsupported);
+                declaration.HasUncompilableMembers = true;
+            }
+            else if (token.Kind == ZSharpTokenKind.Identifier)
+            {
+                ParseMember(declaration);
             }
             else
             {
@@ -536,10 +541,24 @@ public sealed class ZSharpParser
     /// </summary>
     private bool TryEvaluateConstant(out ZSharpConstantValue? value)
     {
-        ZSharpConstantExpressionParser evaluator = new(m_reader, m_context.LookupConstant,
-            (message, span) => m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression, message, span));
+        value = null;
 
-        return evaluator.TryParse(out value);
+        if (!TryParseExpression(out ZSharpExpression? expression, out ZSharpParseError error))
+        {
+            if (error.IsValid)
+                m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression, error.Message, error.Span);
+
+            return false;
+        }
+
+        ZSharpConstantEvaluator evaluator = new(m_context.LookupConstant);
+        if (evaluator.TryEvaluate(expression!, out value, out string? evaluationError))
+            return true;
+
+        if (evaluationError != null)
+            m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression, evaluationError, expression!.Span);
+
+        return false;
     }
 
     private enum ValueParseResult
@@ -562,65 +581,71 @@ public sealed class ZSharpParser
     {
         value = null;
 
+        if (!CanStartValue())
+            return ValueParseResult.NotAValue;
+
         ZSharpToken startToken = m_reader.Current;
-        int errorsBefore = m_diagnostics.ErrorCount;
-        int suppressedBefore = m_diagnostics.SuppressedCount;
 
-        ZSharpConstantExpressionParser evaluator = new(m_reader, m_context.LookupConstant,
-            (message, span) => m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression, message, span));
+        if (!TryParseExpression(out ZSharpExpression? expression, out ZSharpParseError error))
+        {
+            // If the expression parser complained, the text is a broken
+            // expression rather than an identifier that properties such as
+            // "RenderStyle Add" accept literally. Never keep a prefix of it.
+            if (error.IsValid)
+                m_diagnostics.Error(ZSharpDiagnosticCode.UnexpectedToken, error.Message, error.Span);
 
-        int start = m_reader.Index;
-        if (evaluator.TryParse(out ZSharpConstantValue? constant))
+            return ValueParseResult.Invalid;
+        }
+
+        ZSharpConstantEvaluator evaluator = new(m_context.LookupConstant);
+        if (evaluator.TryEvaluate(expression!, out ZSharpConstantValue? constant, out string? evaluationError))
         {
             value = ConvertConstant(constant!, startToken.Span);
             return ValueParseResult.Success;
         }
 
-        m_reader.Restore(start);
-
-        // If the expression parser complained, the text is a broken expression
-        // rather than an identifier that properties such as "RenderStyle Add"
-        // accept literally. Never keep a prefix of a broken expression.
-        if (m_diagnostics.ErrorCount > errorsBefore || m_diagnostics.SuppressedCount > suppressedBefore)
-            return ValueParseResult.Invalid;
-
-        ZSharpToken token = m_reader.Current;
-        switch (token.Kind)
+        if (evaluationError != null)
         {
-            case ZSharpTokenKind.Integer:
-                m_reader.Advance();
-                value = new ZSharpValue(ZSharpValue.ValueKind.Integer, token.Text,
-                    ParseIntegerLiteral(token.Text), 0, token.Span);
-                return ValueParseResult.Success;
-            case ZSharpTokenKind.Float:
-                m_reader.Advance();
-                double.TryParse(token.Text, System.Globalization.NumberStyles.Float,
-                    System.Globalization.CultureInfo.InvariantCulture, out double real);
-                value = new ZSharpValue(ZSharpValue.ValueKind.Double, token.Text, 0, real, token.Span);
-                return ValueParseResult.Success;
-            case ZSharpTokenKind.String:
-                m_reader.Advance();
-                value = new ZSharpValue(ZSharpValue.ValueKind.String, token.Text, 0, 0, token.Span);
-                return ValueParseResult.Success;
-            case ZSharpTokenKind.Identifier:
-                m_reader.Advance();
-                value = new ZSharpValue(ZSharpValue.ValueKind.Identifier, token.Text, 0, 0, token.Span);
-                return ValueParseResult.Success;
+            m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression, evaluationError, expression!.Span);
+            return ValueParseResult.Invalid;
         }
 
-        return ValueParseResult.NotAValue;
+        // Properties also accept plain text: "RenderStyle Add",
+        // "MissileType PlasmaBall", "MyEnum.Member".
+        if (TryGetDottedName(expression!, out string? text) && text != null)
+        {
+            value = new ZSharpValue(ZSharpValue.ValueKind.Identifier, text, 0, 0, startToken.Span);
+            return ValueParseResult.Success;
+        }
+
+        m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression,
+            "Property values must be constant expressions or plain names", expression!.Span);
+        return ValueParseResult.Invalid;
     }
 
-    private static long ParseIntegerLiteral(string text)
+    /// <summary>
+    /// Flattens a plain name or a dotted enum style name such as
+    /// <c>MyEnum.Member</c> into the text a property can carry.
+    /// </summary>
+    private static bool TryGetDottedName(ZSharpExpression expression, out string? text)
     {
-        if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        switch (expression)
         {
-            return long.TryParse(text[2..], System.Globalization.NumberStyles.HexNumber,
-                System.Globalization.CultureInfo.InvariantCulture, out long hex) ? unchecked((int)hex) : 0;
+            case ZSharpNameExpression name:
+                text = name.Name;
+                return true;
+            case ZSharpMemberExpression member:
+                if (TryGetDottedName(member.Target, out string? prefix) && prefix != null)
+                {
+                    text = $"{prefix}.{member.Member}";
+                    return true;
+                }
+
+                break;
         }
 
-        return long.TryParse(text, System.Globalization.NumberStyles.Integer,
-            System.Globalization.CultureInfo.InvariantCulture, out long number) ? unchecked((int)number) : 0;
+        text = null;
+        return false;
     }
 
     private static ZSharpValue ConvertConstant(ZSharpConstantValue constant, ZSharpSpan span) => constant.Kind switch
@@ -660,7 +685,8 @@ public sealed class ZSharpParser
             {
                 ReadInlineStateCode(declaration);
             }
-            else if (token.Kind is not (ZSharpTokenKind.Identifier or ZSharpTokenKind.String))
+            else if (token.Kind is not (ZSharpTokenKind.Identifier or ZSharpTokenKind.String or
+                ZSharpTokenKind.Integer))
             {
                 m_diagnostics.Warning(ZSharpDiagnosticCode.RecoveredMember,
                     $"Unexpected {Describe(token)} in the states of '{declaration.Name}', skipped", token.Span);
@@ -715,6 +741,7 @@ public sealed class ZSharpParser
                 _ => ZSharpStateBranchType.Fail
             };
             block.Elements.Add(new ZSharpStateBranch(type, token.Span));
+            m_reader.TryConsumeSymbol(";");
             return true;
         }
 
@@ -755,6 +782,7 @@ public sealed class ZSharpParser
         }
 
         block.Elements.Add(new ZSharpStateGoto(label, parentName, offset, labelToken.Span));
+        m_reader.TryConsumeSymbol(";");
         return true;
     }
 
@@ -823,6 +851,10 @@ public sealed class ZSharpParser
 
         if (m_reader.Current.IsSymbol("{"))
             ReadInlineStateCode(declaration, frame);
+
+        // DECORATE allows a terminating semicolon after a state line, and mods
+        // written for it keep it in ZScript.
+        m_reader.TryConsumeSymbol(";");
 
         block.Elements.Add(frame);
     }

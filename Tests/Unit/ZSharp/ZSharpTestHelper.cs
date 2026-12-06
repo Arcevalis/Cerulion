@@ -8,6 +8,7 @@ using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Binding;
 using Cerulion.ZSharp.Diagnostics;
 using Cerulion.ZSharp.Parser;
+using Cerulion.ZSharp.Semantic;
 
 namespace Cerulion.Tests.Unit.ZSharp;
 
@@ -45,9 +46,32 @@ public static class ZSharpTestHelper
 
     public static ZSharpEmission Emit(ZSharpClassDecl declaration, ZSharpDiagnosticBag diagnostics) =>
         new ZScriptToDecorateEmitter(diagnostics).Emit(declaration);
-
     public static string EmitText(ZSharpClassDecl declaration, ZSharpDiagnosticBag diagnostics) =>
         Emit(declaration, diagnostics).Text;
+
+    /// <summary>
+    /// Parses and type checks <paramref name="zscript"/>.
+    /// <paramref name="knownActors"/> names the non script classes a test
+    /// pretends DECORATE already defined, such as <c>DoomImp</c>.
+    /// </summary>
+    public static ZSharpBoundTree BindSemantics(string zscript, ZSharpDiagnosticBag diagnostics,
+        params string[] knownActors)
+    {
+        ZSharpScript script = Parse(zscript, diagnostics);
+        // The sources travel with the tree: the compilation cache is keyed by
+        // their text, so an empty list would make every unit share one key.
+        return new ZSharpSemanticBinder(diagnostics, new KnownActorSink(knownActors))
+            .Bind(script, [new ZSharpSourceFile(FileName, zscript)]);
+    }
+
+    private sealed class KnownActorSink(IEnumerable<string> names) : IDefinitionSink
+    {
+        private readonly HashSet<string> m_names = new(names, StringComparer.OrdinalIgnoreCase);
+
+        public void Add(ActorDefinition definition) => m_names.Add(definition.Name);
+
+        public bool Contains(string className) => m_names.Contains(className);
+    }
 
     public static List<ActorDefinition> Bind(ZSharpClassDecl declaration, ZSharpDiagnosticBag diagnostics)
     {

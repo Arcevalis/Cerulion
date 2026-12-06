@@ -3,7 +3,12 @@
     <CerulionRootDir>$(MSBuildThisFileDirectory)</CerulionRootDir>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Tests'">
+  <!--
+    The ZSharp compiler project is the only one that references Roslyn. Roslyn is
+    not trim or AOT analyzable, and the project is never part of an AOT publish,
+    so the analyzers stay off for it (Core does the same check for Tests).
+  -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'Tests' AND '$(MSBuildProjectName)' != 'Cerulion.ZSharp.Compiler'">
     <TrimmerSingleWarn>true</TrimmerSingleWarn>  <!-- Set this to false for more detail on libraries used -->
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>

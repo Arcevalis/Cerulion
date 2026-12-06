@@ -1,0 +1,238 @@
+using System.Collections.Generic;
+
+namespace Cerulion.ZSharp.Semantic;
+
+/// <summary>
+/// A resolved expression. Every node carries its type and the symbol it
+/// resolved to, so a backend can generate code without looking anything up
+/// again.
+/// </summary>
+public abstract class ZSharpBoundExpression
+{
+    public readonly ZSharpTypeInfo Type;
+    public readonly ZSharpSpan Span;
+
+    protected ZSharpBoundExpression(ZSharpTypeInfo type, ZSharpSpan span)
+    {
+        Type = type;
+        Span = span;
+    }
+}
+
+/// <summary>A literal, including folded constants and enum members.</summary>
+public sealed class ZSharpBoundLiteral : ZSharpBoundExpression
+{
+    public readonly long Integer;
+    public readonly double Real;
+    public readonly string Text;
+    public readonly bool Boolean;
+    public readonly bool IsFloatingPoint;
+    public readonly bool IsString;
+    public readonly bool IsBoolean;
+    public readonly bool IsNull;
+
+    private ZSharpBoundLiteral(ZSharpTypeInfo type, long integer, double real, string text, bool boolean,
+        bool isFloatingPoint, bool isString, bool isBoolean, bool isNull, ZSharpSpan span) : base(type, span)
+    {
+        Integer = integer;
+        Real = real;
+        Text = text;
+        Boolean = boolean;
+        IsFloatingPoint = isFloatingPoint;
+        IsString = isString;
+        IsBoolean = isBoolean;
+        IsNull = isNull;
+    }
+
+    public static ZSharpBoundLiteral FromInteger(long value, ZSharpSpan span) =>
+        new(ZSharpTypeInfo.Int, value, value, string.Empty, value != 0, false, false, false, false, span);
+
+    public static ZSharpBoundLiteral FromDouble(double value, ZSharpSpan span) =>
+        new(ZSharpTypeInfo.Double, (long)value, value, string.Empty, value != 0, true, false, false, false, span);
+
+    public static ZSharpBoundLiteral FromString(string value, ZSharpSpan span) =>
+        new(ZSharpTypeInfo.String, 0, 0, value, false, false, true, false, false, span);
+
+    public static ZSharpBoundLiteral FromBoolean(bool value, ZSharpSpan span) =>
+        new(ZSharpTypeInfo.Bool, value ? 1 : 0, value ? 1 : 0, string.Empty, value, false, false, true, false, span);
+
+    public static ZSharpBoundLiteral FromNull(ZSharpSpan span) =>
+        new(ZSharpTypeInfo.Null, 0, 0, string.Empty, false, false, false, false, true, span);
+}
+
+public sealed class ZSharpBoundError : ZSharpBoundExpression
+{
+    public ZSharpBoundError(ZSharpSpan span) : base(ZSharpTypeInfo.Error, span)
+    {
+    }
+}
+
+public sealed class ZSharpBoundSelf : ZSharpBoundExpression
+{
+    public ZSharpBoundSelf(ZSharpTypeInfo type, ZSharpSpan span) : base(type, span)
+    {
+    }
+}
+
+public sealed class ZSharpBoundLocal : ZSharpBoundExpression
+{
+    public readonly ZSharpLocalInfo Local;
+
+    public ZSharpBoundLocal(ZSharpLocalInfo local, ZSharpSpan span) : base(local.Type, span)
+    {
+        Local = local;
+    }
+}
+
+/// <summary>
+/// A field read. <see cref="Target"/> is null for static fields; instance fields
+/// always have a target, which is <see cref="ZSharpBoundSelf"/> for an implicit
+/// <c>self</c>.
+/// </summary>
+public sealed class ZSharpBoundFieldAccess : ZSharpBoundExpression
+{
+    public readonly ZSharpFieldInfo Field;
+    public readonly ZSharpBoundExpression? Target;
+
+    public ZSharpBoundFieldAccess(ZSharpFieldInfo field, ZSharpBoundExpression? target, ZSharpSpan span)
+        : base(field.Type, span)
+    {
+        Field = field;
+        Target = target;
+    }
+}
+
+/// <summary>
+/// A method call. <see cref="IsSuperCall"/> selects the base implementation;
+/// <see cref="Target"/> is null for static methods.
+/// </summary>
+public sealed class ZSharpBoundMethodCall : ZSharpBoundExpression
+{
+    public readonly ZSharpMethodInfo Method;
+    public readonly ZSharpBoundExpression? Target;
+    public readonly IReadOnlyList<ZSharpBoundExpression> Arguments;
+    public readonly bool IsSuperCall;
+
+    public ZSharpBoundMethodCall(ZSharpMethodInfo method, ZSharpBoundExpression? target,
+        IReadOnlyList<ZSharpBoundExpression> arguments, bool isSuperCall, ZSharpSpan span)
+        : base(method.ReturnType, span)
+    {
+        Method = method;
+        Target = target;
+        Arguments = arguments;
+        IsSuperCall = isSuperCall;
+    }
+}
+
+/// <summary>
+/// A read only component or measurement of a vector, such as <c>vel.X</c>. M1
+/// exposes these as values; writing one component is not possible because the
+/// vector is a value type, so a write would be silently lost.
+/// </summary>
+public sealed class ZSharpBoundVectorMember : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Target;
+    public readonly string Member;
+
+    public ZSharpBoundVectorMember(ZSharpBoundExpression target, string member, ZSharpTypeInfo type, ZSharpSpan span)
+        : base(type, span)
+    {
+        Target = target;
+        Member = member;
+    }
+}
+
+public sealed class ZSharpBoundUnary : ZSharpBoundExpression
+{
+    public readonly string Operator;
+    public readonly ZSharpBoundExpression Operand;
+    public readonly bool Postfix;
+
+    public ZSharpBoundUnary(string @operator, ZSharpBoundExpression operand, bool postfix, ZSharpTypeInfo type,
+        ZSharpSpan span) : base(type, span)
+    {
+        Operator = @operator;
+        Operand = operand;
+        Postfix = postfix;
+    }
+}
+
+/// <summary>
+/// A binary operator. <see cref="OperandType"/> is the type the operator works
+/// on, which tells a backend whether a comparison is numeric, textual or an
+/// entity identity check.
+/// </summary>
+public sealed class ZSharpBoundBinary : ZSharpBoundExpression
+{
+    public readonly string Operator;
+    public readonly ZSharpBoundExpression Left;
+    public readonly ZSharpBoundExpression Right;
+    public readonly ZSharpTypeInfo OperandType;
+
+    public ZSharpBoundBinary(string @operator, ZSharpBoundExpression left, ZSharpBoundExpression right,
+        ZSharpTypeInfo operandType, ZSharpTypeInfo resultType, ZSharpSpan span) : base(resultType, span)
+    {
+        Operator = @operator;
+        Left = left;
+        Right = right;
+        OperandType = operandType;
+    }
+}
+
+/// <summary>
+/// Converts a value to a condition. Objects test for a valid entity reference
+/// and numbers test for non zero, which is how ZScript treats <c>if (target)</c>.
+/// </summary>
+public sealed class ZSharpBoundTruthTest : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Operand;
+
+    public ZSharpBoundTruthTest(ZSharpBoundExpression operand, ZSharpSpan span) : base(ZSharpTypeInfo.Bool, span)
+    {
+        Operand = operand;
+    }
+}
+
+public sealed class ZSharpBoundConditional : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Condition;
+    public readonly ZSharpBoundExpression WhenTrue;
+    public readonly ZSharpBoundExpression WhenFalse;
+
+    public ZSharpBoundConditional(ZSharpBoundExpression condition, ZSharpBoundExpression whenTrue,
+        ZSharpBoundExpression whenFalse, ZSharpTypeInfo type, ZSharpSpan span) : base(type, span)
+    {
+        Condition = condition;
+        WhenTrue = whenTrue;
+        WhenFalse = whenFalse;
+    }
+}
+
+/// <summary>An assignment. <see cref="Target"/> is a local or a field access.</summary>
+public sealed class ZSharpBoundAssignment : ZSharpBoundExpression
+{
+    public readonly string Operator;
+    public readonly ZSharpBoundExpression Target;
+    public readonly ZSharpBoundExpression Value;
+
+    public ZSharpBoundAssignment(string @operator, ZSharpBoundExpression target, ZSharpBoundExpression value,
+        ZSharpSpan span) : base(target.Type, span)
+    {
+        Operator = @operator;
+        Target = target;
+        Value = value;
+    }
+}
+
+public sealed class ZSharpBoundCast : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Operand;
+    public readonly ZSharpTypeInfo TargetType;
+
+    public ZSharpBoundCast(ZSharpBoundExpression operand, ZSharpTypeInfo targetType, ZSharpSpan span)
+        : base(targetType, span)
+    {
+        Operand = operand;
+        TargetType = targetType;
+    }
+}

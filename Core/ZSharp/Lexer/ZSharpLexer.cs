@@ -12,6 +12,11 @@ namespace Cerulion.ZSharp.Lexer;
 /// </summary>
 public sealed class ZSharpLexer
 {
+    private static readonly string[] TripleCharacterSymbols =
+    [
+        "<<=", ">>="
+    ];
+
     private static readonly string[] MultiCharacterSymbols =
     [
         "::", "<<", ">>", "<=", ">=", "==", "!=", "&&", "||", "..",
@@ -159,7 +164,10 @@ public sealed class ZSharpLexer
 
     private void SkipLineComment()
     {
-        while (!Done && Current != '\n')
+        // Advance treats CRLF as a single line break, so it steps over the '\n'
+        // of a Windows line ending. Stopping only on '\n' would make every comment
+        // in a CRLF file swallow the rest of the file.
+        while (!Done && Current is not ('\n' or '\r'))
             Advance();
     }
 
@@ -388,6 +396,16 @@ public sealed class ZSharpLexer
     {
         int line = m_line;
         int column = m_column;
+
+        foreach (string symbol in TripleCharacterSymbols)
+        {
+            if (Peek(0) != symbol[0] || Peek(1) != symbol[1] || Peek(2) != symbol[2])
+                continue;
+
+            Advance(3);
+            Add(ZSharpTokenKind.Symbol, symbol, SpanAt(line, column));
+            return true;
+        }
 
         foreach (string symbol in MultiCharacterSymbols)
         {

@@ -14,10 +14,11 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Renderer | `Core/Render/` | OpenGL 3.3: static geometry + dynamic reconciliation, flood-fill portals, 3D sectors, sprites, sky spheres, HUD, transitions, profiling counts. |
 | Resources | `Core/Resources/` | `Wad`/`PK3`/`DirectoryArchive`, `ArchiveCollection`, texture/flat management, definition parsers (DEHACKED, DECORATE, MAPINFO, ZMAPINFO, UMAPINFO, ANIMDEFS, gameconf, …). |
 | Maps | `Core/Maps/` | Doom/Hexen/UDMF parsing, `UdmfMapWriter`, BSP construction (bundled zdbsp-sharp), GL nodes. |
-| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, constant folding) and lowering into actor definitions. No script execution yet; see `ZSHARP.md`. |
+| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, semantic binder) and the compiled execution runtime (`ZBehavior`, `ZEntityRef`, cache). No VM; see `ZSHARP.md`. |
+| Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~1816 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~1976 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -25,7 +26,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 ## Build
 
 - Requires the .NET 10 SDK (`global.json`, roll-forward latestMinor); every project targets `net10.0`.
-- `dotnet build` at the repo root builds all four projects through `Cerulion.slnx` and regenerates `assets.pk3`.
+- `dotnet build` at the repo root builds all five projects through `Cerulion.slnx` and regenerates `assets.pk3`.
 - `Core`/`Client` Release builds set `WarningLevel=0`; use Debug to see warnings. Nullable enabled, unsafe allowed.
 - Root path property is `$(CerulionRootDir)` (`Directory.Build.targets`); use it instead of `..\` in csproj paths.
 - RID-only defines: `LINUX`/`WINDOWS`/`MACOS` exist only with `-r <rid>`; `AOT` only with `-p:AOT=true`. A plain build defines none.
@@ -47,10 +48,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 1816 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 1976 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
-| ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Pure parsing/lowering, no world, ~0.1 s. |
-| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Loads `Tests/Resources/zscript.zip` (map WAD + mod PK3). |
+| ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld}.zip`. |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -117,6 +118,8 @@ public class MyTests
 - Keep public surface small; `Core` is the engine and `Client` is a consumer of it.
 - ACS/UDMF feature support is documented in `ACS.md` / `UDMF.md`. Update them when you add support, not after.
 - ZScript support and its limits are documented in `ZSHARP.md`; diagnostics there are part of the mod-facing contract.
+- `Core/ZSharp` is the frontend plus runtime and stays compiler agnostic. Roslyn appears only in `Compiler/`, behind
+  `IZSharpCompilerBackend`; importing a Roslyn type into `Core` breaks both the seam and the AOT story.
 - **Edit files with the `edit` tool, not with `python -c`, `sed -i` or `perl -pi`.** Scripted in place rewrites bypass the
   diff a reviewer sees and have already damaged this repo twice: a Perl placeholder collision collapsed markers in 1,554
   files, and a Python paren scan appended C# after the end of a file. Use `write` only when replacing a whole file on
@@ -128,9 +131,21 @@ public class MyTests
   property/flag/state semantics have a single owner. `Definitions.ZScript.Bind()` must run before
   `EntityDefinitionComposer.LoadAllDefinitions()` or inheritance stops resolving. A class using inline state code is
   skipped whole (`ZS0005`), never partially loaded, because a half-applied class looks like an engine bug.
-- **AOT and ZScript.** NativeAOT cannot generate code at runtime, so script *execution* (planned for M1, behind the
-  `IZSharpCompilerBackend` seam) will be compiled out of AOT publishes. Declaration support exists today and needs no
-  compiler, so it works everywhere. Do not claim a runtime AOT fallback exists until M1 lands.
+- **AOT and ZScript.** A NativeAOT publish cannot generate code, so `Client` does not reference `Compiler/` there and
+  installs no backend. ZScript declarations keep loading; executable script code reports `ZS0018` and does not run. Trimmed
+  (non-AOT) publishes root the `Core` assembly, because script code calls its members by name at run time.
+- **Script behaviors are per entity and per world.** One `ZBehavior` is created after the entity is linked and registered,
+  ticks from `Entity.Tick` after the frame state machine, and is dropped in `Entity.Dispose`. A save load recreates it without
+  replaying `PostBeginPlay`, and does so after every restored entity is linked and registered. For a map-placed actor the
+  engine defers `PostBeginPlay` until `EntityManager.PopulateFrom` finishes, so a script sees its per-thing data; a runtime
+  spawn runs it immediately. The generated assembly lives in a collectible load context that `ArchiveCollection` releases
+  when its data is cleared and when it is disposed, so never cache a behavior type or instance across worlds.
+- **`ZEntityRef` never stores a world.** It keeps the world id and the entity id and resolves through `WorldStatic.World`, so
+  a static script field holding a handle cannot keep a disposed map alive. Do not add an `IWorld` field back to it.
+- **Scripts cannot hang or flood the engine.** Every behavior has a per tick work budget (a separate per thread one for
+  `static` functions, which have no instance) and every entry point catches; a fault logs `ZS0020` and that behavior goes
+  inert. Do not remove the budget checks from generated loop bodies without replacing them. `A_Log` is capped per behavior per
+  tick for the same reason.
 - **Renaming a type changes xunit's order** (see Test harness). If a rename suddenly reddens unrelated tests, suspect shared
   world state, not your rename.
 - **`assets.pk3` is generated.** It is gitignored; both `Tests` and `Client` post-build targets zip `Assets/Assets` into

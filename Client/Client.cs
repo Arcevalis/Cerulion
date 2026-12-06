@@ -28,6 +28,7 @@ using Cerulion.Util.RandomGenerators;
 using Cerulion.Util.Timing;
 using Cerulion.World;
 using Cerulion.World.Entities.Players;
+using Cerulion.ZSharp.Compilation;
 using Cerulion.World.Save;
 using NLog;
 using OpenTK.Audio.OpenAL;
@@ -750,6 +751,14 @@ public partial class Client : IDisposable, IInputManagement
         PathsManager pathsManager = new(workingDirectory, commandLineArgs.ForcePortableMode);
         CerulionLoggers.Initialize(commandLineArgs, pathsManager.UserDataFolder);
         LogAnyCommandLineErrors(commandLineArgs);
+
+#if !AOT
+        // Script execution needs a compiler at run time. A NativeAOT publish does
+        // not reference one, so it loads ZScript declarations only and reports
+        // execution as unavailable when a mod ships executable script code.
+        ZSharpCompilationHost.Install(new Cerulion.ZSharp.Compiler.RoslynZSharpCompilerBackend(),
+            Path.Combine(pathsManager.UserDataFolder, "zsharp-cache"));
+#endif
 
 #if DEBUG
         Run(commandLineArgs, pathsManager);

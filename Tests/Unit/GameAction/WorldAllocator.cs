@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+using FluentAssertions;
 using Cerulion.Audio.Impl;
 using Cerulion.Layer.Worlds;
 using Cerulion.Maps.Shared;
@@ -28,6 +28,34 @@ namespace Cerulion.Tests.Unit.GameAction;
 
 public static class WorldAllocator
 {
+    static WorldAllocator()
+    {
+        // World tests compile real ZScript, so they install the compiler the same
+        // way the game does. The cache is per test process run: a persistent one
+        // would validate old generated code whenever a codegen change forgets to
+        // bump the backend version.
+        string cacheDirectory = Path.Combine(Path.GetTempPath(), "cerulion-zsharp-test-cache-" +
+            Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+        Cerulion.ZSharp.Compilation.ZSharpCompilationHost.Install(
+            new Cerulion.ZSharp.Compiler.RoslynZSharpCompilerBackend(), cacheDirectory);
+
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => DeleteCacheDirectory(cacheDirectory);
+    }
+
+    private static void DeleteCacheDirectory(string directory)
+    {
+        try
+        {
+            if (Directory.Exists(directory))
+                Directory.Delete(directory, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Leftover scratch data is not worth failing a test run over.
+        }
+    }
+
     public static int TotalTicks;
     private static SinglePlayerWorld? StaticWorld;
     private static string LastResource = string.Empty;

@@ -564,6 +564,11 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         if (IsDisposed)
             return;
 
+        // Scripted classes run their Tick override after the state machine, the
+        // same order the engine uses for native actor code. Unscripted entities
+        // pay one null check.
+        ScriptBehavior?.Tick();
+
         if (Flags.Stealth())
         {
             if (StealthVisible || Flags.Attacking())
@@ -1223,6 +1228,10 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     {
         if (IsDisposed)
             return;
+
+        // Drop the script behavior before the id is invalidated so a running
+        // behavior cannot accidentally resolve itself during teardown.
+        DisposeScriptBehavior();
 
         // The sound has a reference back to this entity to update based on position it can't be reused until the sound is complete.
         WaitSoundDispose = AudioSource != null;

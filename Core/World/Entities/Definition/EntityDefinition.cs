@@ -5,6 +5,7 @@ using Cerulion.World.Entities.Definition.Flags;
 using Cerulion.World.Entities.Definition.Properties;
 using Cerulion.World.Entities.Definition.States;
 using Cerulion.World.Entities.Inventories;
+using Cerulion.ZSharp.Runtime;
 using static Cerulion.Util.Assertion.Assert;
 
 namespace Cerulion.World.Entities.Definition;
@@ -50,6 +51,12 @@ public class EntityDefinition
     public bool ValidForMonsterCloset;
 
     public EntityFrame? HealFrame;
+
+    /// <summary>
+    /// The script behavior for this definition, when the class came from a ZScript
+    /// unit that compiled. Null for vanilla and DECORATE definitions.
+    /// </summary>
+    internal ZSharpBehaviorInfo? ScriptBehavior;
 
     public EntityDefinition? MonsterSpeciesDefinition;
     public EntityDefinition BloodDefinition = Default;
