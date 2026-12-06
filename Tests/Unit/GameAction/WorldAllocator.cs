@@ -34,16 +34,23 @@ public static class WorldAllocator
     private static string LastFileName = string.Empty;
     private static string LastMapName = string.Empty;
     private static string LastTestKey = string.Empty;
+    private static string LastExtraFiles = string.Empty;
 
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
 
     public static SinglePlayerWorld LoadMap(string resourceZip, string fileName, string mapName, string testKey, Action<SinglePlayerWorld> onInit,
         IWadType iwadType = IWadType.Doom2, SkillLevel skillLevel = SkillLevel.Medium, Player? existingPlayer = null, WorldModel? worldModel = null,
         bool disposeExistingWorld = true, bool cacheWorld = true, bool gameConf = false,
-        Action<ArchiveCollection>? onBeforeInit = null, Config? config = null, string? dehackedPatch = null, bool sameAsPreviousMap = false)
+        Action<ArchiveCollection>? onBeforeInit = null, Config? config = null, string? dehackedPatch = null, bool sameAsPreviousMap = false,
+        IReadOnlyList<string>? extraFiles = null)
     {
-        if (disposeExistingWorld && UseExistingWorld(resourceZip, fileName, mapName, testKey, cacheWorld, out SinglePlayerWorld? existingWorld))
+        string extraFilesKey = extraFiles == null ? string.Empty : string.Join(';', extraFiles);
+
+        if (disposeExistingWorld &&
+            UseExistingWorld(resourceZip, fileName, mapName, testKey, extraFilesKey, cacheWorld, out SinglePlayerWorld? existingWorld))
+        {
             return existingWorld;
+        }
 
         // Assets.pk3 is copied from the assets project.
         File.Exists(Constants.AssetsFileName).Should().BeTrue();
@@ -52,6 +59,7 @@ public static class WorldAllocator
         LastFileName = fileName;
         LastMapName = mapName;
         LastTestKey = testKey;
+        LastExtraFiles = extraFilesKey;
 
         using ZipArchive archive = ZipFile.OpenRead(resourceZip);
         archive.ExtractToDirectory(Directory.GetCurrentDirectory(), true);
@@ -76,6 +84,8 @@ public static class WorldAllocator
         archiveCollection.ArchiveLoaded += ArchiveCollection_ArchiveLoaded;
         archiveCollection.ArchiveRead += ArchiveCollection_ArchiveRead;
         List<string> loadFiles = [fileName];
+        if (extraFiles != null)
+            loadFiles.AddRange(extraFiles);
         if (gameConf)
         {
             var (iwad, pwads) = archiveCollection.GetWadsFromGameConfs(null, loadFiles);
@@ -142,16 +152,19 @@ public static class WorldAllocator
         return config;
     }
 
-    private static bool UseExistingWorld(string resourceZip, string fileName, string mapName, string testKey, bool cacheWorld,
-        [NotNullWhen(true)] out SinglePlayerWorld? existingWorld)
+    private static bool UseExistingWorld(string resourceZip, string fileName, string mapName, string testKey,
+        string extraFilesKey, bool cacheWorld, [NotNullWhen(true)] out SinglePlayerWorld? existingWorld)
     {
         existingWorld = StaticWorld;
         if (StaticWorld == null)
             return false;
 
-        if (cacheWorld && existingWorld != null && resourceZip.EqualsIgnoreCase(LastResource) && fileName.EqualsIgnoreCase(LastFileName) &&
-            mapName.EqualsIgnoreCase(LastMapName) && testKey.EqualsIgnoreCase(LastTestKey))
+        if (cacheWorld && existingWorld != null && resourceZip.EqualsIgnoreCase(LastResource) &&
+            fileName.EqualsIgnoreCase(LastFileName) && mapName.EqualsIgnoreCase(LastMapName) &&
+            testKey.EqualsIgnoreCase(LastTestKey) && extraFilesKey.Equals(LastExtraFiles, StringComparison.OrdinalIgnoreCase))
+        {
             return true;
+        }
 
         StaticWorld.ArchiveCollection.Dispose();
         StaticWorld.Dispose();

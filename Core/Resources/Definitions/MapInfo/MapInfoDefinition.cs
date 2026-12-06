@@ -54,6 +54,8 @@ public partial class MapInfoDefinition
                 MapInfo.AddSkill(ParseSkillDef(parser));
             else if (item.Equals(ClearSkillsName, StringComparison.OrdinalIgnoreCase))
                 MapInfo.ClearSkills();
+            else if (item.Equals(DoomEdNumsName, StringComparison.OrdinalIgnoreCase))
+                ParseDoomEdNums(parser);
             else
                 ConsumeUnknownSection(parser, item);
         }

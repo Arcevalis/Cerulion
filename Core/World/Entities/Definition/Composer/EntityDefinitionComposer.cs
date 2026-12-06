@@ -132,6 +132,15 @@ public class EntityDefinitionComposer
 
     public void ChangeEntityEditorID(EntityDefinition definition, int newID)
     {
+        // Drop the previous number, otherwise the definition stays reachable
+        // by both numbers while only reporting the newest one.
+        if (definition.EditorId.HasValue && definition.EditorId.Value != newID &&
+            m_editorNumToDefinition.TryGetValue(definition.EditorId.Value, out EntityDefinition? existing) &&
+            ReferenceEquals(existing, definition))
+        {
+            m_editorNumToDefinition.Remove(definition.EditorId.Value);
+        }
+
         definition.EditorId = newID;
         m_editorNumToDefinition[newID] = definition;
     }

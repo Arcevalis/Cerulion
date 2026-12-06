@@ -44,6 +44,25 @@ public class DecorateDefinitions
             BloodColors.Add(color);
     }
 
+    /// <summary>
+    /// Parses DECORATE text from a string instead of an archive entry. Used by
+    /// the ZScript lowering, which generates DECORATE source, and by tests.
+    /// </summary>
+    public bool AddDecorateDefinitions(string path, string text)
+    {
+        var parser = new DecorateParser(path, MakeIncludeLocator());
+        if (!parser.Parse(text))
+            return false;
+
+        foreach (var def in parser.ActorDefinitions)
+            AddDefinition(def);
+
+        foreach (var color in parser.BloodColors)
+            BloodColors.Add(color);
+
+        return true;
+    }
+
     private Func<string, string?> MakeIncludeLocator()
     {
         return path =>
@@ -53,7 +72,7 @@ public class DecorateDefinitions
         };
     }
 
-    private void AddDefinition(ActorDefinition definition)
+    internal void AddDefinition(ActorDefinition definition)
     {
         m_definitions[definition.Name] = definition;
 

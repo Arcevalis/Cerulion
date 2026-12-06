@@ -370,8 +370,13 @@ public class ArchiveCollection : IResources, IPathResolver
         // This step needs to be skipped on the initial load since we are keeping the assets archive/entries.
         if (loadDefaultAssets && !IsAssetsOnly())
         {
+            // ZScript classes have to exist before definitions are composed so
+            // that inheritance through DECORATE classes resolves.
+            Definitions.ZScript.Bind();
+
             // Load all definitions - Even if a map doesn't load them there are cases where they are needed (backpack ammo etc)
-            EntityDefinitionComposer.LoadAllDefinitions();       
+            EntityDefinitionComposer.LoadAllDefinitions();
+            Definitions.MapInfoDefinition.ApplyDoomEdNums(EntityDefinitionComposer);
             if (dehackedPatch != null && !LoadDehackedPatch(dehackedPatch))
                 return false;            
             ApplyDehackedPatch();

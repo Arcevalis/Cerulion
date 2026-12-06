@@ -72,6 +72,9 @@ public class ParserException : CerulionException
 
     private static int CalculateLeftIndex(string text, int originalIndex)
     {
+        if (originalIndex >= text.Length)
+            originalIndex = text.Length - 1;
+
         int startIndex = originalIndex;
         for (; startIndex > 0; startIndex--)
         {
@@ -90,6 +93,9 @@ public class ParserException : CerulionException
 
     private static int CalculateRightNonInclusiveIndex(string text, int originalIndex)
     {
+        if (originalIndex >= text.Length)
+            originalIndex = text.Length - 1;
+
         int endIndex = originalIndex;
         for (; endIndex < text.Length; endIndex++)
         {

@@ -25,6 +25,7 @@ using Cerulion.Resources.Definitions.SoundInfo;
 using Cerulion.Resources.Definitions.StatusBar;
 using Cerulion.Resources.Definitions.Texture;
 using Cerulion.Resources.Definitions.Zdoom;
+using Cerulion.Resources.Definitions.ZScript;
 using Cerulion.Resources.IWad;
 using Cerulion.Util.Configs.Components;
 using Cerulion.Util.Container;
@@ -68,6 +69,12 @@ public class DefinitionEntries
     public readonly Id24TranslationDefinition Id24TranslationDefinition = new();
     public readonly Id24TrackInfoDefinition Id24TrackInfoDefinition = new();
 
+    /// <summary>
+    /// ZSCRIPT lumps found across the mod stack, compiled into actor
+    /// definitions before <see cref="EntityDefinitionComposer.LoadAllDefinitions"/> runs.
+    /// </summary>
+    public readonly ZScriptDefinitionEntries ZScript;
+
     /// <inheritdoc cref="Id24.GameConfDefinition"/>
     public readonly GameConfDefinition GameConfDefinition = new();
 
@@ -107,12 +114,14 @@ public class DefinitionEntries
         m_archiveCollection = archiveCollection;
         ConfigCompatibility = config;
         Decorate = new DecorateDefinitions(archiveCollection);
+        ZScript = new ZScriptDefinitionEntries(archiveCollection, config);
 
         m_entryNameToAction["ANIMATED"] = entry => BoomAnimated.Parse(entry);
         m_entryNameToAction["SWITCHES"] = entry => BoomSwitches.Parse(entry);
         m_entryNameToAction["ANIMDEFS"] = entry => ParseEntry(ParseAnimDefs, entry);
         m_entryNameToAction["COMPATIBILITY"] = entry => Compatibility.AddDefinitions(entry);
         m_entryNameToAction["DECORATE"] = entry => ParseDecorate(entry);
+        m_entryNameToAction["ZSCRIPT"] = entry => ZScript.Add(entry);
         m_entryNameToAction["FONTS"] = entry => Fonts.AddFontDefinitions(entry);
         m_entryNameToAction["SNDINFO"] = entry => ParseEntry(ParseSoundInfo, entry);
         m_entryNameToAction["LANGUAGE"] = entry => ParseEntry(ParseLanguage, entry);
@@ -288,7 +297,13 @@ public class DefinitionEntries
         m_parseLegacyMapInfo = true;
 
         bool hasBoth = archive.AnyEntryByName("DEHACKED") && archive.AnyEntryByName("DECORATE");
-        if (ConfigCompatibility.PreferDehacked.Value.ToBool() && hasBoth)
+
+        // A ZScript class can only extend a DECORATE class if DECORATE was
+        // parsed, so keep DECORATE when the archive also ships a script even
+        // though DEHACKED would normally win.
+        bool hasZScript = archive.AnyEntryByName(ZScriptDefinitionEntries.LumpName);
+
+        if (ConfigCompatibility.PreferDehacked.Value.ToBool() && hasBoth && !hasZScript)
             m_parseDecorate = false;
         else if (!ConfigCompatibility.PreferDehacked.Value.ToBool() && hasBoth)
             m_parseDehacked = false;

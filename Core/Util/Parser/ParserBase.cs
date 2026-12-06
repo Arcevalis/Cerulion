@@ -67,6 +67,23 @@ public abstract class ParserBase
     /// </returns>
     public bool Parse(string text)
     {
+        return TryParse(text, out _);
+    }
+
+    /// <summary>
+    /// Performs a full parsing on the text, returning the parser exception
+    /// instead of only logging it. This lets callers that generate text
+    /// (such as the ZScript definition lowering) report the failure at the
+    /// location in the original source that produced the generated text.
+    /// </summary>
+    /// <param name="text">The text to parse.</param>
+    /// <param name="error">The error that stopped parsing, or null when
+    /// parsing succeeded or failed for a reason without a position.</param>
+    /// <returns>See <see cref="Parse(string)"/>.</returns>
+    public bool TryParse(string text, out ParserException? error)
+    {
+        error = null;
+
         try
         {
             Tokens = Tokenizer.Read(text);
@@ -83,11 +100,13 @@ public abstract class ParserBase
 
             ParserException exception = new ParserException(Tokens.Last(), "Text ended too early when parsing");
             HandleParserException(exception, text);
+            error = exception;
             return false;
         }
         catch (ParserException e)
         {
             HandleParserException(e, text);
+            error = e;
             return false;
         }
         catch (AssertionException)
@@ -411,6 +430,12 @@ public abstract class ParserBase
             }
         }
 
+        if (Peek(TokenType.Minus))
+        {
+            Consume(TokenType.Minus);
+            return -ConsumeInteger();
+        }
+
         Token token = Tokens[CurrentTokenIndex];
         throw new ParserException(token, $"Expected a number, got a '{token.Type}' instead (which was \"{token.Text}\")");
     }
@@ -448,6 +473,12 @@ public abstract class ParserBase
     {
         if (PeekFloat() && NumberParser.TryParseDouble(Tokens[CurrentTokenIndex++].Text, out double number))
             return number;
+
+        if (Peek(TokenType.Minus))
+        {
+            Consume(TokenType.Minus);
+            return -ConsumeFloat();
+        }
 
         Token token = Tokens[CurrentTokenIndex];
         throw new ParserException(token, $"Expected a decimal number, got a '{token.Type}' instead (which was \"{token.Text}\")");
@@ -549,14 +580,14 @@ public abstract class ParserBase
     /// </returns>
     protected int? ConsumeIfInt()
     {
-        if (!PeekInteger())
+        if (!PeekSignedInteger())
             return null;
         return ConsumeSignedInteger();
     }
 
     protected double? ConsumeIfFloat()
     {
-        if (!PeekFloat())
+        if (!PeekSignedFloat())
             return null;
         return ConsumeSignedFloat();
     }

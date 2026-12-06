@@ -14,9 +14,10 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Renderer | `Core/Render/` | OpenGL 3.3: static geometry + dynamic reconciliation, flood-fill portals, 3D sectors, sprites, sky spheres, HUD, transitions, profiling counts. |
 | Resources | `Core/Resources/` | `Wad`/`PK3`/`DirectoryArchive`, `ArchiveCollection`, texture/flat management, definition parsers (DEHACKED, DECORATE, MAPINFO, ZMAPINFO, UMAPINFO, ANIMDEFS, gameconf, …). |
 | Maps | `Core/Maps/` | Doom/Hexen/UDMF parsing, `UdmfMapWriter`, BSP construction (bundled zdbsp-sharp), GL nodes. |
+| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, constant folding) and lowering into actor definitions. No script execution yet; see `ZSHARP.md`. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~1745 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~1816 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -46,8 +47,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 1745 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 1816 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
+| ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Pure parsing/lowering, no world, ~0.1 s. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Loads `Tests/Resources/zscript.zip` (map WAD + mod PK3). |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -113,9 +116,21 @@ public class MyTests
 - Engine logic in `Core`, presentation/IO in `Client`. If a test needs it, it belongs in `Core`.
 - Keep public surface small; `Core` is the engine and `Client` is a consumer of it.
 - ACS/UDMF feature support is documented in `ACS.md` / `UDMF.md`. Update them when you add support, not after.
+- ZScript support and its limits are documented in `ZSHARP.md`; diagnostics there are part of the mod-facing contract.
+- **Edit files with the `edit` tool, not with `python -c`, `sed -i` or `perl -pi`.** Scripted in place rewrites bypass the
+  diff a reviewer sees and have already damaged this repo twice: a Perl placeholder collision collapsed markers in 1,554
+  files, and a Python paren scan appended C# after the end of a file. Use `write` only when replacing a whole file on
+  purpose, and read the file back after any bulk change.
 
 ## Gotchas
 
+- **ZScript binds through DECORATE.** `ZSharp` lowers classes to DECORATE text and hands them to `DecorateParser`, so
+  property/flag/state semantics have a single owner. `Definitions.ZScript.Bind()` must run before
+  `EntityDefinitionComposer.LoadAllDefinitions()` or inheritance stops resolving. A class using inline state code is
+  skipped whole (`ZS0005`), never partially loaded, because a half-applied class looks like an engine bug.
+- **AOT and ZScript.** NativeAOT cannot generate code at runtime, so script *execution* (planned for M1, behind the
+  `IZSharpCompilerBackend` seam) will be compiled out of AOT publishes. Declaration support exists today and needs no
+  compiler, so it works everywhere. Do not claim a runtime AOT fallback exists until M1 lands.
 - **Renaming a type changes xunit's order** (see Test harness). If a rename suddenly reddens unrelated tests, suspect shared
   world state, not your rename.
 - **`assets.pk3` is generated.** It is gitignored; both `Tests` and `Client` post-build targets zip `Assets/Assets` into
