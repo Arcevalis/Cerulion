@@ -15,7 +15,21 @@ public enum ZSharpNativeField
     Angle,
     Velocity,
     Target,
-    Owner
+    Owner,
+    Radius,
+    Height,
+    Scale,
+    FloorZ,
+    CeilingZ,
+    Solid,
+    Shootable,
+    Invisible,
+    Dropped,
+    Special,
+    IsMonster,
+
+    /// <summary>The <c>Thing</c> of a <c>WorldEvent</c>, which is not an entity field.</summary>
+    WorldEventThing
 }
 
 /// <summary>
@@ -29,7 +43,21 @@ public enum ZSharpNativeMethod
     PostBeginPlay,
     Initialize,
     IsDead,
-    ALog
+    ALog,
+    SetSize,
+    GiveInventory,
+    TakeInventory,
+    SetOrigin,
+    Spawn,
+    Destroy,
+    ThinkerIteratorCreate,
+    ThinkerIteratorNext,
+
+    /// <summary>The inventory effect hook, dispatched once per tic for a held item.</summary>
+    DoEffect,
+
+    /// <summary>The teardown hook, dispatched before the entity id is invalidated.</summary>
+    OnDestroy
 }
 
 public abstract class ZSharpMemberInfo
@@ -46,6 +74,12 @@ public abstract class ZSharpMemberInfo
     /// <see cref="ZSharpFieldInfo.Native"/> instead.
     /// </summary>
     public string CodegenName { get; internal set; } = string.Empty;
+
+    /// <summary>
+    /// The generated class a member belongs to, or empty for a native member.
+    /// Cross object access uses it to name the behavior type it has to reach.
+    /// </summary>
+    public string CodegenOwner { get; internal set; } = string.Empty;
 
     protected ZSharpMemberInfo(string name, ZSharpClassInfo declaringClass, ZSharpSpan span)
     {
@@ -100,11 +134,20 @@ public sealed class ZSharpParameterInfo
     public readonly ZSharpTypeInfo Type;
     public readonly ZSharpSpan Span;
 
-    public ZSharpParameterInfo(string name, ZSharpTypeInfo type, ZSharpSpan span)
+    /// <summary>
+    /// The value a call may leave out. Null means the argument is required.
+    /// Only compile time constants are allowed, which is the same rule ZDoom
+    /// applies, so a default never has to be evaluated at run time.
+    /// </summary>
+    public readonly ZSharpConstantValue? Default;
+
+    public ZSharpParameterInfo(string name, ZSharpTypeInfo type, ZSharpSpan span,
+        ZSharpConstantValue? defaultValue = null)
     {
         Name = name;
         Type = type;
         Span = span;
+        Default = defaultValue;
     }
 }
 
@@ -125,10 +168,16 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
 
     public readonly ZSharpNativeMethod Native;
 
+    /// <summary>
+    /// A DECORATE action function name, for the zero argument actions a script
+    /// can call directly. Null for every other member.
+    /// </summary>
+    public readonly string? NativeAction;
+
     public ZSharpMethodInfo(string name, ZSharpClassInfo declaringClass, ZSharpTypeInfo returnType,
         IReadOnlyList<ZSharpParameterInfo> parameters, bool isStatic, bool isVirtual, bool isOverride, bool isFinal,
         bool isPrivate, bool isProtected, ZSharpBlockStatement? body, int slot, ZSharpNativeMethod native,
-        ZSharpSpan span) : base(name, declaringClass, span)
+        ZSharpSpan span, string? nativeAction = null) : base(name, declaringClass, span)
     {
         ReturnType = returnType;
         Parameters = parameters;
@@ -141,9 +190,10 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
         Body = body;
         Slot = slot;
         Native = native;
+        NativeAction = nativeAction;
     }
 
-    public bool IsNative => Native != ZSharpNativeMethod.None;
+    public bool IsNative => Native != ZSharpNativeMethod.None || NativeAction != null;
 
     /// <summary>A script function declared abstract has no body and is never emitted.</summary>
     public bool IsAbstract => Body == null && !IsNative;
@@ -157,7 +207,7 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
     /// generated method name.
     /// </summary>
     public bool IsEngineHook => Native is ZSharpNativeMethod.Tick or ZSharpNativeMethod.PostBeginPlay or
-        ZSharpNativeMethod.Initialize;
+        ZSharpNativeMethod.Initialize or ZSharpNativeMethod.DoEffect or ZSharpNativeMethod.OnDestroy;
 
     public bool MatchesSignature(ZSharpMethodInfo other)
     {
@@ -191,6 +241,13 @@ public sealed class ZSharpClassInfo
     public readonly bool IsNative;
     public readonly int ClassIndex;
 
+    /// <summary>
+    /// The CLR type generated code uses for a value of this class. Null means the
+    /// entity handle type, which is what every actor class maps to; a non actor
+    /// native class such as <c>WorldEvent</c> names its own runtime type.
+    /// </summary>
+    public readonly string? ClrName;
+
     public ZSharpClassInfo? BaseClass;
 
     /// <summary>
@@ -202,13 +259,15 @@ public sealed class ZSharpClassInfo
     /// <summary>The ZScript type for this class, created once on first use.</summary>
     public ZSharpTypeInfo Type { get; }
 
-    public ZSharpClassInfo(string name, ZSharpSpan span, ZSharpClassInfo? baseClass, bool isNative, int classIndex)
+    public ZSharpClassInfo(string name, ZSharpSpan span, ZSharpClassInfo? baseClass, bool isNative, int classIndex,
+        string? clrName = null)
     {
         Name = name;
         Span = span;
         BaseClass = baseClass;
         IsNative = isNative;
         ClassIndex = classIndex;
+        ClrName = clrName;
         Type = ZSharpTypeInfo.ForClass(this);
     }
 

@@ -9,6 +9,7 @@ using Cerulion.Maps.Specials.ZDoom;
 using Cerulion.Resources.Definitions.MapInfo;
 using Cerulion.Util;
 using Cerulion.Util.Configs.Components;
+using Cerulion.Util.Profiling;
 using Cerulion.Util.RandomGenerators;
 using Cerulion.World.Entities.Actions;
 using Cerulion.World.Entities.Inventories;
@@ -2329,10 +2330,22 @@ public static class EntityActionFunctions
     private static void A_ZSharpStateCode(Entity entity)
     {
         FrameArgs args = entity.FrameState.Frame.Args;
-        if (args.Values.Count == 0)
+        if (args.Values.Count == 0 || entity.ScriptBehavior == null)
             return;
 
-        entity.ScriptBehavior?.RunStateCode(args.GetInt(0));
+        // State code is script work done by the frame state machine, so it is
+        // charged to the same timer as the Tick override.
+        ProfilerStopwatch scriptTime = entity.World.Profiler.World.TickScript;
+        scriptTime.Start();
+
+        try
+        {
+            entity.ScriptBehavior.RunStateCode(args.GetInt(0));
+        }
+        finally
+        {
+            scriptTime.Stop();
+        }
     }
 
     private static void A_SetSolid(Entity entity)

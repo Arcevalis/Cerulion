@@ -4,6 +4,7 @@ using Cerulion.Resources.Definitions.Decorate.Parser;
 using Cerulion.Util.Parser;
 using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Diagnostics;
+using Cerulion.ZSharp.Semantic;
 
 namespace Cerulion.ZSharp.Binding;
 
@@ -23,10 +24,22 @@ public sealed class ZScriptClassBinder
         m_emitter = new ZScriptToDecorateEmitter(diagnostics);
     }
 
-    public bool TryBind(ZSharpClassDecl declaration, IDefinitionSink sink)
+    public bool TryBind(ZSharpClassDecl declaration, IDefinitionSink sink) =>
+        TryBind(declaration, sink, null);
+
+    private bool TryBind(ZSharpClassDecl declaration, IDefinitionSink sink, HashSet<string>? handlerClasses)
     {
         if (declaration.HasErrors)
             return false;
+
+        // A world event handler is not an actor: it has no definition to lower, it
+        // is instantiated by the world and subscribed to engine events instead. A
+        // subclass of a handler is one too, wherever it is declared.
+        if (ZSharpNativeClasses.IsEventHandlerParent(declaration.ParentName) ||
+            (handlerClasses != null && handlerClasses.Contains(declaration.Name)))
+        {
+            return false;
+        }
 
         ZSharpEmission emission = m_emitter.Emit(declaration);
         DecorateParser parser = new(declaration.Span.FileName, _ => null);
@@ -63,10 +76,11 @@ public sealed class ZScriptClassBinder
     public int TryBindAll(IReadOnlyList<ZSharpClassDecl> declarations, IDefinitionSink sink)
     {
         List<ZSharpClassDecl> bound = [];
+        HashSet<string> handlerClasses = HandlerDerivedClasses(declarations);
 
         foreach (var declaration in declarations)
         {
-            if (TryBind(declaration, sink))
+            if (TryBind(declaration, sink, handlerClasses))
                 bound.Add(declaration);
         }
 
@@ -98,5 +112,45 @@ public sealed class ZScriptClassBinder
         }
 
         return usable;
+    }
+
+    /// <summary>
+    /// The classes whose ancestor chain ends in <c>EventHandler</c>. They are not
+    /// lowered to actor definitions, so a subclass of a handler must be skipped
+    /// too: lowering it would register an actor definition whose parent does not
+    /// exist and warn about an unknown parent.
+    /// </summary>
+    private static HashSet<string> HandlerDerivedClasses(IReadOnlyList<ZSharpClassDecl> declarations)
+    {
+        Dictionary<string, string?> parents = new(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var declaration in declarations)
+            parents[declaration.Name] = declaration.ParentName;
+
+        HashSet<string> derived = new(System.StringComparer.OrdinalIgnoreCase);
+        foreach (var declaration in declarations)
+        {
+            string? current = declaration.ParentName;
+
+            // A malformed unit can contain an inheritance cycle; the source is not
+            // a valid tree then, but the walk still has to end.
+            for (int guard = 0; current != null && guard < 256; guard++)
+            {
+                if (ZSharpNativeClasses.IsEventHandlerParent(current))
+                {
+                    derived.Add(declaration.Name);
+                    break;
+                }
+
+                if (!parents.TryGetValue(current, out string? parent) || parent == null ||
+                    parent.Equals(current, System.StringComparison.OrdinalIgnoreCase))
+                {
+                    break;
+                }
+
+                current = parent;
+            }
+        }
+
+        return derived;
     }
 }

@@ -177,19 +177,36 @@ public sealed partial class ZSharpParser
                 return null;
             }
 
-            // "String names[] = {...}" is an array local. M1 cannot execute that,
-            // but the statement has to be skipped without wrecking the body.
+            // "String names[] = {...}" is a fixed size array local. The brackets
+            // carry no size in ZScript; the initializer list is the length.
+            bool isArray = false;
             if (m_reader.Current.IsSymbol("["))
             {
-                m_diagnostics.Error(ZSharpDiagnosticCode.SemanticError,
-                    $"Array local '{name}' is not supported yet; class will load but not execute", nameToken.Span);
-                SkipToStatementEnd();
-                return null;
+                m_reader.Advance();
+                if (!ExpectSymbol("]"))
+                {
+                    SkipToStatementEnd();
+                    return null;
+                }
+
+                if (type == null)
+                {
+                    m_diagnostics.Error(ZSharpDiagnosticCode.SemanticError,
+                        $"Array local '{name}' needs an element type", nameToken.Span);
+                    SkipToStatementEnd();
+                    return null;
+                }
+
+                isArray = true;
             }
 
             ZSharpExpression? initializer = null;
             if (m_reader.TryConsumeSymbol("="))
-                initializer = ParseExpressionOrReport("a value after '='");
+            {
+                initializer = isArray
+                    ? ParseArrayInitializer()
+                    : ParseExpressionOrReport("a value after '='");
+            }
 
             if (initializer == null && type == null)
             {
@@ -199,7 +216,7 @@ public sealed partial class ZSharpParser
                 return null;
             }
 
-            declarations.Add(new ZSharpLocalDeclarationStatement(type, name, initializer, startToken.Span));
+            declarations.Add(new ZSharpLocalDeclarationStatement(type, name, initializer, startToken.Span, isArray));
 
             // "int a = 0, b = 1;" declares several locals. A let has no list form.
             if (type == null || !m_reader.TryConsumeSymbol(","))
@@ -214,6 +231,40 @@ public sealed partial class ZSharpParser
         }
 
         return declarations.Count == 1 ? declarations[0] : new ZSharpBlockStatement(declarations, startToken.Span);
+    }
+
+    /// <summary>
+    /// The <c>{ a, b, c }</c> initializer of an array local. A trailing comma is
+    /// allowed, which is how mods format a long list.
+    /// </summary>
+    private ZSharpArrayInitializerExpression ParseArrayInitializer()
+    {
+        ZSharpToken start = m_reader.Current;
+        if (!ExpectSymbol("{"))
+        {
+            SkipToStatementEnd();
+            return new ZSharpArrayInitializerExpression([], start.Span);
+        }
+
+        List<ZSharpExpression> elements = [];
+
+        while (!m_reader.Current.IsSymbol("}") && m_reader.Current.Kind != ZSharpTokenKind.EndOfFile)
+        {
+            ZSharpExpression? element = ParseExpressionOrReport("an array element");
+            if (element != null)
+                elements.Add(element);
+
+            if (!m_reader.TryConsumeSymbol(","))
+                break;
+        }
+
+        if (!ExpectSymbol("}"))
+        {
+            SkipToStatementEnd();
+            return new ZSharpArrayInitializerExpression(elements, start.Span);
+        }
+
+        return new ZSharpArrayInitializerExpression(elements, start.Span);
     }
 
     private ZSharpIfStatement? ParseIfStatement()

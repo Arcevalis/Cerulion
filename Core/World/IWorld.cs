@@ -15,6 +15,7 @@ using Cerulion.Resources.Definitions.MapInfo;
 using Cerulion.Util;
 using Cerulion.Util.Configs;
 using Cerulion.Util.Container;
+using Cerulion.Util.Profiling;
 using Cerulion.Util.RandomGenerators;
 using Cerulion.World.Blockmap;
 using Cerulion.World.Bsp;
@@ -95,6 +96,12 @@ public interface IWorld : IDisposable
     PhysicsManager PhysicsManager { get; }
     EntityManager EntityManager { get; }
     WorldSoundManager SoundManager { get; }
+
+    /// <summary>
+    /// Timers for the current frame. The script runtime measures its tick cost
+    /// into this so the in-client profiler can show it next to the native tick.
+    /// </summary>
+    Profiler Profiler { get; }
     BlockmapTraverser BlockmapTraverser { get; }
     BlockMap Blockmap { get; }
     BlockMap RenderBlockmap { get; }

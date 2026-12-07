@@ -234,8 +234,8 @@ public class ZSharpMemberParserTests
         declaration.States.Should().NotBeNull();
     }
 
-    [Fact(DisplayName = "A class with inline state code is still skipped as a whole")]
-    public void InlineStateCodeStillSkipsClass()
+    [Fact(DisplayName = "A class with inline state code parses and keeps the block")]
+    public void InlineStateCodeParses()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         var declaration = ZSharpTestHelper.ParseSingleClass("""
@@ -246,8 +246,9 @@ public class ZSharpMemberParserTests
             }
             """, diagnostics);
 
-        declaration.HasErrors.Should().BeTrue();
-        diagnostics.Diagnostics.Should().Contain(x => x.Code == ZSharpDiagnosticCode.InlineStateCode);
+        declaration.HasErrors.Should().BeFalse();
+        declaration.StateCodeCount.Should().Be(1);
+        diagnostics.Diagnostics.Should().NotContain(x => x.Code == ZSharpDiagnosticCode.InlineStateCode);
     }
 
     [Fact(DisplayName = "A field initializer may call a function")]

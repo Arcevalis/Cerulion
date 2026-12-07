@@ -81,7 +81,14 @@ public sealed class ZSharpStateFrame : ZSharpStateElement
 
     public readonly List<string> FrameProperties = [];
     public ZSharpActionCall? Action;
-    public bool HasCodeBlock;
+
+    /// <summary>
+    /// The code block attached to this frame, run when the frame is entered.
+    /// <see cref="CodeIndex"/> is assigned by the parser and is the ordinal the
+    /// generated behavior dispatches on.
+    /// </summary>
+    public ZSharpBlockStatement? Code;
+    public int CodeIndex = -1;
 
     public ZSharpStateFrame(string sprite, string frames, string tics, ZSharpActionCall? action, ZSharpSpan span) : base(span)
     {

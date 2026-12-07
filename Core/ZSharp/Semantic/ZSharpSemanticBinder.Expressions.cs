@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cerulion.Resources.Definitions.CVarInfo;
 using Cerulion.ZSharp.Ast;
 
 namespace Cerulion.ZSharp.Semantic;
@@ -22,6 +23,12 @@ public sealed partial class ZSharpSemanticBinder
                     return ErrorExpression(self.Span);
                 }
 
+                if (ZSharpNativeClasses.IsEventHandlerClass(selfClass))
+                {
+                    SemanticError("'self' has no meaning in an event handler class", self.Span);
+                    return ErrorExpression(self.Span);
+                }
+
                 return new ZSharpBoundSelf(selfClass.Type, self.Span);
             case ZSharpSuperExpression super:
                 SemanticError("'super' can only be used to call an inherited function", super.Span);
@@ -33,8 +40,7 @@ public sealed partial class ZSharpSemanticBinder
             case ZSharpCallExpression call:
                 return BindCall(call, scope, selfClass, inStatic);
             case ZSharpIndexExpression index:
-                SemanticError("Arrays are not supported yet", index.Span);
-                return ErrorExpression(index.Span);
+                return BindIndex(index, scope, selfClass, inStatic);
             case ZSharpUnaryExpression unary:
                 return BindUnary(unary, scope, selfClass, inStatic);
             case ZSharpBinaryExpression binary:
@@ -45,10 +51,38 @@ public sealed partial class ZSharpSemanticBinder
                 return BindAssignment(assignment, scope, selfClass, inStatic);
             case ZSharpCastExpression cast:
                 return BindCast(cast, scope, selfClass, inStatic);
+            case ZSharpIsExpression isExpression:
+                return BindIs(isExpression, scope, selfClass, inStatic);
         }
 
         SemanticError("Unsupported expression", expression.Span);
         return ErrorExpression(expression.Span);
+    }
+
+    private ZSharpBoundExpression BindIndex(ZSharpIndexExpression index, ZSharpScope scope,
+        ZSharpClassInfo selfClass, bool inStatic)
+    {
+        ZSharpBoundExpression target = BindExpression(index.Target, scope, selfClass, inStatic);
+        if (target.Type.IsError)
+            return target;
+
+        if (!target.Type.IsArray)
+        {
+            SemanticError($"'{target.Type.DisplayName}' cannot be indexed", index.Target.Span);
+            return ErrorExpression(index.Span);
+        }
+
+        ZSharpBoundExpression boundIndex = BindExpression(index.Index, scope, selfClass, inStatic);
+        if (boundIndex.Type.IsError)
+            return boundIndex;
+
+        if (boundIndex.Type.Kind is not (ZSharpTypeKind.Int or ZSharpTypeKind.Uint))
+        {
+            SemanticError($"An array index must be an integer, not '{boundIndex.Type.DisplayName}'", index.Index.Span);
+            return ErrorExpression(index.Span);
+        }
+
+        return new ZSharpBoundIndex(target, boundIndex, index.Span);
     }
 
     private static ZSharpBoundLiteral BindLiteral(ZSharpLiteralExpression literal) => literal.Kind switch
@@ -69,6 +103,11 @@ public sealed partial class ZSharpSemanticBinder
         if (m_script.ConstantLookup.TryGetValue(name.Name, out ZSharpConstantValue? constant) && constant != null)
             return LiteralFromConstant(constant, name.Span);
 
+        // ZScript spawn flags. Runtime spawns have no replacement pass, so the
+        // value only has to be accepted and passed through.
+        if (name.Name.Equals("NO_REPLACE", System.StringComparison.OrdinalIgnoreCase))
+            return ZSharpBoundLiteral.FromInteger(1, name.Span);
+
         ZSharpFieldInfo? field = selfClass.FindField(name.Name);
         if (field != null)
             return BindFieldAccess(field, null, selfClass, inStatic, name.Span);
@@ -86,9 +125,23 @@ public sealed partial class ZSharpSemanticBinder
             return ErrorExpression(name.Span);
         }
 
+        // A CVARINFO declaration makes the name a global the script can read and
+        // write. A field of the same name above wins, which matches how ZDoom
+        // resolves a member before a global.
+        if (m_cvars != null && m_cvars.TryGetValue(name.Name, out CVarInfo? cvar))
+            return new ZSharpBoundCVar(cvar.Name, CVarType(cvar.Type), name.Span);
+
         SemanticError($"Unknown name '{name.Name}'", name.Span);
         return ErrorExpression(name.Span);
     }
+
+    private static ZSharpTypeInfo CVarType(CVarValueType type) => type switch
+    {
+        CVarValueType.Int => ZSharpTypeInfo.Int,
+        CVarValueType.Float => ZSharpTypeInfo.Double,
+        CVarValueType.Bool => ZSharpTypeInfo.Bool,
+        _ => ZSharpTypeInfo.String
+    };
 
     private ZSharpBoundExpression BindFieldAccess(ZSharpFieldInfo field, ZSharpBoundExpression? target,
         ZSharpClassInfo selfClass, bool inStatic, ZSharpSpan span)
@@ -99,26 +152,26 @@ public sealed partial class ZSharpSemanticBinder
             return ErrorExpression(span);
         }
 
+        // A script field lives on the class that declares it, so the reference
+        // only works if that class compiles.
+        RecordCrossClassReference(field.DeclaringClass, span);
+
         if (field.IsStatic)
             return new ZSharpBoundFieldAccess(field, null, span);
 
-        if (inStatic)
+        // A bare field name means the implicit self, which a static function does
+        // not have. An explicit object expression is fine, exactly as in ZScript:
+        // a static helper can read a parameter's field.
+        if (inStatic && target == null)
         {
             SemanticError($"Instance field '{field.Name}' cannot be used in a static function", span);
             return ErrorExpression(span);
         }
 
-        // M1 gives each entity one behavior instance and generates script fields
-        // as its instance fields, so a script field reached through another object
-        // would quietly read or write this entity's field. Native fields are fine:
-        // they go through the entity handle.
-        if (!field.DeclaringClass.IsNative && target is not (null or ZSharpBoundSelf))
-        {
-            SemanticError(
-                $"Reading or writing the script field '{field.Name}' through another object is not supported", span);
-            return ErrorExpression(span);
-        }
-
+        // Every entity gets its own behavior instance, so a script field read or
+        // written through another object resolves to that object's behavior at run
+        // time. The generated code casts the target's behavior to the declaring
+        // class, which is why the declaration's generated owner travels with it.
         return new ZSharpBoundFieldAccess(field, target ?? new ZSharpBoundSelf(selfClass.Type, span), span);
     }
 
@@ -131,6 +184,13 @@ public sealed partial class ZSharpSemanticBinder
             enumValue != null)
         {
             return LiteralFromConstant(enumValue, member.Span);
+        }
+
+        // Level is a global object in ZScript, not a type or a local.
+        if (member.Target is ZSharpNameExpression { Name: var levelName } &&
+            levelName.Equals("Level", System.StringComparison.OrdinalIgnoreCase))
+        {
+            return BindLevelValue(member.Member, member.Span);
         }
 
         ZSharpBoundExpression target = BindExpression(member.Target, scope, selfClass, inStatic);
@@ -178,7 +238,9 @@ public sealed partial class ZSharpSemanticBinder
             return ErrorExpression(span);
         }
 
-        return new ZSharpBoundVectorMember(target, member, type, span);
+        bool assignable = member is "X" or "Y" or "Z" &&
+                          target is ZSharpBoundFieldAccess { Field.Native: ZSharpNativeField.Scale };
+        return new ZSharpBoundVectorMember(target, member, type, span, assignable);
     }
 
     private ZSharpBoundExpression BindCall(ZSharpCallExpression call, ZSharpScope scope, ZSharpClassInfo selfClass,
@@ -233,6 +295,24 @@ public sealed partial class ZSharpSemanticBinder
     private ZSharpBoundExpression BindMemberCall(ZSharpMemberExpression member, ZSharpCallExpression call,
         ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
     {
+        // Console is a static engine class, and Printf is its only member.
+        if (member.Target is ZSharpNameExpression { Name: var consoleName } &&
+            consoleName.Equals("Console", System.StringComparison.OrdinalIgnoreCase) &&
+            member.Member.Equals("Printf", System.StringComparison.OrdinalIgnoreCase))
+        {
+            return BindConsolePrintf(call, scope, selfClass, inStatic);
+        }
+
+        // A static function called through a class name: RadiusDebug.Enable(mo)
+        // or ThinkerIterator.Create("Actor").
+        if (member.Target is ZSharpNameExpression staticTarget)
+        {
+            ZSharpBoundExpression? staticCall =
+                TryBindStaticCall(staticTarget.Name, member, call, scope, selfClass, inStatic);
+            if (staticCall != null)
+                return staticCall;
+        }
+
         ZSharpBoundExpression target = BindExpression(member.Target, scope, selfClass, inStatic);
         if (target.Type.IsError)
             return target;
@@ -256,15 +336,21 @@ public sealed partial class ZSharpSemanticBinder
             return ErrorExpression(call.Span);
         }
 
-        // M1 calls the behavior's own instance function. Calling a script function
-        // on another object would silently run it against this entity instead.
-        if (!method.IsStatic && !method.DeclaringClass.IsNative && target is not ZSharpBoundSelf)
+        // An engine hook drives the entity that owns the behavior; running one on
+        // another actor would silently tick the caller instead, so it is rejected
+        // rather than lowered to something that does not mean what it says.
+        if (IsEngineHook(method.Native) && member.Target is not ZSharpSelfExpression)
         {
-            SemanticError(
-                $"Calling the script function '{member.Member}' on another object is not supported", member.Span);
+            SemanticError($"The engine hook '{method.Name}' cannot be called on another object", member.Span);
             return ErrorExpression(call.Span);
         }
 
+        // A script function lives on the class that declares it, so the reference
+        // only works if that class compiles.
+        RecordCrossClassReference(method.DeclaringClass, member.Span);
+
+        // A script function reached through another object runs on that object's
+        // behavior, which the generated code resolves from the target's entity.
         List<ZSharpBoundExpression>? arguments = BindArguments(method, call.Arguments, scope, selfClass, inStatic);
         if (arguments == null)
             return ErrorExpression(call.Span);
@@ -356,12 +442,25 @@ public sealed partial class ZSharpSemanticBinder
     private List<ZSharpBoundExpression>? BindArguments(ZSharpMethodInfo method,
         List<ZSharpExpression> arguments, ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
     {
-        if (arguments.Count != method.Parameters.Count)
+        if (arguments.Count > method.Parameters.Count)
         {
             SemanticError(
-                $"Function '{method.Name}' expects {method.Parameters.Count} argument(s) but was given {arguments.Count}",
+                $"Function '{method.Name}' expects at most {method.Parameters.Count} argument(s) but was given {arguments.Count}",
                 SpanOf(arguments, method));
             return null;
+        }
+
+        // Every parameter a call leaves out has to have a compile time default,
+        // otherwise the call is simply short.
+        for (int i = arguments.Count; i < method.Parameters.Count; i++)
+        {
+            if (method.Parameters[i].Default == null)
+            {
+                SemanticError(
+                    $"Function '{method.Name}' expects {method.Parameters.Count} argument(s) but was given {arguments.Count}",
+                    SpanOf(arguments, method));
+                return null;
+            }
         }
 
         List<ZSharpBoundExpression> bound = [];
@@ -384,11 +483,39 @@ public sealed partial class ZSharpSemanticBinder
             bound.Add(argument);
         }
 
+        // Omitted arguments come from the declaration's default, which was
+        // folded to a constant when the method was declared.
+        for (int i = arguments.Count; i < method.Parameters.Count; i++)
+        {
+            ZSharpParameterInfo parameter = method.Parameters[i];
+            ZSharpBoundExpression argument = LiteralFromConstant(parameter.Default!, parameter.Span);
+            if (!ZSharpConversions.CanImplicitlyConvert(argument.Type, parameter.Type))
+            {
+                SemanticError(
+                    $"The default value of parameter '{parameter.Name}' of '{method.Name}' is '{argument.Type.DisplayName}' but the parameter is '{parameter.Type.DisplayName}'",
+                    parameter.Span);
+            }
+            else
+            {
+                argument = Coerce(argument, parameter.Type, parameter.Span);
+            }
+
+            bound.Add(argument);
+        }
+
         return bound;
     }
 
     private static ZSharpSpan SpanOf(List<ZSharpExpression> arguments, ZSharpMethodInfo method) =>
         arguments.Count > 0 ? arguments[0].Span : method.Span;
+
+    /// <summary>
+    /// The natives that are engine hooks driven per entity rather than actions a
+    /// script may run on a handle. <c>IsDead</c> is a property read and excluded.
+    /// </summary>
+    private static bool IsEngineHook(ZSharpNativeMethod native) => native is
+        ZSharpNativeMethod.Tick or ZSharpNativeMethod.PostBeginPlay or ZSharpNativeMethod.Initialize or
+        ZSharpNativeMethod.DoEffect or ZSharpNativeMethod.OnDestroy;
 
     private ZSharpBoundExpression BindUnary(ZSharpUnaryExpression unary, ZSharpScope scope, ZSharpClassInfo selfClass,
         bool inStatic)
@@ -714,10 +841,18 @@ public sealed partial class ZSharpSemanticBinder
                     return null;
 
                 return fieldAccess;
+            case ZSharpBoundVectorMember { IsAssignable: true } vectorMember:
+                return vectorMember;
+            case ZSharpBoundIndex { Target: ZSharpBoundLocal } index:
+                // An array is a reference type, so writing an element goes through
+                // its indexer and never replaces the local itself.
+                return index;
+            case ZSharpBoundCVar:
+                return bound;
             case ZSharpBoundError:
                 return null;
             default:
-                SemanticError("Only a variable or a field can be assigned to", span);
+                SemanticError("Only a variable, a field or an array element can be assigned to", span);
                 return null;
         }
     }
@@ -760,6 +895,123 @@ public sealed partial class ZSharpSemanticBinder
             return expression;
 
         return target.IsNumeric ? new ZSharpBoundCast(expression, target, span) : expression;
+    }
+
+    private ZSharpBoundExpression? TryBindStaticCall(string typeName, ZSharpMemberExpression member,
+        ZSharpCallExpression call, ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
+    {
+        ZSharpClassInfo? classInfo = null;
+        if (m_classes.TryGetValue(typeName, out ZSharpClassInfo? scriptClass))
+            classInfo = scriptClass;
+        else if (ZSharpNativeClasses.Resolve(typeName) is { IsClass: true } nativeType)
+            classInfo = nativeType.Class;
+
+        if (classInfo == null)
+            return null;
+
+        ZSharpMethodInfo? method = classInfo.FindMethod(member.Member);
+        if (method == null)
+        {
+            SemanticError($"Class '{typeName}' has no function '{member.Member}'", member.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        if (!method.IsStatic)
+        {
+            SemanticError($"Function '{member.Member}' is not static; call it on an object", member.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        List<ZSharpBoundExpression>? arguments = BindArguments(method, call.Arguments, scope, selfClass, inStatic);
+        if (arguments == null)
+            return ErrorExpression(call.Span);
+
+        // A static member of another script class is generated on that class, so
+        // it is only reachable when the class compiles.
+        RecordCrossClassReference(method.DeclaringClass, member.Span);
+
+        return new ZSharpBoundMethodCall(method, null, arguments, isSuperCall: false, call.Span);
+    }
+
+    private ZSharpBoundExpression BindConsolePrintf(ZSharpCallExpression call, ZSharpScope scope,
+        ZSharpClassInfo selfClass, bool inStatic)
+    {
+        if (call.Arguments.Count == 0)
+        {
+            SemanticError("Console.Printf needs a format string", call.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        ZSharpBoundExpression format = BindExpression(call.Arguments[0], scope, selfClass, inStatic);
+        if (format.Type.IsError)
+            return format;
+
+        if (!ZSharpConversions.CanImplicitlyConvert(format.Type, ZSharpTypeInfo.String))
+        {
+            SemanticError(
+                $"Console.Printf expects a string format but got '{format.Type.DisplayName}'", call.Arguments[0].Span);
+            return ErrorExpression(call.Span);
+        }
+
+        format = Coerce(format, ZSharpTypeInfo.String, call.Arguments[0].Span);
+
+        List<ZSharpBoundExpression> arguments = [];
+        for (int i = 1; i < call.Arguments.Count; i++)
+        {
+            ZSharpBoundExpression argument = BindExpression(call.Arguments[i], scope, selfClass, inStatic);
+            if (argument.Type.IsError)
+                return argument;
+
+            arguments.Add(argument);
+        }
+
+        return new ZSharpBoundPrintf(format, arguments, call.Span);
+    }
+
+    private ZSharpBoundExpression BindLevelValue(string member, ZSharpSpan span)
+    {
+        (ZSharpTypeInfo? type, string? name) = member.ToLowerInvariant() switch
+        {
+            "pixelstretch" => (ZSharpTypeInfo.Double, "PixelStretch"),
+            "totaltime" => (ZSharpTypeInfo.Int, "TotalTime"),
+            "time" => (ZSharpTypeInfo.Int, "Time"),
+            "mapname" => (ZSharpTypeInfo.String, "MapName"),
+            _ => (null, null)
+        };
+
+        if (type == null || name == null)
+        {
+            SemanticError($"Level has no member '{member}'", span);
+            return ErrorExpression(span);
+        }
+
+        return new ZSharpBoundLevelValue(name, type, span);
+    }
+
+    private ZSharpBoundExpression BindIs(ZSharpIsExpression isExpression, ZSharpScope scope,
+        ZSharpClassInfo selfClass, bool inStatic)
+    {
+        ZSharpBoundExpression operand = BindExpression(isExpression.Operand, scope, selfClass, inStatic);
+        if (operand.Type.IsError)
+            return operand;
+
+        if (!operand.Type.IsClass && !operand.Type.IsNull)
+        {
+            SemanticError($"'is' checks a class, but the value is '{operand.Type.DisplayName}'", isExpression.Span);
+            return ErrorExpression(isExpression.Span);
+        }
+
+        string className = isExpression.ClassName;
+        bool known = m_classes.ContainsKey(className) ||
+                     (m_definitions != null && m_definitions.Contains(className)) ||
+                     ZSharpNativeClasses.IsNativeClassName(className);
+        if (!known)
+        {
+            SemanticError($"Unknown class '{className}' in an 'is' check", isExpression.Span);
+            return ErrorExpression(isExpression.Span);
+        }
+
+        return new ZSharpBoundIs(operand, className, isExpression.Span);
     }
 
     private ZSharpBoundExpression BindCast(ZSharpCastExpression cast, ZSharpScope scope, ZSharpClassInfo selfClass,

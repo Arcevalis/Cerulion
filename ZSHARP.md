@@ -9,17 +9,19 @@ way `ACS.md` and `UDMF.md` are kept current.
 
 ## Status
 
-**Milestone M1.** Classes, `default`, `states`, `const`, `enum`, `version` and `#include` load as before.
-On top of that, a class can now declare fields and functions, type check them, and run `Tick` and
-`PostBeginPlay` against a small native `Actor` surface. Script code that uses anything outside that
-surface is reported and the class keeps its actor definition but does not execute.
+**Milestone M2.** Declarations still load through DECORATE, and executable script code is compiled to C# and
+run per entity or per world. On top of M1, a class can now use inline state code, the tier 1 `Actor` and
+`EventHandler` surface, `CVARINFO` globals, `ThinkerIterator`, `Level`, local arrays, the `is` operator and
+cross object script field and function access. Script fields are saved. The acceptance target, Nash
+Muhandes' RadiusDebug, loads, runs and renders its MODELDEF model without a single diagnostic.
 
 ## Pipeline
 
 ```
 ZSCRIPT lump -> lexer -> parser -> semantic binder (typed tree)
              -> IZSharpCompilerBackend (Roslyn, in Compiler/)
-             -> collectible AssemblyLoadContext -> one ZBehavior per entity
+             -> collectible AssemblyLoadContext
+             -> one ZBehavior per entity, one ZEventHandler per world
 ```
 
 - The frontend (`Core/ZSharp/{Lexer,Parser,Ast,Semantic}`) has no compiler reference.
@@ -34,18 +36,21 @@ ZSCRIPT lump -> lexer -> parser -> semantic binder (typed tree)
 |---|---|
 | `version "x.y"` | Recorded. Versions above 5 load with a warning. |
 | `#include "path"` | Resolved relative to the including file, then to the archive root, preferring the includer's own archive. Depth limit 64, 16 MiB per lump and per compilation unit. `..` segments are rejected. |
-| `class Name : Parent` | Parent resolves through DECORATE, ZScript, or the built in actor definitions. `: Actor` is accepted and means the native root. A class with no parent is an actor. |
+| `class Name : Parent` | Parent resolves through DECORATE, ZScript, or the built in actor definitions. `: Actor` is accepted and means the native root. A class with no parent is an actor. `: EventHandler` makes a world event handler instead of an actor. |
 | `class Name abstract` | `abstract`, `final`, `native` and the `play` / `ui` / `data` scopes are parsed and recorded. Scope rules are not enforced yet. |
 | `class Name replaces Other` | Later definitions win, matching DECORATE. |
 | `default { ... }` | Properties, `+FLAG` / `-FLAG`, and bare flags. Values are constant folded. |
 | `states { ... }` | Labels, frames, durations (`4`, `-1`, `random(a, b)`), frame keywords (`Bright`, `Fast`, `Slow`, `NoDelay`, `CanRaise`, `Light`, `Offset`), numeric sprite names such as `0000`, and `A_*` actions. A trailing `;` is allowed after frames, branches and `goto`. |
+| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. The block runs when the frame is entered, sees `self`, and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. |
 | `Stop`, `Loop`, `Wait`, `Fail`, `Goto Label+offset` | As their DECORATE equivalents. `Goto Super::Label` is rewritten to the declared parent class. |
 | `const` | `const NAME = expr;`, `const TYPE NAME = expr;`, and comma separated lists. |
 | `enum` | `enum Name { A, B = 4, C }`. Members are reachable as `Name.Member` and, when unambiguous, bare `Member`. |
 | Fields | `int counter;`, `static int shared;`, `readonly string label;`, several per line (`int a, b = 2;`), initializers, `private` / `protected`. |
 | Functions | `void Tick()`, parameters with defaults, `return`, `virtual`, `override`, `final`, `static`, and the C style `void` parameter list meaning "no parameters". A `static` function cannot use `self`, `super`, or an instance field or function, because it has no instance to reach them through. |
-| Statements | Blocks, local declarations (including `let` and several per line), `if` / `else`, `while`, `do` / `while`, `for` (including `for (int i = 0, j = 0; ...)`), `switch` on integers, `break`, `continue`, `return`. An empty `case` falls through to the next one; a section with statements ends where it ends. |
-| Expressions | Literals, `self`, fields, locals, calls, `Super.Method()`, `as`, numeric casts (`int(x)`, `double(x)`), class casts (`Actor(x)`), unary and binary operators, `?:`, assignment and compound assignment, `++` / `--`, vector members (`vel.X`, `vel.Length`), and `..` / `+` string concatenation. |
+| Statements | Blocks, local declarations (including `let`, several per line, and array locals), `if` / `else`, `while`, `do` / `while`, `for` (including `for (int i = 0, j = 0; ...)`), `switch` on integers, `break`, `continue`, `return`. An empty `case` falls through to the next one; a section with statements ends where it ends. |
+| Expressions | Literals, `self`, fields, locals, calls, `Super.Method()`, `as`, numeric casts (`int(x)`, `double(x)`), class casts (`Actor(x)`), unary and binary operators, `?:`, assignment and compound assignment, `++` / `--`, vector members (`vel.X`, `vel.Length`), array indexing, `is`, and `..` / `+` string concatenation. |
+| `is` | `target is "Inventory"` or `target is Inventory` becomes a definition hierarchy check. |
+| Array locals | `String names[] = { "a", "b" };` is a fixed size array. The initializer list is the length; `names[i]` is bounds checked at run time. Array fields and `new` are still unsupported. |
 | Truthiness | `if (target)`, `if (health)`, `if (count = Next())`, `target && other` test an object for validity and a number for non zero. |
 | `name` | A string literal is accepted wherever a `name` is expected, and `==` / `!=` on names compares case insensitively. |
 
@@ -59,8 +64,11 @@ is available to ZScript as well.
 | `int`, `uint`, `float`, `double`, `bool` | same | |
 | `string` | `string` | |
 | `name` | `string` | Compared case insensitively. |
-| `Vector3` | `ZVec3` | A plain value type; scripts cannot reach engine memory through it. `X`, `Y`, `Z`, `Length` and `LengthSquared` are readable; a component cannot be written, because the vector is a value and the write would be lost. |
-| a class name | `ZEntityRef` | A handle, not a reference. See "Handles". |
+| `Vector3` | `ZVec3` | A plain value type; scripts cannot reach engine memory through it. `X`, `Y`, `Z`, `Length` and `LengthSquared` are readable. `Scale.X`, `Scale.Y` and `Scale.Z` are also writable. |
+| an actor class | `ZEntityRef` | A handle, not a reference. See "Handles". |
+| `ThinkerIterator` | `ZThinkerIterator` | `Create("Actor")` and `Next()`, a snapshot of the thinkers at creation. |
+| `WorldEvent` | `ZWorldEvent` | The `thing` member of an event. |
+| `T name[]` | `ZArray<T>` | Fixed size, built from an initializer list. |
 
 Implicit conversions are widening numbers (`int` to `float` / `double`, `float` to `double`), `null` to a
 class type, a subclass to its base, `string` to `name` and `name` to `string`. Everything else needs a
@@ -71,17 +79,51 @@ cast.
 | Member | Notes |
 |---|---|
 | `int health` | Read and write, through any actor expression: `target.Health -= 10`. |
-| `Vector3 pos` | Read only in M1. Writing one component would be silently lost, so a write is an error. |
+| `Vector3 pos` | Read only. Use `SetOrigin` to move. |
 | `double angle` | Degrees, normalized to 0..360 on read. |
 | `Vector3 vel` | Read and write. `vel.X`, `vel.Length` and the other members are readable. |
 | `Actor target`, `Actor owner` | Read and write. Assigning `null` clears. |
+| `double radius`, `double height` | Read and write. |
+| `Vector3 scale` | Read and write; `Scale.X = double(radius) * 2` works. |
+| `double floorz`, `double ceilingz` | Read only. |
+| `bool bSolid`, `bShootable`, `bInvisible`, `bDropped`, `bSpecial`, `bIsMonster` | Read and write. |
 | `bool IsDead()` | `health <= 0`. |
-| `void A_Log(string)` | Writes through the engine log, so a script has at least one way to be observed. A behavior may write 64 lines per tick; further calls are dropped with one summary line. This is the one `A_*` function M1 provides; M2 owns the rest. |
-| `void Tick()`, `void PostBeginPlay()` | Virtual hooks the engine calls. Use `override`. |
-| `void Initialize()` | Runs field initializers. Overriding it is not supported yet. |
+| `void A_Log(string)` | Writes through the engine log. A behavior may write 64 lines per tick; further calls are dropped with one summary line. |
+| `void A_SetSize(double radius, double height, bool testpos = false)` | Same implementation the DECORATE frame action uses. `testpos` undoes the resize when the actor no longer fits. |
+| `void A_GiveInventory(name item, int amount = 1)`, `void A_TakeInventory(name item, int amount = 1)` | Same implementation the frame actions use. A scripted item gets a hidden effect entity so its `DoEffect` runs. |
+| `void SetOrigin(Vector3 pos, bool onGround = true)` | Moves the actor, optionally dropping it onto the floor. |
+| `Actor Spawn(string className, Vector3 pos, int flags = 0)` | Runs the same definition lookup a DECORATE spawn does. `NO_REPLACE` is accepted. |
+| `void Destroy()` | Removes the actor and runs its `OnDestroy` hook. |
+| `void Tick()`, `void PostBeginPlay()`, `void DoEffect()`, `void OnDestroy()` | Virtual hooks the engine calls. Use `override`; `Super.Tick()` and `Super.OnDestroy()` call the engine base. |
+| `void Initialize()` | Runs field initializers. Overriding it is not supported. |
+| zero argument `A_*` actions | `A_Look`, `A_Chase`, `A_ClosetLook`, `A_ClosetChase`, `A_FaceTarget`, `A_Tracer`, `A_SargAttack`, `A_TroopAttack`, `A_SkelMissile`, `A_SkullAttack`, `A_VileChase`, `A_HealChase`, `A_SeekTracer`, `A_SpawnFly`, `A_KeenDie`, `A_LineEffect`, `A_WeaponReady`. Actions that read frame arguments are deliberately absent. |
+| `ThinkerIterator` | `ThinkerIterator.Create("Actor")`, then `Actor(it.Next())` in a loop. |
 
-Anything else on `Actor` (radius, height, scale, flags, `Level`, `Spawn`, `Destroy`, `A_*`) is M2. Code
-that uses it is reported and the class does not execute.
+### Globals and engine values
+
+| Global | Notes |
+|---|---|
+| `CVARINFO` names | `server int radiusdebugmode = 0;` declares a cvar a script can read and write as a global. `compat_nopassover` is always declared and reads the compatibility setting. |
+| `Level.pixelstretch` | `1.2`, the Doom pixel aspect. |
+| `Level.totaltime`, `Level.time` | Tics, from the game clock and the map clock, as in UZDoom. Divide by 35 for seconds. |
+| `Level.mapname` | The current map name. |
+| `Console.Printf(format, ...)` | A `printf` subset (`%s`, `%d`, `%f`, `%x`) with `\c[NAME]` colour codes. The line goes to the console. |
+
+### World event handlers
+
+A class that extends `EventHandler` is not an actor and has no definition. One instance exists per world and
+the engine calls these hooks:
+
+| Hook | When |
+|---|---|
+| `WorldLoaded()`, `WorldUnloading()` | After the world is populated and before it is disposed. |
+| `WorldTick()` | Once per tic, after entity ticking. |
+| `WorldThingSpawned(WorldEvent e)`, `WorldThingDestroyed(WorldEvent e)`, `WorldThingDied(WorldEvent e)` | When an entity is created, destroyed or killed. `e.Thing` is the handle. |
+
+`WorldLoaded`, `WorldTick` and the entity events are available; a handler has no `self` and cannot use actor
+instance members. `AddEventHandlers` in `ZMAPINFO` is not read yet: every `EventHandler` class in the unit is
+instantiated.
+
 
 ## Not supported
 
@@ -90,19 +132,18 @@ behavior, because a half applied class looks like an engine bug.
 
 | Construct | Diagnostic |
 |---|---|
-| Inline state code (`POSS A 4 { A_Look(); }`) | `ZS0005`, class is not registered at all |
-| Array fields and locals (`int values[8];`, `string names[]`) | `ZS0016`, class does not execute |
+| Array fields (`int values[8];`) and `new` | `ZS0016` / `ZS0002`, class does not execute |
 | `struct`, `mixin`, `properties`, `flagdef` | `ZS0006` |
-| `new`, `foreach`, `try` / `catch`, `is` | `ZS0002` or `ZS0016`, class does not execute |
-| Reading or writing a script field, or calling a script function, through another object (`other.counter`, `other.Bump()`) | `ZS0016`. M2 adds cross object access. Native members such as `other.Health` work. |
+| `foreach`, `try` / `catch` | `ZS0002` or `ZS0016`, class does not execute |
 | `override void Initialize()` | `ZS0016` |
 | A `switch` case that falls through to the next case | `ZS0016`, C# has no fallthrough. An empty `case` is allowed and falls through. |
 | A `switch` on anything but an integer, or a case value that is not an integer constant | `ZS0016` |
-| A statement that is not an assignment or a call (`Health;`) | `ZS0016` |
+| A statement that is not an assignment, a call or a print (`Health;`) | `ZS0016` |
 | `let x = null` | `ZS0016`, a type cannot be inferred from `null` |
 | `native` and `abstract` functions | `ZS0006`, class does not execute |
-| `class Name : Object` | `ZS0016`, only actors can run |
-| A class named in `replaces` that does not exist, or `EventHandler` parents | `ZS0008`, the composer cannot build it |
+| `class Name : Object` | `ZS0016`, only actors and event handlers can run |
+| A `CustomInventory` `Pickup` / `Use` state block | Compiles and its inline code is bound, but the engine's pickup path adds the item by definition rules and does not run the block. |
+| A class named in `replaces` that does not exist | `ZS0008`, the composer cannot build it |
 | Custom action functions in state frames (`MyAttack()`) | `ZS0006`, the frame plays without the action |
 | A dotted state label (`Death.Corpse:`) | `ZS0006`, class is not registered |
 | A property the DECORATE frontend rejects | `ZS0012`, class is not registered |
@@ -123,7 +164,7 @@ that, so a malformed script cannot flood the log.
 | `ZS0002` | error | Unexpected token or unclosed brace. |
 | `ZS0003` | warning | A constant or enum member is defined more than once, the last value wins. |
 | `ZS0004` | warning | An `#include` target does not exist. |
-| `ZS0005` | error | Inline state code, requires the M2 state code support. |
+| `ZS0005` | retired | Inline state code used to be rejected. The code is retired and never emitted; a mod can still see it in an old log. |
 | `ZS0006` | warning | Unsupported construct, skipped. |
 | `ZS0007` | warning | Duplicate class name, the last declaration wins. |
 | `ZS0008` | warning | A class extends a class that does not exist, so the composer cannot build it. |
@@ -146,13 +187,17 @@ that, so a malformed script cannot flood the log.
    (any extension), in archive load order.
 2. All `ZSCRIPT` lumps are parsed as one unit, expanding includes in place.
 3. Classes are lowered to DECORATE syntax and handed to the normal DECORATE frontend, so they join the
-   same definition store and inheritance graph.
+   same definition store and inheritance graph. A class extending `EventHandler` is skipped here because it
+   is not an actor.
 4. The unit is type checked into a bound tree, then compiled and loaded. Step 4 never removes a
    definition: a script problem only removes execution.
 5. `EntityDefinitionComposer.LoadAllDefinitions` composes everything, and each definition of a class with
-   a behavior gets a reference to it.
-6. `ZMAPINFO` `DoomEdNums` assigns editor numbers. A malformed entry is skipped and logged; it does not
-   abort the rest of the MAPINFO file.
+   a behavior gets a reference to it. `MODELDEF` blocks (with their `#include` files) are parsed alongside
+   the other definitions and attach their model to the class. `ZMAPINFO` `DoomEdNums` assigns editor
+   numbers right after composition, before any map or world exists; a malformed entry is skipped and
+   logged and does not abort the rest of the MAPINFO file.
+6. After the world is populated, `RegisterScriptEventHandlers` creates one handler instance per
+   `EventHandler` class and applies its saved fields.
 
 Because binding happens before composition, a ZScript class can extend a DECORATE class from any archive
 in the stack. The one exception is `compatibility.preferdehacked`: when an archive ships DEHACKED,
@@ -167,10 +212,27 @@ parent cannot be found are reported as `ZS0008`, never dropped silently.
   native actor code. For an actor placed by the map, `PostBeginPlay` waits until every thing exists and
   its per thing data (health, flags, args) has been applied, which is when ZDoom runs it; a runtime spawn
   runs it immediately.
-- **Saving.** Script fields are not serialized. Loading a save recreates the behavior, runs field
-  initializers, and does **not** replay `PostBeginPlay`; a save-time warning states the limitation once
-  per world. Behaviors are created after every restored entity is linked and registered, so a field
-  initializer that resolves `target` or `owner` finds it.
+- **Saving.** Script fields are serialized per entity by `EntityModel.ScriptState`, which the generated class
+  writes in `SaveScriptState` and reads in `LoadScriptState`. Loading a save recreates the behavior, runs
+  field initializers, applies the saved fields, and does **not** replay `PostBeginPlay`. A handle saved in a
+  field keeps only the entity id and rebinds to the new world. Static fields are not saved; a world event
+  handler's fields travel in `WorldModel.EventHandlerStates`. Behaviors are created after every restored entity
+  is linked and registered, so a field initializer that resolves `target` or `owner` finds it.
+- **Inline state code.** A block bound to a frame runs through `A_ZSHARPSTATECODE` with the block's ordinal when
+  the frame is entered. The frame still owns the tic duration, so a zero tic frame runs the block and moves on
+  in the same tic, matching how ZDoom runs a zero duration state.
+- **Inventory effects.** A scripted item held by a player is backed by a hidden entity owned by the player. Its
+  `Tick` calls the class's `DoEffect`, and its disposal calls `OnDestroy`, which is what RadiusDebug uses to keep
+  one debug model per actor. The entity never enters the blockmap, physics or rendering.
+- **World event handlers.** One `ZEventHandler` per `EventHandler` class is created after the world is populated
+  and disposed with it. `WorldTick` runs after entity ticking; the thing events come from spawn, destroy and
+  death. They use the same budget and fault policy as a behavior.
+- **Profiling.** `World.TickScript` is charged for inline state code, `DoEffect` and the `Tick`
+  override, and is nested inside `World.TickEntity`. `World.TickScriptEvent` covers world event handler
+  ticks. Both appear in the in-client profiler (World section), the profiler threshold log, and
+  `Profiler.LogStats`, so a script that is too expensive is visible without a special build. A timer
+  measured several times per frame adds up its spans, so script time stays a share of the entity tick
+  rather than growing with the number of scripted actors.
 - **Budget.** Each tick gets 2,000,000 work units, charged at method entry, at every loop body and after
   `continue`. That covers every back edge, so an infinite loop or unbounded recursion is stopped instead
   of hanging the simulation thread. A `static` function charges a per thread budget instead, because it
@@ -215,20 +277,36 @@ doomednums
 |---|---|
 | M0 (done) | Declarations: class, `default`, `states`, `const`, `enum`, includes, diagnostics, `DoomEdNums`. |
 | M1 (done) | Fields, functions, expressions, statements, semantic and scope checking, `IZSharpCompilerBackend` with a Roslyn backend, disk cache, collectible `AssemblyLoadContext`, `ZBehavior`, `ZEntityRef`. |
-| M2 | Inline state code, the tier 1 `Actor` and `A_*` standard library, `EventHandler` hooks, cross object field access, custom field save data. Acceptance target: RadiusDebug works completely. |
+| M1.5 (done) | Engine primitives the standard library needs: actor size and origin, inventory effects, unified action implementations, CVARINFO and the cvar registry, thinker enumeration, `Level`, MODELDEF and MD3 model rendering, per entity scale. |
+| M2 (done) | Inline state code, the tier 1 `Actor` and `A_*` standard library, `EventHandler` hooks, cross object field and function access, local arrays, `is`, script field save data. Acceptance: RadiusDebug loads, runs and renders with zero diagnostics. |
 | M3 | PSprites and `Screen` 2D drawing for `BaseStatusBar` and `RenderOverlay`. |
 | M4 | `LevelLocals`, geometry mutation through the existing sector and line APIs, `LineTrace`, menus, serializers. |
 
-### Known M1 gaps worth knowing
+### Known gaps worth knowing
 
-- No randomness: `random()` outside a state duration, and any RNG function, is M2. Scripts are therefore
-  deterministic for demos.
-- No cross entity *script* access: a script cannot read another actor's script fields or call its script
-  functions. The native surface (`health`, `angle`, `vel`, `target`, `owner`, `IsDead`, `A_Log`) does work
-  through a handle such as `target`.
-- Declaring a function with defaults and then calling it with fewer arguments is an error; arity is exact.
-- The `A_Log` native is deliberately minimal, and a behavior may write 64 lines per tick. The rest of the
-  standard library is M2.
+- No randomness: `random()` outside a state duration, and any RNG function, is M3. Scripts are deterministic for demos.
+- No array fields, `new`, `foreach` or `try` / `catch`. An array local can be read and written element by
+  element (`values[i] = 1`); an out of range index faults the behavior.
+- A static function is reachable through its class name (`RadiusDebug.Enable(mo)`). A static field is only
+  reached by its bare name from the class that declares it or a subclass; `Class.Field` is not bound.
+- `A_SetSize` treats a negative radius or height as "keep the current value", the same way the DECORATE
+  action does.
+- A `user` cvar can be read and set from the console and from a script, but it is not written to
+  `config.ini` yet, so it does not survive a restart. `nosave` and `cheat` are parsed and recorded only.
+- `Console.Printf` supports `%s`, `%d`, `%f` and `%x`; width and precision are ignored rather than
+  rejected.
+- A `CustomInventory` `Pickup` / `Use` state block compiles but the pickup path does not run it.
+- `ZMAPINFO` `AddEventHandlers` is not read: every `EventHandler` class in the unit is instantiated. A
+  handler subclass that declares nothing shares its base class's hooks, so only the base class runs.
+- Cross object access reaches script fields and functions on another actor's behavior. It does not reach a
+  class that failed to compile: the reference is rejected at compile time, so the caller stops instead of
+  the whole unit failing. An engine hook (`Tick`, `DoEffect`, `PostBeginPlay`) cannot be called on another
+  object; only `self` and `Super` may run one.
+- A class cast (`RadiusDebug(wrong)`) is checked when the cast is used, not when it is written, so a wrong
+  handle faults at the next member access instead of yielding null.
+- `WorldThingDied` carries the thing handle only: there is no damage or damage type on `WorldEvent` yet.
+- Models are drawn without interpolation between MD3 tags, without skin files, and without per surface
+  translation or the `FrameIndex ... frame2` interpolation actually blending.
 
 ## Related
 

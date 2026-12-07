@@ -27,6 +27,24 @@ public sealed class ZSharpBoundMethod
 }
 
 /// <summary>
+/// One inline state code block. The ordinal is what the frame's generated action
+/// passes back, so it has to match the parser's numbering.
+/// </summary>
+public sealed class ZSharpBoundStateCode
+{
+    public readonly int Index;
+    public readonly ZSharpSpan Span;
+    public readonly ZSharpBoundBlock Body;
+
+    public ZSharpBoundStateCode(int index, ZSharpSpan span, ZSharpBoundBlock body)
+    {
+        Index = index;
+        Span = span;
+        Body = body;
+    }
+}
+
+/// <summary>
 /// One script class, ready for code generation. <see cref="Slot"/> is the index
 /// of its generated class, or -1 when the class needs no class of its own.
 /// </summary>
@@ -36,6 +54,7 @@ public sealed class ZSharpBoundClass
     public readonly ZSharpClassInfo Info;
     public readonly List<ZSharpBoundField> Fields = [];
     public readonly List<ZSharpBoundMethod> Methods = [];
+    public readonly List<ZSharpBoundStateCode> StateCodes = [];
 
     public int Slot = -1;
 

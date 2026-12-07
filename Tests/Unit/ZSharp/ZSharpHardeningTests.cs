@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Cerulion.Resources.Definitions.Decorate;
 using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Diagnostics;
 using FluentAssertions;
@@ -103,6 +104,30 @@ public class ZSharpHardeningTests
             "class ZsOrphan : MissingClass { default { Health 1; } }", diagnostics);
 
         diagnostics.Diagnostics.Should().Contain(x => x.Code == ZSharpDiagnosticCode.UnknownParent);
+    }
+
+    [Fact(DisplayName = "ZScript does not lower a handler subclass to an actor definition")]
+    public void HandlerSubclassIsNotLowered()
+    {
+        // The subclass extends a handler, not Actor, so lowering it would register a
+        // definition whose parent does not exist and warn about an unknown parent.
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        (List<ActorDefinition> definitions, _) = ZSharpTestHelper.BindIntoStore("actor Actor { }", """
+            class ZsHandler : EventHandler
+            {
+                int counter;
+
+                override void WorldTick() { counter = counter + 1; }
+            }
+
+            class ZsChildHandler : ZsHandler
+            {
+            }
+            """, diagnostics);
+
+        definitions.Should().BeEmpty();
+        diagnostics.Diagnostics.Should().NotContain(x => x.Code == ZSharpDiagnosticCode.UnknownParent);
+        diagnostics.ErrorCount.Should().Be(0);
     }
 
     [Fact(DisplayName = "ZScript does not keep a prefix of a broken expression")]

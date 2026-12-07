@@ -119,8 +119,8 @@ public class ZSharpBinderTests
         definitions.Should().BeEmpty();
     }
 
-    [Fact(DisplayName = "ZScript binder skips a class that uses inline state code")]
-    public void SkipsInlineStateCodeClass()
+    [Fact(DisplayName = "ZScript binder lowers a class that uses inline state code")]
+    public void LowersInlineStateCodeClass()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         var definitions = ZSharpTestHelper.Bind(ZSharpTestHelper.ParseSingleClass("""
@@ -135,8 +135,9 @@ public class ZSharpBinderTests
             }
             """, diagnostics), diagnostics);
 
-        definitions.Should().BeEmpty();
-        Errors(diagnostics).Should().Contain(x => x.Code == ZSharpDiagnosticCode.InlineStateCode);
+        definitions.Should().HaveCount(1);
+        definitions[0].Name.Should().Be("ZsImp");
+        Errors(diagnostics).Should().BeEmpty();
     }
 
     [Fact(DisplayName = "ZScript binder drops a custom action function but keeps the frame")]

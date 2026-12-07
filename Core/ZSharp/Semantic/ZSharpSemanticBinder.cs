@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cerulion.Resources.Definitions.CVarInfo;
 using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Binding;
 using Cerulion.ZSharp.Diagnostics;
@@ -22,6 +23,7 @@ public sealed partial class ZSharpSemanticBinder
 
     private readonly ZSharpDiagnosticBag m_diagnostics;
     private readonly IDefinitionSink? m_definitions;
+    private readonly IReadOnlyDictionary<string, CVarInfo>? m_cvars;
     private readonly Dictionary<string, ZSharpClassInfo> m_classes = new(System.StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ZSharpBoundClass> m_boundByName = new(System.StringComparer.OrdinalIgnoreCase);
     private readonly ZSharpConstantEvaluator m_constants;
@@ -31,12 +33,28 @@ public sealed partial class ZSharpSemanticBinder
     private int m_loopDepth;
     private int m_switchDepth;
     private bool m_currentClassFailed;
+    private bool m_inStateCode;
     private ZSharpTypeInfo m_returnType = ZSharpTypeInfo.Void;
+    private ZSharpBoundClass? m_currentBoundClass;
 
-    public ZSharpSemanticBinder(ZSharpDiagnosticBag diagnostics, IDefinitionSink? definitions = null)
+    /// <summary>
+    /// A member reference that reaches into another script class. That class may
+    /// still fail to bind, and a class that fails has no generated type, so the
+    /// reference has to be rejected instead of emitted: one unresolvable access
+    /// would otherwise fail the whole generated assembly and stop every class in
+    /// the mod, not just the broken one.
+    /// </summary>
+    private readonly record struct CrossClassReference(ZSharpBoundClass Owner, ZSharpClassInfo Target,
+        ZSharpSpan Span);
+
+    private readonly List<CrossClassReference> m_crossClassReferences = [];
+
+    public ZSharpSemanticBinder(ZSharpDiagnosticBag diagnostics, IDefinitionSink? definitions = null,
+        IReadOnlyDictionary<string, CVarInfo>? cvars = null)
     {
         m_diagnostics = diagnostics;
         m_definitions = definitions;
+        m_cvars = cvars;
         m_constants = new ZSharpConstantEvaluator(LookupConstant);
     }
 
@@ -48,6 +66,8 @@ public sealed partial class ZSharpSemanticBinder
         m_script = script;
         m_classes.Clear();
         m_boundByName.Clear();
+        m_crossClassReferences.Clear();
+        m_currentBoundClass = null;
 
         List<ZSharpClassDecl> declarations = UniqueDeclarations(script);
         if (declarations.Count == 0)
@@ -59,6 +79,7 @@ public sealed partial class ZSharpSemanticBinder
         ValidateOverrides(declarations);
 
         List<ZSharpBoundClass> bound = BindMembers(declarations);
+        RejectUncompilableReferences();
         AssignBehaviorSlots(bound);
         AssignCodegenNames(bound);
 
@@ -119,6 +140,11 @@ public sealed partial class ZSharpSemanticBinder
         if (string.IsNullOrEmpty(parent) || parent.Equals("Actor", System.StringComparison.OrdinalIgnoreCase))
             return ZSharpNativeClasses.Actor;
 
+        // An event handler is not an actor: it has no definition and is registered
+        // with the world instead. It is a valid executable script class.
+        if (ZSharpNativeClasses.IsEventHandlerParent(parent))
+            return ZSharpNativeClasses.EventHandler;
+
         if (parent.Equals("Object", System.StringComparison.OrdinalIgnoreCase))
         {
             SemanticError("Classes derived from Object are not supported; only actors can run", declaration.Span);
@@ -178,7 +204,7 @@ public sealed partial class ZSharpSemanticBinder
         {
             ZSharpClassInfo info = m_classes[declaration.Name];
 
-            if (declaration.HasErrors || declaration.HasInlineStateCode || declaration.HasUncompilableMembers)
+            if (declaration.HasErrors || declaration.HasUncompilableMembers)
                 info.IsExecutable = false;
 
             int fieldSlot = 0;
@@ -231,7 +257,22 @@ public sealed partial class ZSharpSemanticBinder
                         continue;
                     }
 
-                    parameters.Add(new ZSharpParameterInfo(parameterDecl.Name, parameterType, parameterDecl.Span));
+                    // A default has to be a compile time constant, so a call that
+                    // leaves the argument out never evaluates anything at run time.
+                    ZSharpConstantValue? defaultValue = null;
+                    if (parameterDecl.DefaultValue != null &&
+                        (!m_constants.TryEvaluate(parameterDecl.DefaultValue, out defaultValue, out string? error) ||
+                         defaultValue == null))
+                    {
+                        SemanticError(
+                            $"The default value of parameter '{parameterDecl.Name}' is not a constant: {error}",
+                            parameterDecl.DefaultValue.Span);
+                        signatureOk = false;
+                        continue;
+                    }
+
+                    parameters.Add(new ZSharpParameterInfo(parameterDecl.Name, parameterType, parameterDecl.Span,
+                        defaultValue));
                 }
 
                 if (!signatureOk)
@@ -385,20 +426,63 @@ public sealed partial class ZSharpSemanticBinder
             m_boundByName[declaration.Name] = bound;
         }
 
-        foreach (var bound in result)
+        for (int i = 0; i < result.Count; i++)
         {
+            ZSharpBoundClass bound = result[i];
             if (!IsEffectivelyExecutable(bound.Info))
                 continue;
 
             m_currentClassFailed = false;
+            m_currentBoundClass = bound;
             BindFields(bound);
             BindMethods(bound);
+            BindStateCode(bound, declarations[i]);
+            m_currentBoundClass = null;
 
             if (m_currentClassFailed)
                 bound.Info.IsExecutable = false;
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Records a reference to a member of another script class so it can be
+    /// checked once every class has been bound.
+    /// </summary>
+    private void RecordCrossClassReference(ZSharpClassInfo target, ZSharpSpan span)
+    {
+        ZSharpBoundClass? owner = m_currentBoundClass;
+        if (owner == null || target.IsNative || ReferenceEquals(owner.Info, target))
+            return;
+
+        m_crossClassReferences.Add(new CrossClassReference(owner, target, span));
+    }
+
+    /// <summary>
+    /// Rejects a reference to a class that did not compile. Binding runs in
+    /// declaration order but a class can be referenced before it is bound, so
+    /// this runs afterwards and repeats until it settles: a class that stops
+    /// compiling because of the reference it makes also stops its own callers.
+    /// </summary>
+    private void RejectUncompilableReferences()
+    {
+        bool changed = true;
+        while (changed)
+        {
+            changed = false;
+
+            foreach (var reference in m_crossClassReferences)
+            {
+                if (!reference.Owner.Info.IsExecutable || IsEffectivelyExecutable(reference.Target))
+                    continue;
+
+                SemanticError(
+                    $"Class '{reference.Target.Name}' did not compile, so it cannot be used here", reference.Span);
+                reference.Owner.Info.IsExecutable = false;
+                changed = true;
+            }
+        }
     }
 
     private void BindFields(ZSharpBoundClass bound)
@@ -458,6 +542,41 @@ public sealed partial class ZSharpSemanticBinder
             {
                 SemanticError($"Function '{method.Name}' must return a value on every path", method.Span);
             }
+        }
+    }
+
+    /// <summary>
+    /// Binds each inline state code block as a synthetic bool method. The block
+    /// runs in the class's instance scope, so <c>self</c> and instance members
+    /// work exactly as they do in Tick.
+    /// </summary>
+    private void BindStateCode(ZSharpBoundClass bound, ZSharpClassDecl declaration)
+    {
+        if (declaration.States == null)
+            return;
+
+        foreach (ZSharpStateElement element in declaration.States.Elements)
+        {
+            if (element is not ZSharpStateFrame frame || frame.Code == null)
+                continue;
+
+            if (frame.Action != null)
+            {
+                SemanticError(
+                    $"A state frame in class '{declaration.Name}' has both an action function and a code block; use one or the other",
+                    frame.Span);
+                continue;
+            }
+
+            m_returnType = ZSharpTypeInfo.Bool;
+            m_inStateCode = true;
+            m_loopDepth = 0;
+            m_switchDepth = 0;
+            m_statementDepth = 0;
+
+            ZSharpBoundBlock body = BindBlock(frame.Code, new ZSharpScope(), bound.Info, inStatic: false);
+            bound.StateCodes.Add(new ZSharpBoundStateCode(frame.CodeIndex, frame.Span, body));
+            m_inStateCode = false;
         }
     }
 
@@ -611,12 +730,18 @@ public sealed partial class ZSharpSemanticBinder
                 Assign(boundClass.BehaviorBase);
 
             string prefix = boundClass.Slot.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string owner = Compilation.ZSharpGeneratedContract.ClassName(boundClass.Slot);
 
             foreach (var field in boundClass.Fields)
+            {
                 field.Field.CodegenName = $"F{prefix}_{field.Field.Slot}";
+                field.Field.CodegenOwner = owner;
+            }
 
             foreach (var method in boundClass.Methods)
             {
+                method.Method.CodegenOwner = owner;
+
                 if (method.Method.CodegenName.Length > 0)
                     continue;
 
@@ -626,6 +751,10 @@ public sealed partial class ZSharpSemanticBinder
                     if (baseMethod is { Native: ZSharpNativeMethod.None } && baseMethod.CodegenName.Length > 0)
                     {
                         method.Method.CodegenName = baseMethod.CodegenName;
+
+                        // An override is dispatched through the class that declared
+                        // the implementation, so the cast names that class.
+                        method.Method.CodegenOwner = baseMethod.CodegenOwner;
                         continue;
                     }
                 }
@@ -647,7 +776,7 @@ public sealed partial class ZSharpSemanticBinder
         foreach (var boundClass in bound)
         {
             if (IsEffectivelyExecutable(boundClass.Info) &&
-                (boundClass.Fields.Count > 0 || boundClass.Methods.Count > 0))
+                (boundClass.Fields.Count > 0 || boundClass.Methods.Count > 0 || boundClass.StateCodes.Count > 0))
             {
                 boundClass.Slot = slot++;
             }

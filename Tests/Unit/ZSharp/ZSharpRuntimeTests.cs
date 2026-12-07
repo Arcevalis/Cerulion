@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Cerulion.ZSharp.Compilation;
 using Cerulion.ZSharp.Compiler;
 using Cerulion.ZSharp.Diagnostics;
@@ -194,5 +196,179 @@ public class ZSharpRuntimeTests
 
         runtime.Behaviors.Should().ContainKey("Good");
         runtime.Behaviors.Should().NotContainKey("Bad");
+    }
+
+    [Fact(DisplayName = "ZSharp runs an inline state code block by its ordinal")]
+    public void RunsStateCode()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsImp : Actor
+            {
+                int counter;
+
+                states
+                {
+                Spawn:
+                    0000 A 1
+                    0000 B 1 { counter = 42; return true; }
+                    Stop;
+                }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior behavior = runtime.Create("ZsImp", ZEntityRef.None)!;
+        behavior.Should().NotBeNull();
+
+        behavior.RunStateCode(0).Should().BeTrue();
+
+        var field = behavior.GetType().GetField("F0_0", BindingFlags.Instance | BindingFlags.NonPublic);
+        field.Should().NotBeNull();
+        field!.GetValue(behavior).Should().Be(42);
+
+        // An ordinal with no block is a no-op, not a fault.
+        behavior.RunStateCode(99).Should().BeTrue();
+        behavior.IsFaulted.Should().BeFalse();
+    }
+
+    [Fact(DisplayName = "ZSharp state code can stop the frame with a false return")]
+    public void StateCodeCanReturnFalse()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsImp : Actor
+            {
+                states
+                {
+                Spawn:
+                    0000 A 1
+                    0000 B 1 { return false; }
+                    Stop;
+                }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior behavior = runtime.Create("ZsImp", ZEntityRef.None)!;
+
+        behavior.RunStateCode(0).Should().BeFalse();
+    }
+
+    [Fact(DisplayName = "ZSharp saves an unset string field as the empty string")]
+    public void SavesUnsetStringField()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsSaver : Actor
+            {
+                String label;
+                int counter;
+
+                override void Tick() { counter = counter + 1; }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior behavior = runtime.Create("ZsSaver", ZEntityRef.None)!;
+        behavior.Initialize();
+
+        // A field that was never assigned defaults to the empty string, not null,
+        // so the generated writer cannot throw on a null string.
+        byte[] state = behavior.SaveState();
+        state.Should().NotBeEmpty();
+
+        behavior.LoadState(state);
+        behavior.IsFaulted.Should().BeFalse();
+    }
+
+    [Fact(DisplayName = "ZSharp creates an event handler and round trips its fields")]
+    public void HandlerStateRoundTrips()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsHandler : EventHandler
+            {
+                int counter;
+                override void WorldTick() { counter = counter + 1; }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        runtime.EventHandlers.Should().ContainKey("ZsHandler");
+        runtime.Behaviors.Should().NotContainKey("ZsHandler");
+
+        List<ZEventHandler> handlers = runtime.CreateEventHandlers();
+        handlers.Should().HaveCount(1);
+
+        ZEventHandler handler = handlers[0];
+        handler.ScriptClassName.Should().Be("ZsHandler");
+        handler.Initialize();
+        handler.WorldTick();
+        handler.WorldTick();
+
+        FieldInfo counter = handler.GetType().GetField("F0_0",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!;
+        counter.GetValue(handler).Should().Be(2);
+
+        // A new instance starts from its initializers, then the saved blob wins.
+        byte[] state = handler.SaveState();
+        state.Should().NotBeEmpty();
+
+        ZEventHandler restored = runtime.CreateEventHandlers()[0];
+        restored.Initialize();
+        counter.GetValue(restored).Should().Be(0);
+        restored.LoadState(state);
+        counter.GetValue(restored).Should().Be(2);
+
+        restored.WorldTick();
+        counter.GetValue(restored).Should().Be(3);
+        restored.IsFaulted.Should().BeFalse();
+    }
+
+    [Fact(DisplayName = "ZSharp faults a behavior that reads past the end of an array")]
+    public void ArrayIndexOutOfRangeFaults()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsIndexer : Actor
+            {
+                override void Tick()
+                {
+                    int values[] = { 1, 2 };
+                    Health = values[5];
+                }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior? behavior = runtime.Create("ZsIndexer", ZEntityRef.None);
+        behavior.Should().NotBeNull();
+
+        behavior!.Tick();
+
+        behavior.IsFaulted.Should().BeTrue("reading past the array has to fault instead of reading garbage");
+    }
+
+    [Fact(DisplayName = "ZSharp creates one event handler per generated class")]
+    public void HandlerSubclassSharesOneInstance()
+    {
+        // A handler subclass with no members of its own has no generated class of
+        // its own, so registering it as well would instantiate the same hooks twice
+        // and save the same fields under two names.
+        var (tree, diagnostics) = Bind("""
+            class ZsHandler : EventHandler
+            {
+                int counter;
+                override void WorldTick() { counter = counter + 1; }
+            }
+
+            class ZsChildHandler : ZsHandler
+            {
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+
+        runtime.EventHandlers.Keys.Should().BeEquivalentTo("ZsHandler");
+        runtime.CreateEventHandlers().Should().ContainSingle();
+
+        // The subclass still runs: it uses its base class's generated type.
+        tree.Classes.Single(x => x.Name == "ZsChildHandler").HasBehavior.Should().BeTrue();
     }
 }

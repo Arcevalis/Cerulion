@@ -81,6 +81,7 @@ public class ThinkerSnapshot
         ZLevel.MapName.Should().Be("MAP01");
         ZLevel.TotalTime.Should().BeGreaterThan(0);
         ZLevel.Time.Should().BeGreaterThan(0);
-        ZLevel.TotalTime.Should().Be(world.GlobalData.TotalTime / 35.0);
+        ZLevel.TotalTime.Should().Be(world.GlobalData.TotalTime);
+        ZLevel.Time.Should().Be(world.LevelTime);
     }
 }

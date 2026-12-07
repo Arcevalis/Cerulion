@@ -172,7 +172,16 @@ public sealed class ZScriptToDecorateEmitter(ZSharpDiagnosticBag diagnostics)
             builder.Append(property);
         }
 
-        if (frame.Action != null)
+        if (frame.Code != null)
+        {
+            // Inline code cannot live in DECORATE text. The frame calls back into
+            // the generated behavior with the block's ordinal instead.
+            builder.Append(' ');
+            builder.Append("A_ZSharpStateCode(");
+            builder.Append(frame.CodeIndex.ToString(CultureInfo.InvariantCulture));
+            builder.Append(')');
+        }
+        else if (frame.Action != null)
         {
             builder.Append(' ');
             builder.Append(frame.Action.Name);

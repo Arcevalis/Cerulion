@@ -225,13 +225,14 @@ public class ZSharpExpressionParserTests
         diagnostics.ErrorCount.Should().BeGreaterThan(0);
     }
 
-    [Fact(DisplayName = "ZScript rejects the unsupported is operator")]
-    public void RejectsIsOperator()
+    [Fact(DisplayName = "ZScript parses the is operator")]
+    public void ParsesIsOperator()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
-        ParseBroken("value is DoomImp", diagnostics);
+        ZSharpExpression expression = Initializer("value is DoomImp", diagnostics);
 
-        diagnostics.ErrorCount.Should().BeGreaterThan(0);
+        diagnostics.ErrorCount.Should().Be(0);
+        expression.Should().BeOfType<ZSharpIsExpression>().Which.ClassName.Should().Be("DoomImp");
     }
 
     [Fact(DisplayName = "ZScript rejects new")]

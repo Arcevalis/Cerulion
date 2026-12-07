@@ -14,11 +14,11 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Renderer | `Core/Render/` | OpenGL 3.3: static geometry + dynamic reconciliation, flood-fill portals, 3D sectors, sprites, sky spheres, HUD, transitions, profiling counts. |
 | Resources | `Core/Resources/` | `Wad`/`PK3`/`DirectoryArchive`, `ArchiveCollection`, texture/flat management, definition parsers (DEHACKED, DECORATE, MAPINFO, ZMAPINFO, UMAPINFO, ANIMDEFS, gameconf, …). |
 | Maps | `Core/Maps/` | Doom/Hexen/UDMF parsing, `UdmfMapWriter`, BSP construction (bundled zdbsp-sharp), GL nodes. |
-| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, semantic binder) and the compiled execution runtime (`ZBehavior`, `ZEntityRef`, cache). No VM; see `ZSHARP.md`. |
+| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, semantic binder) and the compiled execution runtime (`ZBehavior`, `ZEventHandler`, `ZEntityRef`, cache). No VM; see `ZSHARP.md`. |
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~1976 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2047 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -48,7 +48,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 1976 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2047 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld}.zip`. |
@@ -124,13 +124,17 @@ public class MyTests
   diff a reviewer sees and have already damaged this repo twice: a Perl placeholder collision collapsed markers in 1,554
   files, and a Python paren scan appended C# after the end of a file. Use `write` only when replacing a whole file on
   purpose, and read the file back after any bulk change.
+- **Never commit.** Do not run `git commit`, `git tag` or `git push`; leave the changes in the working tree. Writing the
+  commit message is fine and expected: propose it in the response (or in a `COMMIT_MESSAGE.md` snippet) so the user can
+  review and commit. Staging is also the user's call unless they ask for it.
 
 ## Gotchas
 
-- **ZScript binds through DECORATE.** `ZSharp` lowers classes to DECORATE text and hands them to `DecorateParser`, so
-  property/flag/state semantics have a single owner. `Definitions.ZScript.Bind()` must run before
-  `EntityDefinitionComposer.LoadAllDefinitions()` or inheritance stops resolving. A class using inline state code is
-  skipped whole (`ZS0005`), never partially loaded, because a half-applied class looks like an engine bug.
+- **ZScript binds through DECORATE.** `ZSharp` lowers classes to DECORATE text and hands them to
+  `DecorateParser`, so property/flag/state semantics have a single owner. `Definitions.ZScript.Bind()` must run before
+  `EntityDefinitionComposer.LoadAllDefinitions()` or inheritance stops resolving. An inline state code block is lowered
+  to a frame action (`A_ZSHARPSTATECODE`) with an ordinal and compiled into the class behavior, so the frame and the
+  block stay together. A class that fails to type check keeps its actor definition but gets no behavior.
 - **AOT and ZScript.** A NativeAOT publish cannot generate code, so `Client` does not reference `Compiler/` there and
   installs no backend. ZScript declarations keep loading; executable script code reports `ZS0018` and does not run. Trimmed
   (non-AOT) publishes root the `Core` assembly, because script code calls its members by name at run time.
@@ -142,10 +146,37 @@ public class MyTests
   when its data is cleared and when it is disposed, so never cache a behavior type or instance across worlds.
 - **`ZEntityRef` never stores a world.** It keeps the world id and the entity id and resolves through `WorldStatic.World`, so
   a static script field holding a handle cannot keep a disposed map alive. Do not add an `IWorld` field back to it.
+- **World event handlers are per world, not per entity.** A script class extending `EventHandler` is not lowered into an
+  actor definition; `ZSharpRuntime.CreateEventHandlers()` instantiates one `ZEventHandler` per class and
+  `WorldBase.RegisterScriptEventHandlers()` owns it. `WorldBase` calls `WorldTick` after `TickEntities`, and
+  `WorldThingSpawned`/`WorldThingDestroyed`/`WorldThingDied` from `EntityManager` and `HandleEntityDeath`. The hooks are
+  guarded by `ZScriptHost`, the same budget and fault policy a `ZBehavior` uses. A handler subclass is skipped by the
+  lowering too: a subclass that declares nothing shares its base class's generated type, so only the class that owns the
+  type is registered and instantiated.
+- **One bad script class never stops another.** A class that fails to bind keeps its actor definition and loses its
+  behavior, but a member reference *into* that class from another one would generate code against a type that does not
+  exist and fail the whole assembly. The binder records every cross class reference while it binds, then rejects the ones
+  that point at a class that did not compile, propagating until it settles. `RejectUncompilableReferences` in
+  `ZSharpSemanticBinder` owns that rule; do not emit a member access whose declaring class has an empty `CodegenOwner`.
+  For the same reason an engine hook (`Tick`, `DoEffect`, `PostBeginPlay`) may only be run on `self` or through `Super`.
+- **Script fields are saved.** `EntityModel.ScriptState` carries a generated per-class blob written by
+  `ZBehavior.SaveScriptState`; `ZEntityRef` state stores only the entity id and rebinds to the current world on load. Static
+  fields are deliberately not saved, they are rebuilt from their initializers. A malformed blob faults the behavior instead
+  of failing the save. Handler state travels in `WorldModel.EventHandlerStates`.
+- **Scripted inventory effects are hidden entities.** A player's inventory has no actors, so `ActorActions.GiveInventory`
+  creates a hidden entity (`EntityManager.Create(..., owner, inventoryEffect: true)`) whose `Tick` calls `DoEffect` and whose
+  disposal calls `OnDestroy`. That entity is skipped by physics, damage and rendering; do not make it visible or blockmapped.
+- **Models are MODELDEF plus MD3.** `EntityDefinition.Model` is attached during composition; `ModelRenderer` queues an entity
+  whose current frame maps to a `FrameIndex`, multiplies the MODELDEF scale by the entity's `Scale`, and draws after sprites.
+  `MODELDEF` supports `#include`, expanded in `DefinitionEntries.ParseModelDef`. An MD3 vertex layout is detected, not assumed.
+- **Cvars are per archive collection.** `CVARINFO` declarations become `CVar` values in `ArchiveCollection.CVars`; engine
+  values such as `compat_nopassover` are computed providers. Scripts read and write them through `ZNative.CVar*`, which falls
+  back to a default when the name is absent.
 - **Scripts cannot hang or flood the engine.** Every behavior has a per tick work budget (a separate per thread one for
   `static` functions, which have no instance) and every entry point catches; a fault logs `ZS0020` and that behavior goes
   inert. Do not remove the budget checks from generated loop bodies without replacing them. `A_Log` is capped per behavior per
-  tick for the same reason.
+  tick for the same reason. Script tick time is reported by `WorldProfiler.TickScript` (inside `TickEntity`) and world handler
+  time by `TickScriptEvent`; keep those scopes around any new script entry point that runs per tic.
 - **Renaming a type changes xunit's order** (see Test harness). If a rename suddenly reddens unrelated tests, suspect shared
   world state, not your rename.
 - **`assets.pk3` is generated.** It is gitignored; both `Tests` and `Client` post-build targets zip `Assets/Assets` into

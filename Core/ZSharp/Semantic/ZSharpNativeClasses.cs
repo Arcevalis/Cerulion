@@ -25,7 +25,11 @@ public static class ZSharpNativeClasses
     };
 
     public static ZSharpClassInfo Object { get; }
+    public static ZSharpClassInfo Thinker { get; }
     public static ZSharpClassInfo Actor { get; }
+    public static ZSharpClassInfo ThinkerIterator { get; }
+    public static ZSharpClassInfo EventHandler { get; }
+    public static ZSharpClassInfo WorldEvent { get; }
 
     /// <summary>The type of <c>self</c> inside a script class.</summary>
     public static ZSharpTypeInfo ActorType => Actor.Type;
@@ -33,7 +37,22 @@ public static class ZSharpNativeClasses
     static ZSharpNativeClasses()
     {
         Object = new ZSharpClassInfo("Object", ZSharpSpan.None, null, isNative: true, classIndex: 0);
-        Actor = new ZSharpClassInfo("Actor", ZSharpSpan.None, Object, isNative: true, classIndex: 1);
+        Thinker = new ZSharpClassInfo("Thinker", ZSharpSpan.None, Object, isNative: true, classIndex: 1);
+        Actor = new ZSharpClassInfo("Actor", ZSharpSpan.None, Thinker, isNative: true, classIndex: 2);
+        ThinkerIterator = new ZSharpClassInfo("ThinkerIterator", ZSharpSpan.None, Object, isNative: true,
+            classIndex: 3, clrName: "ZThinkerIterator");
+        EventHandler = new ZSharpClassInfo("EventHandler", ZSharpSpan.None, Object, isNative: true, classIndex: 4);
+        WorldEvent = new ZSharpClassInfo("WorldEvent", ZSharpSpan.None, Object, isNative: true, classIndex: 5,
+            clrName: "ZWorldEvent");
+
+        ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
+            [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
+            isVirtual: false, isOverride: false, isFinal: false, isPrivate: false, isProtected: false, body: null,
+            slot: -1, ZSharpNativeMethod.ThinkerIteratorCreate, ZSharpSpan.None));
+
+        ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Next", ThinkerIterator, Thinker.Type, [], isStatic: false,
+            isVirtual: false, isOverride: false, isFinal: false, isPrivate: false, isProtected: false, body: null,
+            slot: -1, ZSharpNativeMethod.ThinkerIteratorNext, ZSharpSpan.None));
 
         AddField("health", ZSharpTypeInfo.Int, ZSharpNativeField.Health);
         AddField("pos", ZSharpTypeInfo.Vector3, ZSharpNativeField.Position, readOnly: true);
@@ -41,16 +60,55 @@ public static class ZSharpNativeClasses
         AddField("vel", ZSharpTypeInfo.Vector3, ZSharpNativeField.Velocity);
         AddField("target", Actor.Type, ZSharpNativeField.Target);
         AddField("owner", Actor.Type, ZSharpNativeField.Owner);
+        AddField("radius", ZSharpTypeInfo.Double, ZSharpNativeField.Radius);
+        AddField("height", ZSharpTypeInfo.Double, ZSharpNativeField.Height);
+        AddField("scale", ZSharpTypeInfo.Vector3, ZSharpNativeField.Scale);
+        AddField("floorz", ZSharpTypeInfo.Double, ZSharpNativeField.FloorZ, readOnly: true);
+        AddField("ceilingz", ZSharpTypeInfo.Double, ZSharpNativeField.CeilingZ, readOnly: true);
+        AddField("bSolid", ZSharpTypeInfo.Bool, ZSharpNativeField.Solid);
+        AddField("bShootable", ZSharpTypeInfo.Bool, ZSharpNativeField.Shootable);
+        AddField("bInvisible", ZSharpTypeInfo.Bool, ZSharpNativeField.Invisible);
+        AddField("bDropped", ZSharpTypeInfo.Bool, ZSharpNativeField.Dropped);
+        AddField("bSpecial", ZSharpTypeInfo.Bool, ZSharpNativeField.Special);
+        AddField("bIsMonster", ZSharpTypeInfo.Bool, ZSharpNativeField.IsMonster);
 
         AddMethod("Tick", ZSharpTypeInfo.Void, ZSharpNativeMethod.Tick, isVirtual: true);
         AddMethod("PostBeginPlay", ZSharpTypeInfo.Void, ZSharpNativeMethod.PostBeginPlay, isVirtual: true);
         AddMethod("Initialize", ZSharpTypeInfo.Void, ZSharpNativeMethod.Initialize, isVirtual: true);
+        AddMethod("DoEffect", ZSharpTypeInfo.Void, ZSharpNativeMethod.DoEffect, isVirtual: true);
+        AddMethod("OnDestroy", ZSharpTypeInfo.Void, ZSharpNativeMethod.OnDestroy, isVirtual: true);
         AddMethod("IsDead", ZSharpTypeInfo.Bool, ZSharpNativeMethod.IsDead, isVirtual: false);
 
         List<ZSharpParameterInfo> logParameters = [new("message", ZSharpTypeInfo.String, ZSharpSpan.None)];
         Actor.TryAddMethod(new ZSharpMethodInfo("A_Log", Actor, ZSharpTypeInfo.Void, logParameters, isStatic: false,
             isVirtual: false, isOverride: false, isFinal: false, isPrivate: false, isProtected: false, body: null,
             slot: -1, ZSharpNativeMethod.ALog, ZSharpSpan.None));
+
+        // The rest of the action surface is the table of actions that have a real
+        // implementation, so it cannot drift from the engine.
+        ZSharpActionLibrary.AddTo(Actor);
+
+        AddEventHandlerMethod("WorldLoaded", [], ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldUnloading", [], ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldTick", [], ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldThingSpawned", [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)],
+            ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldThingDestroyed", [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)],
+            ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldThingDied", [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)],
+            ZSharpNativeMethod.None);
+
+        WorldEvent.TryAddField(new ZSharpFieldInfo("thing", WorldEvent, Actor.Type, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.WorldEventThing, ZSharpSpan.None));
+    }
+
+    private static void AddEventHandlerMethod(string name, List<ZSharpParameterInfo> parameters,
+        ZSharpNativeMethod native)
+    {
+        EventHandler.TryAddMethod(new ZSharpMethodInfo(name, EventHandler, ZSharpTypeInfo.Void, parameters,
+            isStatic: false, isVirtual: true, isOverride: false, isFinal: false, isPrivate: false,
+            isProtected: false, body: null, slot: -1, native, ZSharpSpan.None));
     }
 
     private static void AddField(string name, ZSharpTypeInfo type, ZSharpNativeField native, bool readOnly = false)
@@ -78,8 +136,20 @@ public static class ZSharpNativeClasses
         if (name.Equals("Object", StringComparison.OrdinalIgnoreCase))
             return Object.Type;
 
+        if (name.Equals("Thinker", StringComparison.OrdinalIgnoreCase))
+            return Thinker.Type;
+
         if (name.Equals("Actor", StringComparison.OrdinalIgnoreCase))
             return Actor.Type;
+
+        if (name.Equals("ThinkerIterator", StringComparison.OrdinalIgnoreCase))
+            return ThinkerIterator.Type;
+
+        if (name.Equals("EventHandler", StringComparison.OrdinalIgnoreCase))
+            return EventHandler.Type;
+
+        if (name.Equals("WorldEvent", StringComparison.OrdinalIgnoreCase))
+            return WorldEvent.Type;
 
         return null;
     }
@@ -87,5 +157,33 @@ public static class ZSharpNativeClasses
     /// <summary>True for the class names that are always available to a script.</summary>
     public static bool IsNativeClassName(string name) =>
         name.Equals("Object", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("Actor", StringComparison.OrdinalIgnoreCase);
+        name.Equals("Thinker", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Actor", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("ThinkerIterator", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("EventHandler", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("WorldEvent", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// True when <paramref name="info"/> is a world event handler rather than an
+    /// actor: it derives from <c>EventHandler</c> and has no actor definition.
+    /// </summary>
+    public static bool IsEventHandlerClass(ZSharpClassInfo info)
+    {
+        ZSharpClassInfo? current = info;
+        int guard = 0;
+
+        while (current != null && guard++ < 256)
+        {
+            if (ReferenceEquals(current, EventHandler))
+                return true;
+
+            current = current.BaseClass;
+        }
+
+        return false;
+    }
+
+    /// <summary>True when a declared parent name means "world event handler".</summary>
+    public static bool IsEventHandlerParent(string? parent) =>
+        parent != null && parent.Equals("EventHandler", StringComparison.OrdinalIgnoreCase);
 }

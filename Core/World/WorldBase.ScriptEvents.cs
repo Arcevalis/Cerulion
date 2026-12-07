@@ -74,9 +74,23 @@ public abstract partial class WorldBase
 
     private void TickScriptEventHandlers()
     {
-        // Handlers are appended during world load, so a loop is safe and cheap.
-        for (int i = 0; i < m_scriptEventHandlers.Count; i++)
-            m_scriptEventHandlers[i].WorldTick();
+        if (m_scriptEventHandlers.Count == 0)
+            return;
+
+        // Handler ticks are script work too, shown next to the entity script cost.
+        Cerulion.Util.Profiling.ProfilerStopwatch scriptTime = Profiler.World.TickScriptEvent;
+        scriptTime.Start();
+
+        try
+        {
+            // Handlers are appended during world load, so a loop is safe and cheap.
+            for (int i = 0; i < m_scriptEventHandlers.Count; i++)
+                m_scriptEventHandlers[i].WorldTick();
+        }
+        finally
+        {
+            scriptTime.Stop();
+        }
     }
 
     internal void NotifyScriptThingSpawned(Entity entity)

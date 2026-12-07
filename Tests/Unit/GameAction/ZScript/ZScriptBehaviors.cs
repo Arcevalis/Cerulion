@@ -129,8 +129,8 @@ public class ZScriptBehaviors
         var runtime = world.ArchiveCollection.Definitions.ZScript.Runtime;
 
         runtime.HasExecution.Should().BeTrue();
-        runtime.Behaviors.Keys.Should().BeEquivalentTo("ZsTicker", "ZsChild", "ZsFaulty", "ZsRunaway");
-        world.ArchiveCollection.Definitions.ZScript.ExecutableClassCount.Should().Be(4);
+        runtime.Behaviors.Keys.Should().BeEquivalentTo("ZsTicker", "ZsChild", "ZsFaulty", "ZsRunaway", "ZsBroken");
+        world.ArchiveCollection.Definitions.ZScript.ExecutableClassCount.Should().Be(5);
     }
 
     [Fact(DisplayName = "ZScript includes are part of the compiled unit")]
@@ -148,7 +148,40 @@ public class ZScriptBehaviors
         world.EntityManager.DefinitionComposer.GetByName("ZsImp")!.Properties.Health.Should().Be(999);
     }
 
-    [Fact(DisplayName = "ZScript behaviors survive saving and loading")]
+    [Fact(DisplayName = "ZScript tick time is counted by the world profiler")]
+    public void ScriptTickIsProfiled()
+    {
+        var world = LoadWorld(nameof(ScriptTickIsProfiled));
+        GameActions.CreateEntity(world, "ZsTicker", new Vec3D(-256, -256, 0));
+
+        GameActions.TickWorld(world, 3);
+
+        // The timer is nested inside TickEntity, so the overlay can show how much
+        // of the entity tick the script owns.
+        world.Profiler.World.TickScript.TotalMilliseconds.Should().BeGreaterThan(0);
+        world.Profiler.World.TickEntity.TotalMilliseconds.Should()
+            .BeGreaterThanOrEqualTo(world.Profiler.World.TickScript.TotalMilliseconds);
+    }
+
+    [Fact(DisplayName = "ZScript OnDestroy runs while self still resolves")]
+    public void OnDestroyRunsWithLiveSelf()
+    {
+        var world = LoadWorld(nameof(OnDestroyRunsWithLiveSelf));
+        Entity entity = GameActions.CreateEntity(world, "ZsTicker", new Vec3D(-256, -256, 0));
+
+        GameActions.TickWorld(world, 1);
+        entity.Health.Should().Be(511);
+
+        world.EntityManager.Destroy(entity);
+
+        entity.IsDisposed.Should().BeTrue();
+
+        // The fixture writes 777 only inside `if (self)`, so a dead handle during
+        // the hook would leave the tick value in place.
+        entity.Health.Should().Be(777);
+    }
+
+    [Fact(DisplayName = "ZScript behaviors and their fields survive saving and loading")]
     public void BehaviorsSurviveSaveLoad()
     {
         var world = LoadWorld(nameof(BehaviorsSurviveSaveLoad));
@@ -168,9 +201,9 @@ public class ZScriptBehaviors
         restored.Should().NotBeNull();
         restored!.Health.Should().Be(513);
 
-        // Script fields are not serialized: the initializer resets counter to 0 and
-        // PostBeginPlay is not replayed, so the next tic writes 501.
+        // The save carries the script field, so the counter resumes at 13 and the
+        // next tic writes 514. PostBeginPlay is not replayed, as before.
         GameActions.TickWorld(reloaded, 1);
-        restored.Health.Should().Be(501);
+        restored.Health.Should().Be(514);
     }
 }

@@ -287,7 +287,7 @@ public class ZSharpSemanticTests
     public void UnknownParentIsNotExecutable()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
-        var tree = Bind("class MyHandler : EventHandler { override void WorldTick() { } }", diagnostics);
+        var tree = Bind("class MyClass : TotallyUnknownClass { override void Tick() { } }", diagnostics);
 
         tree.HasExecutableCode.Should().BeFalse();
         diagnostics.Diagnostics.Should().NotContain(x => x.Code == ZSharpDiagnosticCode.SemanticError);

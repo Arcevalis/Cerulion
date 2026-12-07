@@ -1,4 +1,3 @@
-using Cerulion.Util;
 using Cerulion.World;
 
 namespace Cerulion.ZSharp.Runtime;
@@ -16,11 +15,14 @@ public static class ZLevel
     /// </summary>
     public const double PixelStretch = 1.2;
 
-    /// <summary>Seconds elapsed since the level was loaded.</summary>
-    public static double TotalTime => WorldStatic.World.GlobalData.TotalTime / Constants.TicksPerSecond;
+    /// <summary>
+    /// Tics elapsed since the level was loaded. ZScript exposes the game clock in
+    /// tics, so a mod can assign it to an <c>int</c>; divide by 35 for seconds.
+    /// </summary>
+    public static int TotalTime => WorldStatic.World.GlobalData.TotalTime;
 
-    /// <summary>Seconds the level has been running with a live player.</summary>
-    public static double Time => WorldStatic.World.LevelTime / Constants.TicksPerSecond;
+    /// <summary>Tics the level has been running with a live player.</summary>
+    public static int Time => WorldStatic.World.LevelTime;
 
     public static string MapName => WorldStatic.World.MapName;
 }

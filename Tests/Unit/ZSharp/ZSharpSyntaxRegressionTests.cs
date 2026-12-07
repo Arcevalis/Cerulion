@@ -98,8 +98,8 @@ public class ZSharpSyntaxRegressionTests
         diagnostics.Diagnostics.Should().NotContain(x => x.Code == ZSharpDiagnosticCode.RecoveredMember);
     }
 
-    [Fact(DisplayName = "ZScript reports an array local without breaking the body")]
-    public void ReportsArrayLocal()
+    [Fact(DisplayName = "ZScript parses an array local without breaking the body")]
+    public void ParsesArrayLocal()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         var declaration = ZSharpTestHelper.ParseSingleClass("""
@@ -113,13 +113,17 @@ public class ZSharpSyntaxRegressionTests
             }
             """, diagnostics);
 
-        diagnostics.Diagnostics.Should().Contain(x => x.Message.Contains("Array local"));
+        diagnostics.ErrorCount.Should().Be(0);
         declaration.HasErrors.Should().BeFalse();
-        declaration.HasUncompilableMembers.Should().BeTrue();
+        declaration.HasUncompilableMembers.Should().BeFalse();
+
+        var local = declaration.Methods[0].Body!.Statements.OfType<ZSharpLocalDeclarationStatement>().First();
+        local.IsArray.Should().BeTrue();
+        local.Initializer.Should().BeOfType<ZSharpArrayInitializerExpression>().Which.Elements.Should().HaveCount(2);
     }
 
-    [Fact(DisplayName = "ZScript reports the is operator and keeps the statement")]
-    public void ReportsIsOperator()
+    [Fact(DisplayName = "ZScript parses the is operator and keeps the statement")]
+    public void ParsesIsOperator()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         var declaration = ZSharpTestHelper.ParseSingleClass("""
@@ -132,8 +136,8 @@ public class ZSharpSyntaxRegressionTests
             }
             """, diagnostics);
 
-        diagnostics.Diagnostics.Should().Contain(x => x.Message.Contains("'is' operator"));
+        diagnostics.ErrorCount.Should().Be(0);
         declaration.HasErrors.Should().BeFalse();
-        declaration.HasUncompilableMembers.Should().BeTrue();
+        declaration.HasUncompilableMembers.Should().BeFalse();
     }
 }

@@ -74,6 +74,32 @@ public sealed class ZSharpBoundSelf : ZSharpBoundExpression
     }
 }
 
+/// <summary>A fixed size array built from an initializer list.</summary>
+public sealed class ZSharpBoundArrayCreation : ZSharpBoundExpression
+{
+    public readonly IReadOnlyList<ZSharpBoundExpression> Elements;
+
+    public ZSharpBoundArrayCreation(ZSharpTypeInfo elementType, IReadOnlyList<ZSharpBoundExpression> elements,
+        ZSharpSpan span) : base(ZSharpTypeInfo.ForArray(elementType), span)
+    {
+        Elements = elements;
+    }
+}
+
+/// <summary><c>names[i]</c>. The index is always an integer.</summary>
+public sealed class ZSharpBoundIndex : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Target;
+    public readonly ZSharpBoundExpression Index;
+
+    public ZSharpBoundIndex(ZSharpBoundExpression target, ZSharpBoundExpression index, ZSharpSpan span)
+        : base(target.Type.Element!, span)
+    {
+        Target = target;
+        Index = index;
+    }
+}
+
 public sealed class ZSharpBoundLocal : ZSharpBoundExpression
 {
     public readonly ZSharpLocalInfo Local;
@@ -134,11 +160,19 @@ public sealed class ZSharpBoundVectorMember : ZSharpBoundExpression
     public readonly ZSharpBoundExpression Target;
     public readonly string Member;
 
-    public ZSharpBoundVectorMember(ZSharpBoundExpression target, string member, ZSharpTypeInfo type, ZSharpSpan span)
-        : base(type, span)
+    /// <summary>
+    /// True when the component can be written. Only a component of the actor's
+    /// native Scale can, because it is written back through the entity; a local
+    /// vector is a value and a component write would be lost.
+    /// </summary>
+    public readonly bool IsAssignable;
+
+    public ZSharpBoundVectorMember(ZSharpBoundExpression target, string member, ZSharpTypeInfo type,
+        ZSharpSpan span, bool isAssignable = false) : base(type, span)
     {
         Target = target;
         Member = member;
+        IsAssignable = isAssignable;
     }
 }
 
@@ -234,5 +268,56 @@ public sealed class ZSharpBoundCast : ZSharpBoundExpression
     {
         Operand = operand;
         TargetType = targetType;
+    }
+}
+
+/// <summary>An <c>is</c> class check.</summary>
+public sealed class ZSharpBoundIs : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Operand;
+    public readonly string ClassName;
+
+    public ZSharpBoundIs(ZSharpBoundExpression operand, string className, ZSharpSpan span)
+        : base(ZSharpTypeInfo.Bool, span)
+    {
+        Operand = operand;
+        ClassName = className;
+    }
+}
+
+/// <summary>A read only value of the global <c>Level</c> object.</summary>
+public sealed class ZSharpBoundLevelValue : ZSharpBoundExpression
+{
+    /// <summary>The property name on <see cref="Runtime.ZLevel"/>.</summary>
+    public readonly string Property;
+
+    public ZSharpBoundLevelValue(string property, ZSharpTypeInfo type, ZSharpSpan span) : base(type, span)
+    {
+        Property = property;
+    }
+}
+
+/// <summary><c>Console.Printf(format, ...)</c>, which prints to the console.</summary>
+public sealed class ZSharpBoundPrintf : ZSharpBoundExpression
+{
+    public readonly ZSharpBoundExpression Format;
+    public readonly IReadOnlyList<ZSharpBoundExpression> Arguments;
+
+    public ZSharpBoundPrintf(ZSharpBoundExpression format, IReadOnlyList<ZSharpBoundExpression> arguments,
+        ZSharpSpan span) : base(ZSharpTypeInfo.Void, span)
+    {
+        Format = format;
+        Arguments = arguments;
+    }
+}
+
+/// <summary>A global declared by <c>CVARINFO</c>.</summary>
+public sealed class ZSharpBoundCVar : ZSharpBoundExpression
+{
+    public readonly string Name;
+
+    public ZSharpBoundCVar(string name, ZSharpTypeInfo type, ZSharpSpan span) : base(type, span)
+    {
+        Name = name;
     }
 }

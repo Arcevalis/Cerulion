@@ -23,8 +23,13 @@ public static class ActorActions
         if (entity.IsDisposed)
             return false;
 
-        radius = System.Math.Max(0, radius);
-        height = System.Math.Max(0, height);
+        // A negative value means "keep the current one", which is how the action
+        // lets a caller change one dimension only.
+        if (radius < 0)
+            radius = entity.Radius;
+
+        if (height < 0)
+            height = entity.Height;
 
         if (!testPos)
         {

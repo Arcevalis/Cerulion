@@ -123,6 +123,7 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
             Assembly assembly = context.LoadFromStream(stream);
 
             Dictionary<string, ZSharpBehaviorInfo> behaviors = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, ZSharpEventHandlerInfo> eventHandlers = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<int, Type> typesBySlot = [];
 
             foreach (var boundClass in tree.Classes)
@@ -144,10 +145,24 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
                     typesBySlot[slot] = behaviorType;
                 }
 
+                // A world event handler is not an entity behavior: the world
+                // instantiates it and calls its hooks. A handler subclass that
+                // declares nothing shares its base class's generated type, so only
+                // the class that owns the type is registered: one instance and one
+                // set of saved fields instead of two under two names.
+                if (ZSharpNativeClasses.IsEventHandlerClass(boundClass.Info))
+                {
+                    if (!ReferenceEquals(boundClass.BehaviorOwner, boundClass))
+                        continue;
+
+                    eventHandlers[boundClass.Name] = new ZSharpEventHandlerInfo(boundClass.Name, behaviorType);
+                    continue;
+                }
+
                 behaviors[boundClass.Name] = new ZSharpBehaviorInfo(boundClass.Name, behaviorType);
             }
 
-            return new ZSharpRuntime(context, behaviors, typesBySlot.Count);
+            return new ZSharpRuntime(context, behaviors, eventHandlers, typesBySlot.Count);
         }
         catch (Exception e)
         {

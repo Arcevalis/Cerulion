@@ -47,6 +47,12 @@ public sealed class CSharpCodeGenerator
         // A function body that always returns still gets a default return as a
         // safety net, which can make that line unreachable.
         WriteLine("#pragma warning disable CS0162");
+        // A script field may only ever be written by another entity, as
+        // RadiusDebug does, so the compiler cannot see an assignment.
+        WriteLine("#pragma warning disable CS0649");
+        // A mod may declare a local or a field it never reads; that is valid
+        // ZScript and the generated class must still compile.
+        WriteLine("#pragma warning disable CS0219, CS0414");
         WriteLine("using Cerulion.ZSharp.Runtime;");
         WriteLine("");
         WriteLine($"namespace {GeneratedNamespace}");
@@ -65,13 +71,21 @@ public sealed class CSharpCodeGenerator
     private void EmitClass(ZSharpBoundClass boundClass)
     {
         string className = ClassName(boundClass.Slot);
-        string baseName = boundClass.BehaviorBase != null ? ClassName(boundClass.BehaviorBase.Slot) : "ZBehavior";
+        bool isEventHandler = ZSharpNativeClasses.IsEventHandlerClass(boundClass.Info);
+        string baseName = boundClass.BehaviorBase != null ? ClassName(boundClass.BehaviorBase.Slot)
+            : isEventHandler ? "ZEventHandler"
+            : "ZBehavior";
 
         WriteLine($"public class {className} : {baseName}");
         WriteLine("{");
         m_indent++;
 
-        WriteLine($"public {className}(ZEntityRef self) : base(self)");
+        // An event handler is a world level object with no entity, so its
+        // constructor takes nothing and chains to the generated handler base. An
+        // actor behavior always receives the entity handle.
+        string constructor = isEventHandler ? $"{className}()" : $"{className}(ZEntityRef self) : base(self)";
+
+        WriteLine($"public {constructor}");
         WriteLine("{");
         WriteLine("}");
 
@@ -81,13 +95,66 @@ public sealed class CSharpCodeGenerator
         EmitFields(boundClass);
         EmitStaticInitializer(boundClass);
         EmitOnInitialize(boundClass);
+        EmitScriptState(boundClass);
 
         foreach (var method in boundClass.Methods)
             EmitMethod(method);
 
+        EmitStateCode(boundClass);
+
         m_indent--;
         WriteLine("}");
         WriteLine("");
+    }
+
+    /// <summary>
+    /// Emits one private bool method per inline state code block, plus the
+    /// ordinal dispatch the frame action calls.
+    /// </summary>
+    private void EmitStateCode(ZSharpBoundClass boundClass)
+    {
+        if (boundClass.StateCodes.Count == 0)
+            return;
+
+        foreach (ZSharpBoundStateCode code in boundClass.StateCodes)
+        {
+            WriteLine("");
+            WriteLine($"private bool StateCode_{code.Index}()");
+            WriteLine("{");
+            m_indent++;
+            m_inStaticMethod = false;
+            WriteLine($"{BudgetCall};");
+            EmitStatements(code.Body.Statements);
+            WriteLine("return true;");
+            m_indent--;
+            WriteLine("}");
+        }
+
+        WriteLine("");
+        WriteLine("protected override bool OnStateCode(int ordinal)");
+        WriteLine("{");
+        m_indent++;
+        WriteLine("switch (ordinal)");
+        WriteLine("{");
+        m_indent++;
+
+        foreach (ZSharpBoundStateCode code in boundClass.StateCodes)
+        {
+            WriteLine($"case {code.Index}:");
+            m_indent++;
+            WriteLine($"return StateCode_{code.Index}();");
+            m_indent--;
+        }
+
+        WriteLine("default:");
+        m_indent++;
+        WriteLine("return true;");
+        m_indent--;
+        m_indent--;
+        WriteLine("}");
+        WriteLine("return true;");
+        m_indent--;
+        WriteLine("}");
     }
 
     private void EmitFields(ZSharpBoundClass boundClass)
@@ -99,8 +166,16 @@ public sealed class CSharpCodeGenerator
 
         foreach (var field in boundClass.Fields)
         {
-            string modifier = field.Field.IsStatic ? "protected static" : "protected";
-            WriteLine($"{modifier} {TypeName(field.Field.Type)} {field.Field.CodegenName};");
+            string modifier = field.Field.IsStatic ? "internal static" : "internal";
+
+            // ZScript strings default to the empty string, not null. The save
+            // writer would throw on a null string, and a read would concatenate
+            // "null" into the text.
+            string initializer = field.Field.Type.Kind is ZSharpTypeKind.String or ZSharpTypeKind.Name
+                ? " = string.Empty"
+                : string.Empty;
+
+            WriteLine($"{modifier} {TypeName(field.Field.Type)} {field.Field.CodegenName}{initializer};");
         }
     }
 
@@ -178,6 +253,120 @@ public sealed class CSharpCodeGenerator
         WriteLine("}");
     }
 
+    /// <summary>
+    /// Serialization of the instance script fields. Static fields are not saved:
+    /// they belong to the class, not the entity, and are rebuilt from their
+    /// initializers when the script loads.
+    /// </summary>
+    private void EmitScriptState(ZSharpBoundClass boundClass)
+    {
+        List<ZSharpBoundField> fields = [];
+        foreach (var field in boundClass.Fields)
+        {
+            if (!field.Field.IsStatic)
+                fields.Add(field);
+        }
+
+        if (fields.Count == 0)
+            return;
+
+        WriteLine("");
+        WriteLine("protected override void SaveScriptState(System.IO.BinaryWriter writer)");
+        WriteLine("{");
+        m_indent++;
+        WriteLine("base.SaveScriptState(writer);");
+
+        foreach (var field in fields)
+        {
+            if (TryWriteState(field.Field, out string write))
+                WriteLine(write);
+        }
+
+        m_indent--;
+        WriteLine("}");
+
+        WriteLine("");
+        WriteLine("protected override void LoadScriptState(System.IO.BinaryReader reader)");
+        WriteLine("{");
+        m_indent++;
+        WriteLine("base.LoadScriptState(reader);");
+
+        foreach (var field in fields)
+        {
+            if (TryReadState(field.Field, out string read))
+                WriteLine(read);
+        }
+
+        m_indent--;
+        WriteLine("}");
+    }
+
+    private static bool TryWriteState(ZSharpFieldInfo field, out string statement)
+    {
+        string name = field.CodegenName;
+
+        switch (field.Type.Kind)
+        {
+            case ZSharpTypeKind.Bool:
+            case ZSharpTypeKind.Int:
+            case ZSharpTypeKind.Uint:
+            case ZSharpTypeKind.Float:
+            case ZSharpTypeKind.Double:
+            case ZSharpTypeKind.String:
+            case ZSharpTypeKind.Name:
+                statement = $"writer.Write({name});";
+                return true;
+            case ZSharpTypeKind.Vector3:
+                statement = $"ZScriptState.WriteVector(writer, {name});";
+                return true;
+            case ZSharpTypeKind.Class:
+            case ZSharpTypeKind.Null:
+                statement = $"ZScriptState.WriteEntity(writer, {name});";
+                return true;
+            default:
+                statement = string.Empty;
+                return false;
+        }
+    }
+
+    private static bool TryReadState(ZSharpFieldInfo field, out string statement)
+    {
+        string name = field.CodegenName;
+
+        switch (field.Type.Kind)
+        {
+            case ZSharpTypeKind.Bool:
+                statement = $"{name} = reader.ReadBoolean();";
+                return true;
+            case ZSharpTypeKind.Int:
+                statement = $"{name} = reader.ReadInt32();";
+                return true;
+            case ZSharpTypeKind.Uint:
+                statement = $"{name} = reader.ReadUInt32();";
+                return true;
+            case ZSharpTypeKind.Float:
+                statement = $"{name} = reader.ReadSingle();";
+                return true;
+            case ZSharpTypeKind.Double:
+                statement = $"{name} = reader.ReadDouble();";
+                return true;
+            case ZSharpTypeKind.String:
+            case ZSharpTypeKind.Name:
+                statement = $"{name} = reader.ReadString();";
+                return true;
+            case ZSharpTypeKind.Vector3:
+                statement = $"{name} = ZScriptState.ReadVector(reader);";
+                return true;
+            case ZSharpTypeKind.Class:
+            case ZSharpTypeKind.Null:
+                statement = $"{name} = ZScriptState.ReadEntity(reader);";
+                return true;
+            default:
+                statement = string.Empty;
+                return false;
+        }
+    }
+
     private void EmitMethod(ZSharpBoundMethod boundMethod)
     {
         ZSharpMethodInfo method = boundMethod.Method;
@@ -187,10 +376,12 @@ public sealed class CSharpCodeGenerator
         if (hook != null)
         {
             WriteLine("");
-            WriteLine($"protected override void {hook}()");
+            WriteLine($"protected override void {hook}({HookParameters(method)})");
             WriteLine("{");
             m_indent++;
-            WriteLine("StepBudget();");
+            // An override has an instance even when the previous member was static.
+            m_inStaticMethod = false;
+            WriteLine($"{BudgetCall};");
             EmitStatements(boundMethod.Body.Statements);
             m_indent--;
             WriteLine("}");
@@ -198,12 +389,12 @@ public sealed class CSharpCodeGenerator
         }
 
         string modifiers = method.IsStatic
-            ? "protected static"
+            ? "internal static"
             : method.IsOverride
-                ? "protected override"
+                ? "internal override"
                 : method.IsVirtual
-                    ? "protected virtual"
-                    : "protected";
+                    ? "internal virtual"
+                    : "internal";
 
         StringBuilder signature = new();
         signature.Append(modifiers);
@@ -250,18 +441,69 @@ public sealed class CSharpCodeGenerator
     /// hook, or null for an ordinary function. The binder guarantees a matching
     /// signature and rejects a plain <c>Tick</c>, so the name is enough.
     /// </summary>
-    private static string? HookName(ZSharpMethodInfo method)
-    {
-        if (!method.IsOverride)
-            return null;
+    private static string? HookName(ZSharpMethodInfo method) =>
+        method.IsOverride ? HookMethodName(method.Name) : null;
 
-        if (method.Name.Equals("Tick", StringComparison.OrdinalIgnoreCase))
+    /// <summary>
+    /// The generated override name for one of the engine hook names, or null when
+    /// the name is not a hook. A <c>Super</c> call reaches the native declaration,
+    /// which is not an override of a script function, so the name is looked up on
+    /// its own there.
+    /// </summary>
+    private static string? HookMethodName(string name)
+    {
+        if (name.Equals("Tick", StringComparison.OrdinalIgnoreCase))
             return "OnTick";
 
-        if (method.Name.Equals("PostBeginPlay", StringComparison.OrdinalIgnoreCase))
+        if (name.Equals("PostBeginPlay", StringComparison.OrdinalIgnoreCase))
             return "OnPostBeginPlay";
 
+        // World event handler hooks. The binder only accepts these on a class that
+        // derives from EventHandler, because that is where the virtual lives.
+        if (name.Equals("WorldLoaded", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldLoaded";
+
+        if (name.Equals("WorldUnloading", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldUnloading";
+
+        if (name.Equals("WorldTick", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldTick";
+
+        if (name.Equals("WorldThingSpawned", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldThingSpawned";
+
+        if (name.Equals("WorldThingDestroyed", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldThingDestroyed";
+
+        if (name.Equals("WorldThingDied", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldThingDied";
+
+        if (name.Equals("DoEffect", StringComparison.OrdinalIgnoreCase))
+            return "OnDoEffect";
+
+        if (name.Equals("OnDestroy", StringComparison.OrdinalIgnoreCase))
+            return "OnDestroyed";
+
         return null;
+    }
+
+    private static string HookParameters(ZSharpMethodInfo method)
+    {
+        if (method.Parameters.Count == 0)
+            return string.Empty;
+
+        StringBuilder builder = new();
+        for (int i = 0; i < method.Parameters.Count; i++)
+        {
+            if (i > 0)
+                builder.Append(", ");
+
+            builder.Append(TypeName(method.Parameters[i].Type));
+            builder.Append(" P");
+            builder.Append(i.ToString(CultureInfo.InvariantCulture));
+        }
+
+        return builder.ToString();
     }
 
     private void EmitStatements(IReadOnlyList<ZSharpBoundStatement> statements)
@@ -519,12 +761,77 @@ public sealed class CSharpCodeGenerator
                 return Assignment(assignment);
             case ZSharpBoundCast cast:
                 return Cast(cast);
+            case ZSharpBoundIs isExpression:
+                return $"ZNative.IsA({Expression(isExpression.Operand)}, {EscapeString(isExpression.ClassName)})";
+            case ZSharpBoundLevelValue levelValue:
+                return $"ZLevel.{levelValue.Property}";
+            case ZSharpBoundCVar cvar:
+                return CVarAccess(cvar);
+            case ZSharpBoundPrintf printf:
+            {
+                StringBuilder builder = new();
+                builder.Append("ZNative.Printf(");
+                builder.Append(Expression(printf.Format));
+                builder.Append(", new object[] { ");
+                for (int i = 0; i < printf.Arguments.Count; i++)
+                {
+                    if (i > 0)
+                        builder.Append(", ");
+
+                    builder.Append(Expression(printf.Arguments[i]));
+                }
+
+                builder.Append(" })");
+                return builder.ToString();
+            }
             case ZSharpBoundVectorMember vectorMember:
                 return $"{Expression(vectorMember.Target)}.{vectorMember.Member}";
+            case ZSharpBoundArrayCreation creation:
+                {
+                    StringBuilder builder = new();
+                    builder.Append("new ZArray<");
+                    builder.Append(TypeName(creation.Type.Element!));
+                    builder.Append(">(");
+
+                    for (int i = 0; i < creation.Elements.Count; i++)
+                    {
+                        if (i > 0)
+                            builder.Append(", ");
+
+                        builder.Append(Expression(creation.Elements[i]));
+                    }
+
+                    builder.Append(')');
+                    return builder.ToString();
+                }
+            case ZSharpBoundIndex index:
+                {
+                    string indexText = Expression(index.Index);
+                    if (index.Index.Type.Kind == ZSharpTypeKind.Uint)
+                        indexText = $"((int)({indexText}))";
+
+                    return $"{Expression(index.Target)}[{indexText}]";
+                }
             default:
                 return "default";
         }
     }
+
+    private static string CVarAccess(ZSharpBoundCVar cvar) => cvar.Type.Kind switch
+    {
+        ZSharpTypeKind.Int => $"ZNative.CVarInt({EscapeString(cvar.Name)})",
+        ZSharpTypeKind.Double => $"ZNative.CVarDouble({EscapeString(cvar.Name)})",
+        ZSharpTypeKind.Bool => $"ZNative.CVarBool({EscapeString(cvar.Name)})",
+        _ => $"ZNative.CVarString({EscapeString(cvar.Name)})"
+    };
+
+    private static string CVarSetter(ZSharpTypeInfo type) => type.Kind switch
+    {
+        ZSharpTypeKind.Int => "CVarSetInt",
+        ZSharpTypeKind.Double => "CVarSetDouble",
+        ZSharpTypeKind.Bool => "CVarSetBool",
+        _ => "CVarSetString"
+    };
 
     private static string Literal(ZSharpBoundLiteral literal)
     {
@@ -563,6 +870,36 @@ public sealed class CSharpCodeGenerator
     /// </summary>
     private string Assignment(ZSharpBoundAssignment assignment)
     {
+        // A CVARINFO global is written through the registry.
+        if (assignment.Target is ZSharpBoundCVar cvar)
+        {
+            string name = EscapeString(cvar.Name);
+            string setter = CVarSetter(cvar.Type);
+            if (assignment.Operator == "=")
+                return $"ZNative.{setter}({name}, {Expression(assignment.Value)})";
+
+            string current = CVarAccess(cvar);
+            string cvarOperator = assignment.Operator[..^1];
+            return
+                $"ZNative.{setter}({name}, (({TypeName(cvar.Type)})(({current}) {cvarOperator} {Expression(assignment.Value)})))";
+        }
+
+        // A component of the actor's Scale: the vector is a value, so the
+        // component is written back through ZNative.
+        if (assignment.Target is ZSharpBoundVectorMember { IsAssignable: true } component &&
+            component.Target is ZSharpBoundFieldAccess scaleField)
+        {
+            string scaleTarget = FieldTarget(scaleField);
+            int axis = component.Member switch { "X" => 0, "Y" => 1, _ => 2 };
+            if (assignment.Operator == "=")
+                return $"ZNative.SetScaleComponent({scaleTarget}, {axis}, {Expression(assignment.Value)})";
+
+            string current = Expression(component);
+            string binaryOperator = assignment.Operator[..^1];
+            return
+                $"ZNative.SetScaleComponent({scaleTarget}, {axis}, ((double)(({current}) {binaryOperator} {Expression(assignment.Value)})))";
+        }
+
         // A write to another entity's native field. `Self` is a struct field, so a
         // write through it is a variable and needs no help; through a parameter or a
         // property it is a temporary, which C# rejects (CS1612).
@@ -612,6 +949,17 @@ public sealed class CSharpCodeGenerator
         ZSharpNativeField.Velocity => "Vel",
         ZSharpNativeField.Target => "Target",
         ZSharpNativeField.Owner => "Owner",
+        ZSharpNativeField.Radius => "Radius",
+        ZSharpNativeField.Height => "Height",
+        ZSharpNativeField.Scale => "Scale",
+        ZSharpNativeField.FloorZ => "FloorZ",
+        ZSharpNativeField.CeilingZ => "CeilingZ",
+        ZSharpNativeField.Solid => "Solid",
+        ZSharpNativeField.Shootable => "Shootable",
+        ZSharpNativeField.Invisible => "Invisible",
+        ZSharpNativeField.Dropped => "Dropped",
+        ZSharpNativeField.Special => "Special",
+        ZSharpNativeField.IsMonster => "IsMonster",
         _ => "Health"
     };
 
@@ -623,6 +971,15 @@ public sealed class CSharpCodeGenerator
         ZSharpNativeField.Velocity => "Vel",
         ZSharpNativeField.Target => "Target",
         ZSharpNativeField.Owner => "Owner",
+        ZSharpNativeField.Radius => "Radius",
+        ZSharpNativeField.Height => "Height",
+        ZSharpNativeField.Scale => "Scale",
+        ZSharpNativeField.Solid => "Solid",
+        ZSharpNativeField.Shootable => "Shootable",
+        ZSharpNativeField.Invisible => "Invisible",
+        ZSharpNativeField.Dropped => "Dropped",
+        ZSharpNativeField.Special => "Special",
+        ZSharpNativeField.IsMonster => "IsMonster",
         _ => null
     };
 
@@ -631,13 +988,30 @@ public sealed class CSharpCodeGenerator
 
     private string FieldAccess(ZSharpBoundFieldAccess field)
     {
+        if (field.Field.Native == ZSharpNativeField.WorldEventThing)
+            return $"{FieldTarget(field)}.Thing";
+
         if (field.Field.Native != ZSharpNativeField.None)
             return $"{FieldTarget(field)}.{NativeMemberName(field.Field.Native)}";
 
-        // Script fields are reachable only through self in M1, which the binder
-        // enforces, so the plain name is the instance field.
+        if (!field.Field.IsStatic && field.Target is not (null or ZSharpBoundSelf))
+            return $"{ScriptReceiver(field.Target, field.Field.CodegenOwner)}.{field.Field.CodegenName}";
+
+        // A static field is named through the class that declares it, so a call
+        // from another script class compiles.
+        if (field.Field.IsStatic && field.Field.CodegenOwner.Length > 0)
+            return $"{field.Field.CodegenOwner}.{field.Field.CodegenName}";
+
         return field.Field.CodegenName;
     }
+
+    /// <summary>
+    /// The behavior instance of another entity, typed as the class that declared
+    /// the member. A missing behavior faults the script rather than silently
+    /// reading or writing this entity's state.
+    /// </summary>
+    private string ScriptReceiver(ZSharpBoundExpression target, string owner) =>
+        $"(({owner})ZNative.ScriptBehavior<{owner}>({Expression(target)}))";
 
     private string MethodCall(ZSharpBoundMethodCall call)
     {
@@ -645,10 +1019,25 @@ public sealed class CSharpCodeGenerator
 
         // A script function that overrides an engine hook is emitted as the
         // matching On... method, so calls to it (including Super calls) have to
-        // use that name too.
-        string? hook = HookName(call.Method);
+        // use that name too. A Super call reaches the inherited declaration, which
+        // for a hook is the native method rather than a script override, so the
+        // name is resolved from the method name there.
+        string? hook = call.Method.IsOverride || call.IsSuperCall ? HookMethodName(call.Method.Name) : null;
         if (hook != null)
-            return call.IsSuperCall ? $"base.{hook}()" : $"this.{hook}()";
+        {
+            if (call.IsSuperCall)
+                return $"base.{hook}({arguments})";
+
+            string receiver = call.Target is null or ZSharpBoundSelf
+                ? "this"
+                : ScriptReceiver(call.Target, call.Method.CodegenOwner);
+
+            return $"{receiver}.{hook}({arguments})";
+        }
+
+        // A zero argument vanilla action forwards to the DECORATE implementation.
+        if (call.Method.NativeAction is { } nativeAction)
+            return $"ZNative.Action({TargetOf(call)}, {EscapeString(nativeAction)})";
 
         if (call.Method.Native != ZSharpNativeMethod.None)
         {
@@ -658,17 +1047,43 @@ public sealed class CSharpCodeGenerator
                     return $"{TargetOf(call)}.IsDead";
                 case ZSharpNativeMethod.ALog:
                     return $"{TargetOf(call)}.Log({arguments})";
+                case ZSharpNativeMethod.SetSize:
+                    return $"ZNative.SetSize({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.GiveInventory:
+                    return $"ZNative.GiveInventory({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.TakeInventory:
+                    return $"ZNative.TakeInventory({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.SetOrigin:
+                    return $"ZNative.SetOrigin({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.Spawn:
+                    return $"ZNative.Spawn({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.Destroy:
+                    return $"ZNative.Destroy({TargetOf(call)})";
+                case ZSharpNativeMethod.ThinkerIteratorCreate:
+                    return $"new ZThinkerIterator({arguments})";
+                case ZSharpNativeMethod.ThinkerIteratorNext:
+                    return $"{TargetOf(call)}.Next()";
                 case ZSharpNativeMethod.Tick:
                     return call.IsSuperCall ? "base.OnTick()" : "this.OnTick()";
                 case ZSharpNativeMethod.PostBeginPlay:
                     return call.IsSuperCall ? "base.OnPostBeginPlay()" : "this.OnPostBeginPlay()";
                 case ZSharpNativeMethod.Initialize:
                     return call.IsSuperCall ? "base.OnInitialize()" : "this.OnInitialize()";
+                case ZSharpNativeMethod.DoEffect:
+                    return call.IsSuperCall ? "base.OnDoEffect()" : "this.OnDoEffect()";
+                case ZSharpNativeMethod.OnDestroy:
+                    return call.IsSuperCall ? "base.OnDestroyed()" : "this.OnDestroyed()";
             }
         }
 
         if (call.IsSuperCall)
             return $"base.{call.Method.CodegenName}({arguments})";
+
+        if (call.Target == null && call.Method.CodegenOwner.Length > 0)
+            return $"{call.Method.CodegenOwner}.{call.Method.CodegenName}({arguments})";
+
+        if (call.Target is not (null or ZSharpBoundSelf) && call.Method.CodegenOwner.Length > 0)
+            return $"{ScriptReceiver(call.Target, call.Method.CodegenOwner)}.{call.Method.CodegenName}({arguments})";
 
         return $"{call.Method.CodegenName}({arguments})";
     }
@@ -695,11 +1110,27 @@ public sealed class CSharpCodeGenerator
 
     private string Unary(ZSharpBoundUnary unary)
     {
-        if (unary.Operator is "++" or "--" &&
-            unary.Operand is ZSharpBoundFieldAccess { Field.Native: not ZSharpNativeField.None } field &&
-            field.Target is not (null or ZSharpBoundSelf))
+        if (unary.Operator is "++" or "--")
         {
-            return NativeIncrement(field, unary.Operator);
+            if (unary.Operand is ZSharpBoundFieldAccess { Field.Native: not ZSharpNativeField.None } field &&
+                field.Target is not (null or ZSharpBoundSelf))
+            {
+                return NativeIncrement(field, unary.Operator);
+            }
+
+            // A cvar and a Scale component are written through ZNative, so neither
+            // is a C# variable the language would increment. The increment becomes
+            // the matching compound assignment, which already knows how to write
+            // them back. Like NativeIncrement it yields the new value.
+            if (unary.Operand is ZSharpBoundCVar or ZSharpBoundVectorMember { IsAssignable: true })
+            {
+                ZSharpBoundLiteral one = unary.Operand.Type.Kind == ZSharpTypeKind.Double
+                    ? ZSharpBoundLiteral.FromDouble(1, unary.Span)
+                    : ZSharpBoundLiteral.FromInteger(1, unary.Span);
+
+                return Assignment(new ZSharpBoundAssignment(unary.Operator == "++" ? "+=" : "-=", unary.Operand,
+                    one, unary.Span));
+            }
         }
 
         string operand = Expression(unary.Operand);
@@ -817,7 +1248,8 @@ public sealed class CSharpCodeGenerator
         ZSharpTypeKind.String => "string",
         ZSharpTypeKind.Name => "string",
         ZSharpTypeKind.Vector3 => "ZVec3",
-        ZSharpTypeKind.Class or ZSharpTypeKind.Null => "ZEntityRef",
+        ZSharpTypeKind.Class or ZSharpTypeKind.Null => type.Class?.ClrName ?? "ZEntityRef",
+        ZSharpTypeKind.Array => $"ZArray<{TypeName(type.Element!)}>",
         _ => "int"
     };
 

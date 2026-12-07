@@ -85,6 +85,23 @@ public class EntityActorState
         entity.IntersectSectors.Length.Should().BePositive();
     }
 
+    [Fact(DisplayName = "A_SetSize keeps a dimension that is passed as -1")]
+    public void SetSizeKeepsNegativeDimension()
+    {
+        var world = LoadWorld();
+        Entity entity = GameActions.CreateEntity(world, "ZombieMan", new Vec3D(-256, -64, 0));
+
+        double radius = entity.Radius;
+        double height = entity.Height;
+
+        // -1 means "keep the current value", which lets the action change one
+        // dimension only.
+        ActorActions.SetSize(entity, -1, 128).Should().BeTrue();
+
+        entity.Radius.Should().Be(radius);
+        entity.Height.Should().Be(128);
+    }
+
     [Fact(DisplayName = "Set origin moves, relinks, and snaps to the floor")]
     public void SetOriginMovesAndSnaps()
     {

@@ -197,7 +197,8 @@ public abstract partial class WorldBase : IWorld
 
     protected readonly IAudioSystem AudioSystem;
 
-    protected readonly Profiler Profiler;
+    /// <summary>Per frame timers, shared with the client's profiler overlay.</summary>
+    public Profiler Profiler { get; }
     private readonly IRandom m_saveRandom;
     private IRandom m_random;
     private int m_exitTicks;

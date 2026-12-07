@@ -108,7 +108,7 @@ public sealed class ZSharpCallExpression : ZSharpExpression
     }
 }
 
-/// <summary>An index expression. Parsed so it can be rejected as unsupported with a location.</summary>
+/// <summary>An index expression. <c>names[i]</c> reads one array element.</summary>
 public sealed class ZSharpIndexExpression : ZSharpExpression
 {
     public readonly ZSharpExpression Target;
@@ -118,6 +118,20 @@ public sealed class ZSharpIndexExpression : ZSharpExpression
     {
         Target = target;
         Index = index;
+    }
+}
+
+/// <summary>
+/// The <c>{ a, b, c }</c> initializer of an array local. Only valid as the
+/// initializer of a declaration that also has the <c>[]</c> form.
+/// </summary>
+public sealed class ZSharpArrayInitializerExpression : ZSharpExpression
+{
+    public readonly List<ZSharpExpression> Elements;
+
+    public ZSharpArrayInitializerExpression(List<ZSharpExpression> elements, ZSharpSpan span) : base(span)
+    {
+        Elements = elements;
     }
 }
 
@@ -193,5 +207,21 @@ public sealed class ZSharpCastExpression : ZSharpExpression
     {
         Type = type;
         Operand = operand;
+    }
+}
+
+/// <summary>
+/// <c>actor is "Class"</c>. ZScript resolves the class at compile time, so the
+/// check becomes a definition hierarchy test at run time.
+/// </summary>
+public sealed class ZSharpIsExpression : ZSharpExpression
+{
+    public readonly ZSharpExpression Operand;
+    public readonly string ClassName;
+
+    public ZSharpIsExpression(ZSharpExpression operand, string className, ZSharpSpan span) : base(span)
+    {
+        Operand = operand;
+        ClassName = className;
     }
 }

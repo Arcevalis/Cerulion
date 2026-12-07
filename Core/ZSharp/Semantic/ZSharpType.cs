@@ -20,7 +20,10 @@ public enum ZSharpTypeKind
     Name,
     Vector3,
     Class,
-    Null
+    Null,
+
+    /// <summary>A fixed size array of another type, as declared by <c>T x[] = { ... }</c>.</summary>
+    Array
 }
 
 /// <summary>
@@ -46,12 +49,21 @@ public sealed class ZSharpTypeInfo : IEquatable<ZSharpTypeInfo>
     public readonly ZSharpClassInfo? Class;
     public readonly string DisplayName;
 
-    private ZSharpTypeInfo(ZSharpTypeKind kind, ZSharpClassInfo? @class, string displayName)
+    /// <summary>The element type for an <see cref="ZSharpTypeKind.Array"/>.</summary>
+    public readonly ZSharpTypeInfo? Element;
+
+    private ZSharpTypeInfo(ZSharpTypeKind kind, ZSharpClassInfo? @class, string displayName,
+        ZSharpTypeInfo? element = null)
     {
         Kind = kind;
         Class = @class;
         DisplayName = displayName;
+        Element = element;
     }
+
+    /// <summary>The array type with <paramref name="element"/> as its element type.</summary>
+    public static ZSharpTypeInfo ForArray(ZSharpTypeInfo element) =>
+        new(ZSharpTypeKind.Array, null, $"{element.DisplayName}[]", element);
 
     public static ZSharpTypeInfo ForClass(ZSharpClassInfo @class) =>
         new(ZSharpTypeKind.Class, @class, @class.Name);
@@ -60,6 +72,7 @@ public sealed class ZSharpTypeInfo : IEquatable<ZSharpTypeInfo>
     public bool IsVoid => Kind == ZSharpTypeKind.Void;
     public bool IsClass => Kind == ZSharpTypeKind.Class;
     public bool IsNull => Kind == ZSharpTypeKind.Null;
+    public bool IsArray => Kind == ZSharpTypeKind.Array;
     public bool IsNumeric => Kind is ZSharpTypeKind.Int or ZSharpTypeKind.Uint or ZSharpTypeKind.Float or
         ZSharpTypeKind.Double;
     public bool IsIntegral => Kind is ZSharpTypeKind.Int or ZSharpTypeKind.Uint;
@@ -79,14 +92,20 @@ public sealed class ZSharpTypeInfo : IEquatable<ZSharpTypeInfo>
         if (Kind != other.Kind)
             return false;
 
+        if (Kind == ZSharpTypeKind.Array)
+            return Element!.Equals(other.Element);
+
         return Kind != ZSharpTypeKind.Class || ReferenceEquals(Class, other.Class);
     }
 
     public override bool Equals(object? obj) => Equals(obj as ZSharpTypeInfo);
 
-    public override int GetHashCode() => Kind == ZSharpTypeKind.Class
-        ? HashCode.Combine(Kind, Class?.Name, Class?.GetHashCode())
-        : (int)Kind;
+    public override int GetHashCode() => Kind switch
+    {
+        ZSharpTypeKind.Class => HashCode.Combine(Kind, Class?.Name, Class?.GetHashCode()),
+        ZSharpTypeKind.Array => HashCode.Combine(Kind, Element),
+        _ => (int)Kind
+    };
 
     public override string ToString() => DisplayName;
 }

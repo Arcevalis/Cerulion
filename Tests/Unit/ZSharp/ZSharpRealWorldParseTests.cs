@@ -97,28 +97,31 @@ public class ZSharpRealWorldParseTests
         spawn.Tics.Should().Be("-1");
         spawn.FrameProperties.Should().Contain("Bright");
 
-        // Inline state code makes a class unloadable for M1, and the parser has to
-        // say so rather than silently dropping the block.
-        script.ClassLookup["RadiusDebugMe"].HasInlineStateCode.Should().BeTrue();
-        diagnostics.Diagnostics.Should().Contain(x => x.Code == ZSharpDiagnosticCode.InlineStateCode);
+        // Inline state code parses into a block on the frame that owns it. The
+        // block is what M2 binds and runs.
+        var effect = script.ClassLookup["RadiusDebugMe"];
+        effect.StateCodeCount.Should().Be(1);
+        ZSharpStateFrame codeFrame = effect.States!.Elements.OfType<ZSharpStateFrame>().Single(f => f.Code != null);
+        codeFrame.CodeIndex.Should().Be(0);
+        codeFrame.Code!.Statements.Should().NotBeEmpty();
+        diagnostics.Diagnostics.Should().NotContain(x => x.Code == ZSharpDiagnosticCode.InlineStateCode);
 
         // The handler extends an engine class that is not an actor.
         script.ClassLookup["RadiusDebugHandler"].ParentName.Should().Be("EventHandler");
     }
 
-    [Fact(DisplayName = "RadiusDebug uses constructs M1 reports instead of misparsing")]
-    public void ReportsUnsupportedConstructs()
+    [Fact(DisplayName = "RadiusDebug parses every construct it uses")]
+    public void ParsesEveryConstruct()
     {
         Dictionary<string, string> scripts = ReadModScripts();
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         ZSharpTestHelper.Parse(scripts[RootScript], diagnostics, scripts);
 
-        // The mod uses the runtime class check operator and a local array, both of
-        // which M1 reports. The important part is that they are reported as that,
-        // not as syntax errors.
-        diagnostics.Diagnostics.Count(x => x.Code == ZSharpDiagnosticCode.SemanticError).Should()
-            .BeGreaterThanOrEqualTo(2);
-        diagnostics.Diagnostics.Should().Contain(x => x.Message.Contains("'is' operator"));
-        diagnostics.Diagnostics.Should().Contain(x => x.Message.Contains("Array local"));
+        // The mod uses the runtime class check operator, a local array, a
+        // CVARINFO global and inline state code. All of them parse; the binder and
+        // code generator are covered by ZSharpRealWorldCompileTests.
+        diagnostics.ErrorCount.Should().Be(0,
+            string.Join("\n", diagnostics.Diagnostics.Select(x => x.ToString())));
+        diagnostics.Diagnostics.Should().NotContain(x => x.Code == ZSharpDiagnosticCode.SemanticError);
     }
 }

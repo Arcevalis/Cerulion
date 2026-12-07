@@ -74,7 +74,10 @@ public sealed class ZScriptDefinitionEntries
     /// </summary>
     public ZSharpRuntime Runtime { get; private set; } = ZSharpRuntime.None;
 
-    /// <summary>Script classes that have a behavior that runs.</summary>
+    /// <summary>
+    /// Script classes that run: actors with a behavior plus world event handlers,
+    /// which have no entity but do execute.
+    /// </summary>
     public int ExecutableClassCount { get; private set; }
 
     /// <summary>
@@ -149,13 +152,14 @@ public sealed class ZScriptDefinitionEntries
         // failure below removes script execution and nothing else.
         try
         {
-            ZSharpBoundTree tree = new ZSharpSemanticBinder(m_diagnostics, sink).Bind(script, m_sources);
+            ZSharpBoundTree tree = new ZSharpSemanticBinder(m_diagnostics, sink,
+                m_archiveCollection.Definitions.CVarInfo.ByName).Bind(script, m_sources);
 
             System.Diagnostics.Stopwatch stopwatch = System.Diagnostics.Stopwatch.StartNew();
             Runtime = Compile(tree);
             stopwatch.Stop();
             m_compileMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
-            ExecutableClassCount = Runtime.Behaviors.Count;
+            ExecutableClassCount = Runtime.Behaviors.Count + Runtime.EventHandlers.Count;
         }
         finally
         {

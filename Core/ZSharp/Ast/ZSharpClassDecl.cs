@@ -60,13 +60,19 @@ public sealed class ZSharpClassDecl
     public bool IsAbstract;
     public bool IsFinal;
     public bool IsNative;
-    public bool HasInlineStateCode;
     public bool HasErrors;
 
     /// <summary>
+    /// Numbers the inline state code blocks in declaration order. The parser
+    /// assigns the ordinal, so the emitter's frame action and the binder's
+    /// generated method always agree.
+    /// </summary>
+    public int StateCodeCount;
+
+    /// <summary>
     /// Set when the class contains a member that the parser could read but the
-    /// build cannot execute, such as an inline state block or an array field.
-    /// The actor definition still loads, but the class gets no script behavior,
+    /// build cannot execute, such as an array field or a <c>foreach</c>. The
+    /// actor definition still loads, but the class gets no script behavior,
     /// because a half applied class looks like an engine bug.
     /// </summary>
     public bool HasUncompilableMembers;

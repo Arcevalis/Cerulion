@@ -1,7 +1,13 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
+using Cerulion.Resources.Definitions.CVarInfo;
+using Cerulion.ZSharp;
+using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Compilation;
 using Cerulion.ZSharp.Compiler;
 using Cerulion.ZSharp.Diagnostics;
+using Cerulion.ZSharp.Semantic;
 using FluentAssertions;
 using Xunit;
 
@@ -270,7 +276,7 @@ public class ZSharpCompileTests
             """);
 
         result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
-        result.GeneratedSource.Should().Contain("protected static int M0_1(");
+        result.GeneratedSource.Should().Contain("internal static int M0_1(");
         result.GeneratedSource.Should().Contain("StepStaticBudget();");
     }
 
@@ -341,8 +347,27 @@ public class ZSharpCompileTests
         result.GeneratedSource.Should().Contain(".Pos.Z");
     }
 
-    [Fact(DisplayName = "ZSharp compiles a for loop with several declarators")]
-    public void CompilesForWithSeveralDeclarators()
+    [Fact(DisplayName = "ZSharp writes an array element")]
+    public void AssignsArrayElement()
+    {
+        ZSharpCompilationResult result = Compile("""
+            class ZsImp : Actor
+            {
+                override void Tick()
+                {
+                    int values[] = { 10, 20 };
+                    values[0] = 5;
+                    values[1] += Health;
+                    Health = values[0] + values[1];
+                }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("[0] = 5");
+    }
+
+    [Fact(DisplayName = "ZSharp compiles a for loop with several declarators")]    public void CompilesForWithSeveralDeclarators()
     {
         ZSharpCompilationResult result = Compile("""
             class ZsImp : Actor
@@ -499,5 +524,237 @@ public class ZSharpCompileTests
 
         result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
         result.GeneratedSource.Should().Contain("case unchecked((uint)(-1)):");
+    }
+
+    [Fact(DisplayName = "ZSharp compiles an inline state code block")]
+    public void CompilesStateCode()
+    {
+        ZSharpCompilationResult result = Compile("""
+            class ZsImp : Actor
+            {
+                int counter;
+
+                states
+                {
+                Spawn:
+                    0000 A 1
+                    0000 B 1 { counter = 42; return true; }
+                    Stop;
+                }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("private bool StateCode_0()");
+        result.GeneratedSource.Should().Contain("protected override bool OnStateCode(int ordinal)");
+        result.GeneratedSource.Should().Contain("case 0:");
+    }
+
+    [Fact(DisplayName = "ZSharp emits the native action surface through ZNative")]
+    public void EmitsNativeActions()
+    {
+        string source = Generated("""
+            class ZsImp : Actor
+            {
+                override void Tick()
+                {
+                    A_SetSize(32, 56, false);
+                    A_GiveInventory("ZsToken", 2);
+                    A_TakeInventory("ZsToken");
+                }
+            }
+            """);
+
+        source.Should().Contain("ZNative.SetSize(Self,");
+        source.Should().Contain("ZNative.GiveInventory(Self, \"ZsToken\", 2)");
+        // The omitted amount comes from the declaration's default.
+        source.Should().Contain("ZNative.TakeInventory(Self, \"ZsToken\", 1)");
+    }
+
+    [Fact(DisplayName = "ZSharp fills in constant parameter defaults")]
+    public void EmitsParameterDefaults()
+    {
+        string source = Generated("""
+            class ZsImp : Actor
+            {
+                static int Boost(int value, int extra = 3) { return value + extra; }
+                override void Tick() { Health = Boost(4); }
+            }
+            """);
+
+        source.Should().MatchRegex(@"M\d+_\d+\(4, 3\)");
+    }
+
+    [Fact(DisplayName = "ZSharp compiles an EventHandler with world hooks")]
+    public void CompilesEventHandler()
+    {
+        ZSharpCompilationResult result = Compile("""
+            class ZsHandler : EventHandler
+            {
+                int counter;
+
+                override void WorldTick() { counter = counter + 1; }
+
+                override void WorldThingSpawned(WorldEvent e)
+                {
+                    if (e.Thing) { counter = counter + 2; }
+                }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("public class ZsClass0 : ZEventHandler");
+        result.GeneratedSource.Should().Contain("public ZsClass0()");
+        result.GeneratedSource.Should().Contain("protected override void OnWorldTick()");
+        result.GeneratedSource.Should().Contain("protected override void OnWorldThingSpawned(ZWorldEvent P0)");
+    }
+
+    [Fact(DisplayName = "ZSharp reads a field through an explicit object in a static function")]
+    public void StaticFunctionReadsExplicitField()
+    {
+        ZSharpCompilationResult result = Compile("""
+            class ZsImp : Actor
+            {
+                int counter;
+
+                static void Bump(ZsImp other)
+                {
+                    other.counter = other.counter + 1;
+                }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("ZNative.ScriptBehavior<ZsClass0>");
+    }
+
+    [Fact(DisplayName = "ZSharp compiles an EventHandler subclass")]
+    public void CompilesEventHandlerSubclass()
+    {
+        ZSharpCompilationResult result = Compile("""
+            class ZsBaseHandler : EventHandler
+            {
+                int counter;
+
+                override void WorldTick() { counter = counter + 1; }
+            }
+
+            class ZsChildHandler : ZsBaseHandler
+            {
+                int ticks;
+
+                override void WorldTick()
+                {
+                    Super.WorldTick();
+                    ticks = ticks + 1;
+                }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("public class ZsClass1 : ZsClass0");
+        result.GeneratedSource.Should().Contain("public ZsClass1()");
+        result.GeneratedSource.Should().Contain("base.OnWorldTick()");
+    }
+
+    [Fact(DisplayName = "ZSharp compiles a Super call to the native handler hook")]
+    public void CompilesHandlerSuperCall()
+    {
+        // The hook is declared on the native EventHandler, which is not an override
+        // of a script function, so its generated name has to come from its own name.
+        ZSharpCompilationResult result = Compile("""
+            class ZsHandler : EventHandler
+            {
+                int counter;
+
+                override void WorldTick()
+                {
+                    Super.WorldTick();
+                    counter = counter + 1;
+                }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("base.OnWorldTick()");
+        result.GeneratedSource.Should().NotContain("base.(");
+    }
+
+    [Fact(DisplayName = "ZSharp increments a cvar and a Scale component")]
+    public void IncrementsCVarAndScaleComponent()
+    {
+        // Neither is a C# variable: both are written through ZNative, so the
+        // increment has to become the matching compound assignment.
+        const string script = """
+            class ZsImp : Actor
+            {
+                override void Tick()
+                {
+                    radiusdebugmode++;
+                    zs_scale--;
+                    Self.Scale.X--;
+                    Self.Scale.Y++;
+                }
+            }
+            """;
+
+        Dictionary<string, CVarInfo> cvars = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["radiusdebugmode"] = new("radiusdebugmode", CVarValueType.Int, 0, 0, false, string.Empty, false, false,
+                false, false),
+            ["zs_scale"] = new("zs_scale", CVarValueType.Float, 0, 0, false, string.Empty, false, false, false,
+                false)
+        };
+
+        ZSharpDiagnosticBag diagnostics = ZSharpTestHelper.NewDiagnostics();
+        ZSharpScript parsed = ZSharpTestHelper.Parse(script, diagnostics);
+        ZSharpBoundTree tree = new ZSharpSemanticBinder(diagnostics, null, cvars)
+            .Bind(parsed, [new ZSharpSourceFile(ZSharpTestHelper.FileName, script)]);
+        diagnostics.ErrorCount.Should().Be(0, string.Join("\n", diagnostics.Diagnostics.Select(x => x.ToString())));
+
+        ZSharpCompilationResult result =
+            new RoslynZSharpCompilerBackend().Compile(new ZSharpCompilationRequest(tree, "Cerulion.ZSharp.Test"));
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("ZNative.CVarSetInt(\"radiusdebugmode\"");
+        result.GeneratedSource.Should().Contain("ZNative.CVarSetDouble(\"zs_scale\"");
+        result.GeneratedSource.Should().Contain("ZNative.SetScaleComponent(Self, 0,");
+        result.GeneratedSource.Should().Contain("ZNative.SetScaleComponent(Self, 1,");
+    }
+
+    [Fact(DisplayName = "ZSharp serializes an entity's script fields")]
+    public void EmitsScriptState()    {
+        string source = Generated("""
+            class ZsSaver : Actor
+            {
+                int counter;
+                bool flag;
+                String label;
+                Vector3 where;
+                Actor who;
+                static int shared;
+
+                override void Tick() { counter = counter + 1; }
+            }
+            """);
+
+        source.Should().Contain("protected override void SaveScriptState(System.IO.BinaryWriter writer)");
+        source.Should().Contain("protected override void LoadScriptState(System.IO.BinaryReader reader)");
+        source.Should().Contain("base.SaveScriptState(writer);");
+        source.Should().Contain("base.LoadScriptState(reader);");
+
+        // Every instance field is written and read in the same order, through the
+        // helper for the types that are not a single primitive.
+        source.Should().Contain("writer.Write(F0_0);");
+        source.Should().Contain("F0_0 = reader.ReadInt32();");
+        source.Should().Contain("F0_1 = reader.ReadBoolean();");
+        source.Should().Contain("F0_2 = reader.ReadString();");
+        source.Should().Contain("ZScriptState.WriteVector(writer, F0_3);");
+        source.Should().Contain("F0_3 = ZScriptState.ReadVector(reader);");
+        source.Should().Contain("ZScriptState.WriteEntity(writer, F0_4);");
+        source.Should().Contain("F0_4 = ZScriptState.ReadEntity(reader);");
+
+        // A static field belongs to the class, not the entity, so it is not saved.
+        source.Should().NotContain("writer.Write(F0_5);");
     }
 }

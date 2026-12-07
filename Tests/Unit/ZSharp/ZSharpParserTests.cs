@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Cerulion.ZSharp.Ast;
 using Cerulion.ZSharp.Diagnostics;
 using FluentAssertions;
@@ -175,8 +176,36 @@ public class ZSharpParserTests
         script.Classes[0].HasErrors.Should().BeFalse();
     }
 
-    [Fact(DisplayName = "ZScript parser marks a class with inline state code as failed")]
-    public void ReportsInlineStateCode()
+    [Fact(DisplayName = "ZScript parser reads an inline state code block")]
+    public void ReadsInlineStateCode()
+    {
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        var script = ZSharpTestHelper.Parse("""
+            class ZsImp : DoomImp
+            {
+                int counter;
+                states
+                {
+                Spawn:
+                    POSS A 10 { counter = 1; A_FaceTarget(); }
+                    Loop
+                }
+            }
+            """, diagnostics);
+
+        diagnostics.ErrorCount.Should().Be(0);
+        script.Classes[0].HasErrors.Should().BeFalse();
+        script.Classes[0].StateCodeCount.Should().Be(1);
+
+        var frame = script.Classes[0].States!.Elements.OfType<ZSharpStateFrame>().First();
+        frame.Code.Should().NotBeNull();
+        frame.Code!.Statements.Should().HaveCount(2);
+        frame.CodeIndex.Should().Be(0);
+        frame.Action.Should().BeNull();
+    }
+
+    [Fact(DisplayName = "ZScript parser rejects a state code block without a frame")]
+    public void RejectsOrphanStateCode()
     {
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         var script = ZSharpTestHelper.Parse("""
@@ -185,16 +214,15 @@ public class ZSharpParserTests
                 states
                 {
                 Spawn:
-                    POSS A 10 { A_FaceTarget(); }
-                    Loop
+                {
+                    Health = 1;
+                }
                 }
             }
             """, diagnostics);
 
-        diagnostics.ErrorCount.Should().Be(1);
-        diagnostics.Diagnostics[0].Code.Should().Be(ZSharpDiagnosticCode.InlineStateCode);
+        diagnostics.Diagnostics.Should().Contain(x => x.Code == ZSharpDiagnosticCode.UnexpectedToken);
         script.Classes[0].HasErrors.Should().BeTrue();
-        script.Classes[0].HasInlineStateCode.Should().BeTrue();
     }
 
     [Fact(DisplayName = "ZScript parser reads state branches and parent gotos")]

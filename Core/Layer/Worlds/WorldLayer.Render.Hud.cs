@@ -219,6 +219,8 @@ public partial class WorldLayer
             var world = hud.Profiler.World;
             DrawDebugLine(hud, $"Player:            {world.TickPlayer.DisplayedMilliseconds:N2}", GetTimeColor(world.TickPlayer.DisplayedMilliseconds));
             DrawDebugLine(hud, $"Entity:            {world.TickEntity.DisplayedMilliseconds:N2}", GetTimeColor(world.TickEntity.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Script:            {world.TickScript.DisplayedMilliseconds:N2}", GetTimeColor(world.TickScript.DisplayedMilliseconds));
+            DrawDebugLine(hud, $"Script Event:      {world.TickScriptEvent.DisplayedMilliseconds:N2}", GetTimeColor(world.TickScriptEvent.DisplayedMilliseconds));
             m_renderTextPad++;
             drawTotal = true;
         }

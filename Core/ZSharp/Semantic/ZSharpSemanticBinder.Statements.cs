@@ -117,6 +117,7 @@ public sealed partial class ZSharpSemanticBinder
     {
         ZSharpBoundAssignment => true,
         ZSharpBoundMethodCall => true,
+        ZSharpBoundPrintf => true,
         ZSharpBoundUnary { Operator: "++" or "--" } => true,
         _ => false
     };
@@ -124,6 +125,9 @@ public sealed partial class ZSharpSemanticBinder
     private ZSharpBoundLocalDeclaration BindLocalDeclaration(ZSharpLocalDeclarationStatement declaration,
         ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
     {
+        if (declaration.IsArray)
+            return BindArrayLocal(declaration, scope, selfClass, inStatic);
+
         ZSharpBoundExpression? initializer = declaration.Initializer != null
             ? BindExpression(declaration.Initializer, scope, selfClass, inStatic)
             : null;
@@ -173,6 +177,82 @@ public sealed partial class ZSharpSemanticBinder
         {
             initializer = Coerce(initializer, type, declaration.Span);
         }
+
+        return new ZSharpBoundLocalDeclaration(local, initializer, declaration.Span);
+    }
+
+    /// <summary>
+    /// A fixed size array local: the declared type is the element type and the
+    /// initializer list fixes the length. ZScript has no growable local array.
+    /// </summary>
+    private ZSharpBoundLocalDeclaration BindArrayLocal(ZSharpLocalDeclarationStatement declaration,
+        ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
+    {
+        ZSharpTypeInfo elementType = declaration.DeclaredType != null
+            ? ResolveType(declaration.DeclaredType)
+            : ZSharpTypeInfo.Error;
+
+        if (elementType.IsVoid || elementType.IsError)
+        {
+            if (elementType.IsVoid)
+                SemanticError($"Local '{declaration.Name}' cannot have type void", declaration.Span);
+
+            elementType = ZSharpTypeInfo.Error;
+        }
+
+        if (declaration.Initializer is not ZSharpArrayInitializerExpression list)
+        {
+            if (declaration.Initializer != null)
+            {
+                SemanticError(
+                    $"Array local '{declaration.Name}' has to be initialized with a '{{ ... }}' list", declaration.Span);
+            }
+
+            ZSharpTypeInfo arrayType = elementType.IsError ? ZSharpTypeInfo.Error : ZSharpTypeInfo.ForArray(elementType);
+            ZSharpLocalInfo? missing = scope.Declare(declaration.Name, arrayType, isParameter: false, declaration.Span);
+            if (missing == null)
+            {
+                SemanticError($"Local '{declaration.Name}' is declared more than once in this scope", declaration.Span);
+                missing = new ZSharpLocalInfo(declaration.Name, arrayType, isParameter: false, slot: -1,
+                    declaration.Span);
+            }
+
+            return new ZSharpBoundLocalDeclaration(missing, null, declaration.Span);
+        }
+
+        List<ZSharpBoundExpression> elements = [];
+        foreach (ZSharpExpression element in list.Elements)
+        {
+            ZSharpBoundExpression bound = BindExpression(element, scope, selfClass, inStatic);
+            if (bound.Type.IsError || elementType.IsError)
+            {
+                elements.Add(bound);
+                continue;
+            }
+
+            if (!ZSharpConversions.CanImplicitlyConvert(bound.Type, elementType))
+            {
+                SemanticError(
+                    $"Array local '{declaration.Name}' is '{elementType.DisplayName}' but an element is '{bound.Type.DisplayName}'",
+                    element.Span);
+                elements.Add(bound);
+                continue;
+            }
+
+            elements.Add(Coerce(bound, elementType, element.Span));
+        }
+
+        ZSharpTypeInfo type = elementType.IsError ? ZSharpTypeInfo.Error : ZSharpTypeInfo.ForArray(elementType);
+        ZSharpLocalInfo? local = scope.Declare(declaration.Name, type, isParameter: false, declaration.Span);
+        if (local == null)
+        {
+            SemanticError($"Local '{declaration.Name}' is declared more than once in this scope", declaration.Span);
+            local = new ZSharpLocalInfo(declaration.Name, type, isParameter: false, slot: -1, declaration.Span);
+        }
+
+        ZSharpBoundExpression initializer = elementType.IsError
+            ? new ZSharpBoundError(list.Span)
+            : new ZSharpBoundArrayCreation(elementType, elements, list.Span);
 
         return new ZSharpBoundLocalDeclaration(local, initializer, declaration.Span);
     }
@@ -314,6 +394,11 @@ public sealed partial class ZSharpSemanticBinder
     {
         if (@return.Value == null)
         {
+            // A state block that just stops counts as "the frame advanced", which
+            // is what ZDoom does for a bare return in state code.
+            if (m_inStateCode)
+                return new ZSharpBoundReturn(ZSharpBoundLiteral.FromBoolean(true, @return.Span), @return.Span);
+
             if (!m_returnType.IsVoid && !m_returnType.IsError)
                 SemanticError($"This function must return a value of type '{m_returnType.DisplayName}'", @return.Span);
 

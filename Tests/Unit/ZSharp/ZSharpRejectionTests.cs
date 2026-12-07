@@ -1,4 +1,6 @@
 using System.Linq;
+using Cerulion.ZSharp.Compilation;
+using Cerulion.ZSharp.Compiler;
 using Cerulion.ZSharp.Diagnostics;
 using Cerulion.ZSharp.Semantic;
 using FluentAssertions;
@@ -7,9 +9,10 @@ using Xunit;
 namespace Cerulion.Tests.Unit.ZSharp;
 
 /// <summary>
-/// Shapes the binder accepts in ZScript but the M1 backend cannot express. Each
-/// one has to be reported instead of reaching the code generator, because a
-/// generator that emits uncompilable C# loses every behavior in the mod.
+/// Shapes the binder accepts and the backend has to express correctly. Each one
+/// ends in compiled code, because a generator that emits uncompilable C# loses
+/// every behavior in the mod; the run time side is covered by the GameAction
+/// tests.
 /// </summary>
 public class ZSharpRejectionTests
 {
@@ -21,6 +24,18 @@ public class ZSharpRejectionTests
         var diagnostics = ZSharpTestHelper.NewDiagnostics();
         tree = ZSharpTestHelper.BindSemantics(zscript, diagnostics);
         return diagnostics;
+    }
+
+    private static string Generated(string zscript)
+    {
+        ZSharpDiagnosticBag diagnostics = Bind(zscript, out ZSharpBoundTree tree);
+        diagnostics.ErrorCount.Should().Be(0);
+
+        ZSharpCompilationResult result =
+            new RoslynZSharpCompilerBackend().Compile(new ZSharpCompilationRequest(tree, "Cerulion.ZSharp.Test"));
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        return result.GeneratedSource!;
     }
 
     private static void ShouldReject(string zscript, string message)
@@ -62,10 +77,10 @@ public class ZSharpRejectionTests
             """, "'super' cannot be used in a static function");
     }
 
-    [Fact(DisplayName = "ZScript rejects a script field reached through another object")]
-    public void RejectsCrossObjectField()
+    [Fact(DisplayName = "ZScript writes a script field reached through another object")]
+    public void WritesCrossObjectField()
     {
-        ShouldReject("""
+        string source = Generated("""
             class ZsImp : Actor
             {
                 int counter;
@@ -75,23 +90,33 @@ public class ZSharpRejectionTests
                     other.counter = 1;
                 }
             }
-            """, "through another object");
+            """);
+
+        // The write reaches the other entity's own behavior, cast to the class that
+        // declares the field, instead of silently writing this entity's field.
+        source.Should().Contain("ZNative.ScriptBehavior<ZsClass0>");
+        source.Should().Contain(".F0_0 = 1;");
     }
 
-    [Fact(DisplayName = "ZScript rejects a script function called on another object")]
-    public void RejectsCrossObjectCall()
+    [Fact(DisplayName = "ZScript calls a script function on another object")]
+    public void CallsCrossObjectFunction()
     {
-        ShouldReject("""
+        string source = Generated("""
             class ZsImp : Actor
             {
-                void Bump() { }
+                int counter;
+
+                void Bump() { counter = counter + 1; }
 
                 void Run(ZsImp other)
                 {
                     other.Bump();
                 }
             }
-            """, "on another object");
+            """);
+
+        source.Should().Contain("ZNative.ScriptBehavior<ZsClass0>");
+        source.Should().MatchRegex(@"\)\)\.M\d+_\d+\(\);");
     }
 
     [Fact(DisplayName = "ZScript rejects an override of Initialize")]
@@ -205,9 +230,75 @@ public class ZSharpRejectionTests
             """, "Vector3 has no member");
     }
 
-    [Fact(DisplayName = "ZScript reads a hex case value on a uint switch")]
-    public void AcceptsWrappedUintCase()
+    [Fact(DisplayName = "ZScript rejects a member access on a class that did not compile")]
+    public void RejectsReferenceToUncompilableClass()
     {
+        // The user class is declared first, so the class it reaches is still
+        // unbound when the access is bound. Without the post binding check the
+        // access keeps an empty generated name and the whole assembly fails to
+        // compile, which stops every class in the mod instead of one.
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        ZSharpBoundTree tree = ZSharpTestHelper.BindSemantics("""
+            class ZsUser : Actor
+            {
+                void Poke(ZsBroken other) { other.value = 1; }
+            }
+
+            class ZsBroken : Actor
+            {
+                int value;
+
+                override void Tick() { value = missingName; }
+            }
+
+            class ZsBystander : Actor
+            {
+                int ticks;
+
+                override void Tick() { ticks = ticks + 1; }
+            }
+            """, diagnostics);
+
+        diagnostics.Diagnostics.Should().Contain(x => x.Message.Contains("did not compile"),
+            string.Join(" | ", diagnostics.Diagnostics.Select(x => x.Message)));
+
+        // The class that used the broken one stops too; the unrelated class runs.
+        tree.Classes.Single(x => x.Name == "ZsUser").HasOwnBehavior.Should().BeFalse();
+        tree.Classes.Single(x => x.Name == "ZsBroken").HasOwnBehavior.Should().BeFalse();
+        tree.Classes.Single(x => x.Name == "ZsBystander").HasOwnBehavior.Should().BeTrue();
+    }
+
+    [Fact(DisplayName = "ZScript rejects an engine hook called on another object")]
+    public void RejectsEngineHookOnAnotherObject()
+    {
+        ShouldReject("""
+            class ZsImp : Actor
+            {
+                void Poke(Actor other) { other.Tick(); }
+            }
+            """, "cannot be called on another object");
+    }
+
+    [Fact(DisplayName = "ZScript accepts an engine hook called on self")]
+    public void AcceptsEngineHookOnSelf()
+    {
+        var diagnostics = Bind("""
+            class ZsImp : Actor
+            {
+                override void Tick()
+                {
+                    self.Tick();
+                    Super.Tick();
+                }
+            }
+            """);
+
+        diagnostics.ErrorCount.Should().Be(0,
+            string.Join(" | ", diagnostics.Diagnostics.Select(x => x.Message)));
+    }
+
+    [Fact(DisplayName = "ZScript reads a hex case value on a uint switch")]
+    public void AcceptsWrappedUintCase()    {
         var diagnostics = Bind("""
             class ZsImp : Actor
             {

@@ -219,8 +219,7 @@ public sealed partial class ZSharpParser
             ZSharpToken keywordToken = m_reader.Advance();
 
             // "x is Actor" checks a class, and ZScript also allows the string form
-            // "x is \"Inventory\"". Neither is supported, but the whole statement
-            // has to keep parsing so one unsupported check does not wreck the body.
+            // "x is \"Inventory\"".
             if (keywordToken.IsIdentifier("is"))
             {
                 string? target = null;
@@ -235,14 +234,7 @@ public sealed partial class ZSharpParser
                     return null;
                 }
 
-                m_diagnostics.Error(ZSharpDiagnosticCode.SemanticError,
-                    $"The 'is' operator is not supported yet ('{target}'); class will load but not execute",
-                    keywordToken.Span);
-
-                // A literal false keeps the expression well typed. The class is
-                // marked unexecutable by the error, so the value never runs.
-                operand = new ZSharpLiteralExpression(ZSharpLiteralExpression.LiteralKind.Boolean, "false", 0, 0,
-                    false, keywordToken.Span);
+                operand = new ZSharpIsExpression(operand, target, keywordToken.Span);
                 continue;
             }
 

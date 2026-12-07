@@ -11,6 +11,7 @@ using Cerulion.Resources.Definitions.SoundInfo;
 using Cerulion.Util;
 using Cerulion.Util.Container;
 using Cerulion.Util.Extensions;
+using Cerulion.Util.Profiling;
 using Cerulion.World.Entities.Definition;
 using Cerulion.World.Entities.Definition.Flags;
 using Cerulion.World.Entities.Definition.Properties;
@@ -755,10 +756,26 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         // same order the engine uses for native actor code. Unscripted entities
         // pay one null check. A scripted inventory effect runs DoEffect first,
         // which is where the engine ticks held items.
-        if (IsInventoryEffect)
-            ScriptBehavior?.DoEffect();
+        if (ScriptBehavior != null)
+        {
+            // The profiler measures script work separately from the native tick.
+            // The scope covers DoEffect and Tick; inline state code is measured at
+            // the frame action, which runs earlier in the same tic.
+            ProfilerStopwatch scriptTime = World.Profiler.World.TickScript;
+            scriptTime.Start();
 
-        ScriptBehavior?.Tick();
+            try
+            {
+                if (IsInventoryEffect)
+                    ScriptBehavior.DoEffect();
+
+                ScriptBehavior.Tick();
+            }
+            finally
+            {
+                scriptTime.Stop();
+            }
+        }
 
         if (Flags.Stealth())
         {

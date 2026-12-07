@@ -1047,19 +1047,20 @@ public sealed partial class ZSharpParser
     private void ReadInlineStateCode(ZSharpClassDecl declaration, ZSharpStateFrame? frame = null)
     {
         ZSharpToken braceToken = m_reader.Current;
-        if (frame != null)
-            frame.HasCodeBlock = true;
 
-        if (!declaration.HasInlineStateCode)
+        if (frame == null)
         {
-            m_diagnostics.Error(ZSharpDiagnosticCode.InlineStateCode,
-                $"Inline state code in class '{declaration.Name}' requires ZScript execution support, the class is skipped",
-                braceToken.Span);
+            // A block in a states block that does not follow a frame has nothing
+            // to run it. Report it instead of guessing which frame it meant.
+            m_diagnostics.Error(ZSharpDiagnosticCode.UnexpectedToken,
+                $"A state code block in class '{declaration.Name}' has to follow a state frame", braceToken.Span);
+            declaration.HasErrors = true;
+            SkipBalanced("{", "}");
+            return;
         }
 
-        declaration.HasInlineStateCode = true;
-        declaration.HasErrors = true;
-        SkipBalanced("{", "}");
+        frame.CodeIndex = declaration.StateCodeCount++;
+        frame.Code = ParseBlock();
     }
 
     private void ParseEnum()

@@ -13,9 +13,18 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
 
     private readonly Stopwatch m_stopwatch = new();
     private long m_totalTicks;
+    private long m_frameSpanTicks;
+    private long m_lastStopTicks;
     private double m_lastElapsed;
 
-    public double FrameMilliseconds => m_stopwatch.ElapsedTicks * TicksToMs;
+    /// <summary>
+    /// The time measured in this frame. A timer that runs once per frame reports
+    /// its span; a timer that runs once per entity (script code) reports the sum of
+    /// its spans instead of the clock time up to its last Stop, which would count
+    /// the native work between the spans too.
+    /// </summary>
+    public double FrameMilliseconds => (m_frameSpanTicks + CurrentSpanTicks()) * TicksToMs;
+
     public double TotalMilliseconds => m_totalTicks * TicksToMs;
 
     public double LastFrameMilliseconds { get; private set; }
@@ -32,6 +41,17 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
     public void Stop(bool recordDisplay = true)
     {
         m_stopwatch.Stop();
+
+        // Only the span since the previous Stop is new. A timer measured once per
+        // frame sees the whole frame here, and a timer measured many times per
+        // frame (an entity's script scope starts and stops once per scripted
+        // entity) adds each span instead of the running total each time.
+        long elapsedTicks = m_stopwatch.ElapsedTicks;
+        long spanTicks = elapsedTicks - m_lastStopTicks;
+        m_lastStopTicks = elapsedTicks;
+        m_frameSpanTicks += spanTicks;
+        m_totalTicks += spanTicks;
+
         LastFrameMilliseconds = FrameMilliseconds;
 
         if (recordDisplay && ElapsedMilliseconds - m_lastElapsed >= UpdateFrequency.Milliseconds)
@@ -39,13 +59,18 @@ public class ProfilerStopwatch: ProfileComponent<ProfilerStopwatch>
             DisplayedMilliseconds = FrameMilliseconds;
             m_lastElapsed = ElapsedMilliseconds;
         }
-
-        m_totalTicks += m_stopwatch.ElapsedTicks;
     }
+
+    /// <summary>The span that is running right now, so a read while the timer is
+    /// running does not ignore it.</summary>
+    private long CurrentSpanTicks() =>
+        m_stopwatch.IsRunning ? m_stopwatch.ElapsedTicks - m_lastStopTicks : 0;
 
     internal void Reset()
     {
         m_stopwatch.Reset();
+        m_frameSpanTicks = 0;
+        m_lastStopTicks = 0;
     }
 
     public void Clear()

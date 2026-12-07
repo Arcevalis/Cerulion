@@ -77,12 +77,21 @@ public class ZScriptDefinitions
         byId!.Name.Should().Be("ZsImp");
     }
 
-    [Fact(DisplayName = "A class using inline state code is skipped without breaking the mod")]
-    public void SkipsInlineStateCodeClass()
+    [Fact(DisplayName = "A class using inline state code loads and runs its block")]
+    public void LoadsInlineStateCodeClass()
     {
-        var world = LoadWorld(nameof(SkipsInlineStateCodeClass));
+        var world = LoadWorld(nameof(LoadsInlineStateCodeClass));
 
-        world.EntityManager.DefinitionComposer.GetByName("ZsBroken").Should().BeNull();
+        var definition = world.EntityManager.DefinitionComposer.GetByName("ZsBroken");
+        definition.Should().NotBeNull();
+
+        Entity entity = GameActions.CreateEntity(world, "ZsBroken", new Vec3D(-256, -256, 0));
+
+        // The first frame has no action, so the code block runs when the second
+        // frame is entered.
+        GameActions.TickWorld(world, 2);
+        entity.Health.Should().Be(777);
+
         world.EntityManager.DefinitionComposer.GetByName("ZsImp").Should().NotBeNull();
         world.Player.Should().NotBeNull();
     }

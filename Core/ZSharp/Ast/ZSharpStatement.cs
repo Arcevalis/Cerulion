@@ -29,20 +29,23 @@ public sealed class ZSharpBlockStatement : ZSharpStatement
 
 /// <summary>
 /// A local declaration, either <c>int x = 1;</c> or the inferred
-/// <c>let x = 1;</c> form.
+/// <c>let x = 1;</c> form. <see cref="IsArray"/> marks
+/// <c>String names[] = { ... }</c>, which is a fixed size array local.
 /// </summary>
 public sealed class ZSharpLocalDeclarationStatement : ZSharpStatement
 {
     public readonly ZSharpTypeName? DeclaredType;
     public readonly string Name;
     public readonly ZSharpExpression? Initializer;
+    public readonly bool IsArray;
 
     public ZSharpLocalDeclarationStatement(ZSharpTypeName? declaredType, string name, ZSharpExpression? initializer,
-        ZSharpSpan span) : base(span)
+        ZSharpSpan span, bool isArray = false) : base(span)
     {
         DeclaredType = declaredType;
         Name = name;
         Initializer = initializer;
+        IsArray = isArray;
     }
 }
 
