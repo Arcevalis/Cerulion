@@ -28,6 +28,17 @@ public static class DefinitionFlagApplier
             definition.Flags.SetNoGravity();
             definition.Flags.SetNoTeleport();
         }
+
+        // There is no dedicated NOINTERACTION bit in the runtime flag set, so the
+        // DECORATE flag is expressed with the flags that implement the same
+        // thing: no blockmap entry, no gravity, and nothing to target or shoot.
+        if (flags.NoInteraction ?? false)
+        {
+            definition.Flags.SetNoBlockmap();
+            definition.Flags.SetNoGravity();
+            definition.Flags.ClearSolid();
+            definition.Flags.ClearShootable();
+        }
                
         if (flags.ActLikeBridge != null)
             definition.Flags.SetActLikeBridge(flags.ActLikeBridge.Value);

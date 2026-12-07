@@ -1,4 +1,4 @@
-﻿using Cerulion.Audio;
+using Cerulion.Audio;
 using Cerulion.Dehacked;
 using Cerulion.Geometry.Vectors;
 using Cerulion.Maps.Shared;
@@ -10,6 +10,7 @@ using Cerulion.Resources.Definitions.MapInfo;
 using Cerulion.Util;
 using Cerulion.Util.Configs.Components;
 using Cerulion.Util.RandomGenerators;
+using Cerulion.World.Entities.Actions;
 using Cerulion.World.Entities.Inventories;
 using Cerulion.World.Entities.Inventories.Powerups;
 using Cerulion.World.Entities.Players;
@@ -290,6 +291,7 @@ public static class EntityActionFunctions
         ["A_SETSHADOW"] = A_SetShadow,
         ["A_SETSHOOTABLE"] = A_SetShootable,
         ["A_SETSIZE"] = A_SetSize,
+        ["A_ZSHARPSTATECODE"] = A_ZSharpStateCode,
         ["A_SETSOLID"] = A_SetSolid,
         ["A_SETSPECIAL"] = A_SetSpecial,
         ["A_SETSPECIES"] = A_SetSpecies,
@@ -1349,16 +1351,9 @@ public static class EntityActionFunctions
         if (!entity.World.GetPickupPlayer(entity, out var player) || entity.FrameState.Frame.Args.Values.Count == 0)
             return;
 
-        int amount = 1;
-        if (entity.FrameState.Frame.Args.Values.Count > 1)
-            amount = entity.FrameState.Frame.Args.GetInt(1);
-
-        var def = WorldStatic.EntityManager.DefinitionComposer.GetByName(entity.FrameState.Frame.Args.GetString(0));
-        if (def == null)
-            return;
-
-        for (int i = 0; i < amount; i++)
-            player.GiveItem(def, null);
+        string itemName = entity.FrameState.Frame.Args.GetString(0);
+        int amount = entity.FrameState.Frame.Args.Values.Count > 1 ? entity.FrameState.Frame.Args.GetInt(1) : 1;
+        ActorActions.GiveInventory(player, itemName, amount);
     }
 
     private static void A_GiveToChildren(Entity entity)
@@ -2315,7 +2310,29 @@ public static class EntityActionFunctions
 
     private static void A_SetSize(Entity entity)
     {
-        // TODO
+        FrameArgs args = entity.FrameState.Frame.Args;
+        if (args.Values.Count == 0)
+            return;
+
+        double radius = args.GetDouble(0);
+        double height = args.Values.Count > 1 ? args.GetDouble(1) : entity.Height;
+        // ZDoom's third argument is testpos: reject the resize when the actor no
+        // longer fits at its current position.
+        bool testPos = args.Values.Count > 2 && args.GetInt(2) != 0;
+        ActorActions.SetSize(entity, radius, height, testPos);
+    }
+
+    /// <summary>
+    /// Runs a ZScript inline state code block. A frame with a block is emitted
+    /// with this action and the block's ordinal as its argument.
+    /// </summary>
+    private static void A_ZSharpStateCode(Entity entity)
+    {
+        FrameArgs args = entity.FrameState.Frame.Args;
+        if (args.Values.Count == 0)
+            return;
+
+        entity.ScriptBehavior?.RunStateCode(args.GetInt(0));
     }
 
     private static void A_SetSolid(Entity entity)
@@ -2578,7 +2595,12 @@ public static class EntityActionFunctions
 
     private static void A_TakeInventory(Entity entity)
     {
-        // TODO
+        if (!entity.World.GetPickupPlayer(entity, out var player) || entity.FrameState.Frame.Args.Values.Count == 0)
+            return;
+
+        string itemName = entity.FrameState.Frame.Args.GetString(0);
+        int amount = entity.FrameState.Frame.Args.Values.Count > 1 ? entity.FrameState.Frame.Args.GetInt(1) : 1;
+        ActorActions.TakeInventory(player, itemName, amount);
     }
 
     private static void A_Teleport(Entity entity)

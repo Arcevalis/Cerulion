@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cerulion.Resources.Definitions.ModelDef;
 using Cerulion.Util;
 using Cerulion.World.Entities.Definition.Flags;
 using Cerulion.World.Entities.Definition.Properties;
@@ -57,6 +58,12 @@ public class EntityDefinition
     /// unit that compiled. Null for vanilla and DECORATE definitions.
     /// </summary>
     internal ZSharpBehaviorInfo? ScriptBehavior;
+
+    /// <summary>
+    /// The model this class renders with, when a <c>MODELDEF</c> declares one.
+    /// Attached during composition so the renderer never looks definitions up.
+    /// </summary>
+    public ModelDefinition? Model;
 
     public EntityDefinition? MonsterSpeciesDefinition;
     public EntityDefinition BloodDefinition = Default;

@@ -1385,6 +1385,21 @@ public class Player : Entity
         if (isAmmo)
             return AddAmmo(definition, null, amount, flags, autoSwitchWeapon);
 
+        // A scripted item needs a real entity for its DoEffect. The effect amount
+        // follows what actually entered the inventory, so a full inventory does
+        // not create a phantom effect that ticks with no item behind it.
+        if (definition.ScriptBehavior != null)
+        {
+            int before = Inventory.Amount(definition);
+            bool added = Inventory.Add(definition, amount, flags);
+            int after = Inventory.Amount(definition);
+
+            if (after > before)
+                AddInventoryEffect(definition, after - before);
+
+            return added;
+        }
+
         return Inventory.Add(definition, amount, flags);
     }
 

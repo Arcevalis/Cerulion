@@ -12,6 +12,13 @@ public partial class Entity
     internal ZBehavior? ScriptBehavior;
 
     /// <summary>
+    /// The saved script fields of a restored entity. Applied right after the
+    /// behavior's field initializers, so a save reload keeps the values the script
+    /// wrote rather than resetting them.
+    /// </summary>
+    private byte[]? m_pendingScriptState;
+
+    /// <summary>
     /// Creates and initializes the behavior for this entity's definition.
     /// </summary>
     /// <param name="postBeginPlay">
@@ -32,8 +39,15 @@ public partial class Entity
         ScriptBehavior = behavior;
 
         // Field initializers first, then PostBeginPlay, so a script sees its own
-        // defaults in PostBeginPlay.
+        // defaults in PostBeginPlay. A restored save replaces the defaults with the
+        // saved fields between the two, which is the order ZDoom restores in.
         behavior.Initialize();
+
+        if (m_pendingScriptState != null)
+        {
+            behavior.LoadState(m_pendingScriptState);
+            m_pendingScriptState = null;
+        }
 
         if (!postBeginPlay)
             return;
@@ -45,6 +59,13 @@ public partial class Entity
         else
             behavior.PostBeginPlay();
     }
+
+    /// <summary>
+    /// Runs the script's <c>OnDestroy</c> hook once. The engine calls it while the
+    /// entity is still registered, so the hook can reach itself and whatever it
+    /// owns.
+    /// </summary>
+    internal void NotifyScriptDestroyed() => ScriptBehavior?.NotifyDestroyed();
 
     internal void DisposeScriptBehavior()
     {

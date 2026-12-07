@@ -63,6 +63,12 @@ public interface IWorld : IDisposable
     event EventHandler<Sector>? SectorColorMapChanged;
     event EventHandler<SectorFogEvent>? SectorFogColorChanged;
     event EventHandler<PlayerMessageEvent>? PlayerMessage;
+
+    /// <summary>
+    /// Prints a line to the console. Used by scripted <c>Console.Printf</c> and by
+    /// anything in the engine that wants the player to see a message.
+    /// </summary>
+    void PrintMessage(string message, Graphics.Color? color = null, bool centered = false);
     event EventHandler<MusicChangeEvent>? OnMusicChanged;
     event EventHandler? OnTick;
     event EventHandler? OnDestroying;

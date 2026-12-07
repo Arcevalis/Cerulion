@@ -94,7 +94,8 @@ public class EntityManager : IDisposable
         return def != null ? Create(def, pos, 0.0, 0.0, 0, default, initSpawn: initSpawn) : null;
     }
 
-    public Entity Create(EntityDefinition definition, Vec3D position, double zHeight, double angle, int tid, in SpecialArgs args, bool initSpawn = false, int editorId = -1)
+    public Entity Create(EntityDefinition definition, Vec3D position, double zHeight, double angle, int tid, in SpecialArgs args, bool initSpawn = false, int editorId = -1,
+        Entity? owner = null, bool inventoryEffect = false)
     {
         EntityCount++;
         var sector = World.ToSubsector(position.X, position.Y).Sector;
@@ -104,6 +105,15 @@ public class EntityManager : IDisposable
             definition.Type == EntityType.AmbientSound ? 
             CreateAmbientSound(World.DataCache.EntityId++, tid, definition, position, angle, sector, World, editorId, args) :
             World.DataCache.GetEntity(tid, definition, position, angle, sector, World, args);
+
+        // Both are set before the entity links itself and before script code
+        // runs, so an effect never enters the blockmap and its PostBeginPlay can
+        // see the owner that holds it.
+        if (owner != null)
+            entity.SetOwner(owner);
+
+        if (inventoryEffect)
+            PrepareInventoryEffect(entity);
 
         if (entity.Definition.Properties.FastSpeed > 0 && World.IsFastMonsters)
             entity.Properties.MonsterMovementSpeed = entity.Definition.Properties.FastSpeed;
@@ -116,6 +126,10 @@ public class EntityManager : IDisposable
         }
 
         FinishCreatingEntity(entity, zHeight, false, true, initSpawn);
+
+        if (World is WorldBase worldBase)
+            worldBase.NotifyScriptThingSpawned(entity);
+
         return entity;
     }
 
@@ -141,10 +155,22 @@ public class EntityManager : IDisposable
 
     public void Destroy(Entity entity)
     {
-        if (entity.IsDisposed)
+        if (entity.IsDisposed || entity.IsBeingDestroyed)
             return;
 
+        // The guard makes a hook that destroys its own entity a no-op instead of
+        // recursing. It is reset when the entity is reused.
+        entity.IsBeingDestroyed = true;
+
         EntityCount--;
+
+        // Script teardown hooks run while the entity is still registered, so
+        // self, `Thing` and any handle the script stored all resolve. ZDoom fires
+        // WorldThingDestroyed and OnDestroy before unlinking for the same reason.
+        if (World is WorldBase worldBase)
+            worldBase.NotifyScriptThingDestroyed(entity);
+
+        entity.NotifyScriptDestroyed();
 
         RemoveEntityFromThingLookup(entity);
 
@@ -211,6 +237,12 @@ public class EntityManager : IDisposable
             Players[playerIndex] = player;
             RealPlayersByNumber.Set(player.PlayerNumber, player);
         }
+
+        // A respawn creates a fresh player entity, so it raises the same spawn
+        // event a runtime actor spawn does. During world load the handler list is
+        // still empty, so map start players produce nothing.
+        if (World is WorldBase worldBase)
+            worldBase.NotifyScriptThingSpawned(player);
 
         return player;
     }
@@ -517,6 +549,14 @@ public class EntityManager : IDisposable
         foreach (var entity in restored)
             entity.InitializeScriptBehavior(postBeginPlay: false);
 
+        // Restored inventory effects find their owner again. The owner's list is
+        // runtime state, so the save does not store it.
+        foreach (var entity in restored)
+        {
+            if (entity.IsInventoryEffect && entity.Owner() is { } owner)
+                owner.RegisterInventoryEffect(entity);
+        }
+
         // The linked list is backwards so the starts have to be reversed
         SpawnLocations.ReversePlayerStarts();
     }
@@ -654,6 +694,36 @@ public class EntityManager : IDisposable
         if (checkOnGround)
             entity.CheckOnGround();
         entity.ResetInterpolation();
+    }
+
+    /// <summary>
+    /// Takes a snapshot of every live entity for scripted iteration. The caller
+    /// resolves entities one at a time, so destroying one mid walk is safe.
+    /// </summary>
+    public EntitySnapshot CreateSnapshot()
+    {
+        List<int> ids = [];
+        for (Entity? entity = Head; entity != null; entity = entity.Next)
+        {
+            if (!entity.IsDisposed)
+                ids.Add(entity.Id);
+        }
+
+        return new EntitySnapshot(World.Id, ids.ToArray());
+    }
+
+    /// <summary>
+    /// Makes an entity a hidden inventory effect. It is applied before the entity
+    /// links itself, so it never enters the blockmap and cannot block, be shot,
+    /// or fall.
+    /// </summary>
+    private static void PrepareInventoryEffect(Entity entity)
+    {
+        entity.IsInventoryEffect = true;
+        entity.Flags.SetNoBlockmap();
+        entity.Flags.SetNoGravity();
+        entity.Flags.ClearSolid();
+        entity.Flags.ClearShootable();
     }
 
     private void FinishCreatingEntity(Entity entity, double zHeight, bool clamp, bool checkOnGround, bool initSpawn)

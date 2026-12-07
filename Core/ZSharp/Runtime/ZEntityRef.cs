@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Cerulion.Geometry.Vectors;
 using Cerulion.World;
 using Cerulion.World.Entities;
@@ -137,6 +138,118 @@ public readonly struct ZEntityRef : IEquatable<ZEntityRef>
         }
     }
 
+    /// <summary>Collision radius in map units.</summary>
+    public double Radius
+    {
+        get => Resolve()?.Radius ?? 0;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Radius = value;
+        }
+    }
+
+    /// <summary>Collision height in map units.</summary>
+    public double Height
+    {
+        get => Resolve()?.Height ?? 0;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Height = value;
+        }
+    }
+
+    /// <summary>Per entity render scale. Models multiply it with their own scale.</summary>
+    public ZVec3 Scale
+    {
+        get
+        {
+            Entity? entity = Resolve();
+            return entity == null ? new ZVec3(1, 1, 1) : new ZVec3(entity.Scale.X, entity.Scale.Y, entity.Scale.Z);
+        }
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Scale = new Vec3D(value.X, value.Y, value.Z);
+        }
+    }
+
+    /// <summary>The highest floor under the entity.</summary>
+    public double FloorZ => Resolve()?.FloorZ ?? 0;
+
+    /// <summary>The lowest ceiling over the entity.</summary>
+    public double CeilingZ => Resolve()?.CeilingZ ?? 0;
+
+    public bool Solid
+    {
+        get => Resolve()?.Flags.Solid() ?? false;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Flags.SetSolid(value);
+        }
+    }
+
+    public bool Shootable
+    {
+        get => Resolve()?.Flags.Shootable() ?? false;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Flags.SetShootable(value);
+        }
+    }
+
+    public bool Invisible
+    {
+        get => Resolve()?.Flags.Invisible() ?? false;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Flags.SetInvisible(value);
+        }
+    }
+
+    public bool Dropped
+    {
+        get => Resolve()?.Flags.Dropped() ?? false;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Flags.SetDropped(value);
+        }
+    }
+
+    public bool Special
+    {
+        get => Resolve()?.Flags.Special() ?? false;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Flags.SetSpecial(value);
+        }
+    }
+
+    public bool IsMonster
+    {
+        get => Resolve()?.Flags.IsMonster() ?? false;
+        set
+        {
+            Entity? entity = Resolve();
+            if (entity != null)
+                entity.Flags.SetIsMonster(value);
+        }
+    }
+
     public ZEntityRef Owner
     {
         get => From(Resolve()?.Owner());
@@ -149,6 +262,26 @@ public readonly struct ZEntityRef : IEquatable<ZEntityRef>
     }
 
     public bool IsDead => Resolve() is { } entity && entity.Health <= 0;
+
+    /// <summary>
+    /// A ZScript <c>is</c> check. The engine classes match any live entity, and an
+    /// actor class matches the entity's definition or any of its parents, which is
+    /// what <see cref="Definition.EntityDefinition.IsType"/> already answers.
+    /// </summary>
+    public bool IsA(string className)
+    {
+        if (Resolve() is not { } entity)
+            return false;
+
+        if (className.Equals("Actor", StringComparison.OrdinalIgnoreCase) ||
+            className.Equals("Thinker", StringComparison.OrdinalIgnoreCase) ||
+            className.Equals("Object", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return entity.Definition.IsType(className);
+    }
 
     /// <summary>
     /// Setters exist as methods, not only properties, because generated code has
@@ -193,6 +326,26 @@ public readonly struct ZEntityRef : IEquatable<ZEntityRef>
 
     public bool SameAs(ZEntityRef other) =>
         m_worldId == other.m_worldId && m_entityId == other.m_entityId;
+
+    /// <summary>
+    /// Writes the handle to a script save. Only the entity id travels: entity ids
+    /// are restored with the save, while the world id changes with every map load.
+    /// </summary>
+    public void WriteState(BinaryWriter writer) => writer.Write(m_entityId);
+
+    /// <summary>
+    /// Reads a handle written by <see cref="WriteState"/>. The world id is the
+    /// current world's, so a handle saved in an earlier load is still valid.
+    /// </summary>
+    public static ZEntityRef ReadState(BinaryReader reader)
+    {
+        int entityId = reader.ReadInt32();
+        if (entityId <= 0)
+            return default;
+
+        IWorld world = WorldStatic.World;
+        return new ZEntityRef(world.Id, entityId);
+    }
 
     /// <summary>
     /// The backing of the <c>A_Log</c> native function. The caller resets the

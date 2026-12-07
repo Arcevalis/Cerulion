@@ -19,3 +19,22 @@ public sealed class ZSharpBehaviorInfo
 
     public override string ToString() => $"{ClassName} -> {BehaviorType.Name}";
 }
+
+/// <summary>
+/// One compiled script <c>EventHandler</c> and the generated type the world
+/// instantiates for it. It has no entity, so it is separate from
+/// <see cref="ZSharpBehaviorInfo"/>.
+/// </summary>
+public sealed class ZSharpEventHandlerInfo
+{
+    public readonly string ClassName;
+    public readonly Type HandlerType;
+
+    public ZSharpEventHandlerInfo(string className, Type handlerType)
+    {
+        ClassName = className;
+        HandlerType = handlerType;
+    }
+
+    public override string ToString() => $"{ClassName} -> {HandlerType.Name}";
+}

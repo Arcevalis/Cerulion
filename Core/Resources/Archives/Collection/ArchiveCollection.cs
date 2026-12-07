@@ -12,6 +12,7 @@ using Cerulion.Resources.Definitions;
 using Cerulion.Resources.Definitions.Animdefs;
 using Cerulion.Resources.Definitions.Boom;
 using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.CVarInfo;
 using Cerulion.Resources.Definitions.Decorate;
 using Cerulion.Resources.Definitions.Fonts.Definition;
 using Cerulion.Resources.Definitions.Id24;
@@ -91,6 +92,13 @@ public class ArchiveCollection : IResources, IPathResolver
     public bool BrightMapFetched;
 
     public DehackedDefinition? Dehacked => Definitions.DehackedDefinition;
+
+    /// <summary>
+    /// The live values of the cvars the mod stack declared. Values belong to the
+    /// collection, so they survive a map change.
+    /// </summary>
+    public CVarRegistry CVars { get; } = new();
+
     public ArchiveCollectionEntries Entries = new();
     public DataEntries Data = new();
     public DefinitionEntries Definitions;
@@ -409,6 +417,7 @@ public class ArchiveCollection : IResources, IPathResolver
         Entries = new();
         Data = new();
         Definitions = new(this, m_config.Compatibility);
+        CVars.Clear();
 
         // The composer holds definitions composed against the old definition store,
         // so it has to be rebuilt with it. A stale composer would hand out entities
@@ -642,6 +651,27 @@ public class ArchiveCollection : IResources, IPathResolver
         }
 
         Definitions.Finalize(this);
+        CVars.Initialize(Definitions.CVarInfo);
+        RegisterBuiltinCVars();
+    }
+
+    /// <summary>
+    /// Engine state that ZScript reads under a cvar name. <c>compat_nopassover</c>
+    /// is ZDoom's name for "actors are infinitely tall".
+    /// </summary>
+    private void RegisterBuiltinCVars()
+    {
+        CVarInfo noPassOver = new("compat_nopassover", CVarValueType.Bool, 0, 0, false, string.Empty,
+            isUser: false, isNoSave: true, isCheat: false, isLatch: false);
+
+        // The declaration is part of the cvar set scripts see, so reading it does
+        // not require the mod to declare it. The engine value always wins for this
+        // name: it is a compatibility setting, not a mod owned variable.
+        if (!Definitions.CVarInfo.TryGet(noPassOver.Name, out _))
+            Definitions.CVarInfo.RegisterBuiltin(noPassOver);
+
+        CVars.RegisterComputed(noPassOver,
+            () => m_config.Compatibility.InfinitelyTallThings.Value.ToBool() ? "true" : "false");
     }
 
     private void LoadAssetsForIwad(Archive? iwadArchive, List<Archive> archives)

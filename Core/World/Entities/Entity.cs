@@ -22,6 +22,7 @@ using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.Physics;
 using Cerulion.World.Sound;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using static Cerulion.Util.Assertion.Assert;
@@ -135,6 +136,12 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public float Alpha;
     public RenderStyle RenderStyle;
 
+    /// <summary>
+    /// Per entity render scale. Models multiply this with their own definition
+    /// scale. Sprites do not use it yet.
+    /// </summary>
+    public Vec3D Scale = new(1, 1, 1);
+
     public ZDoomLineSpecialType Special;
     public SpecialArgs Args;
 
@@ -151,7 +158,24 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public readonly DynamicArray<int> IntersectMidTexLines = new();
     public LinkableNode<Entity>? ThingIdNode;
     public bool IsDisposed;
+
+    /// <summary>
+    /// True while <see cref="EntityManager.Destroy"/> is running. It keeps a
+    /// destroy hook that destroys its own entity from recursing, and it is reset
+    /// when the entity is reused.
+    /// </summary>
+    internal bool IsBeingDestroyed;
     public bool WaitSoundDispose;
+
+    /// <summary>
+    /// True for a hidden inventory effect entity. It exists to tick a scripted
+    /// item effect for its owner, so it does not render, collide or take damage,
+    /// but it is still a normal entity in the thinker list and in saves.
+    /// </summary>
+    public bool IsInventoryEffect;
+
+    /// <summary>The stack size of an inventory effect entity.</summary>
+    public int InventoryEffectAmount;
 
     public ClosetFlags ClosetFlags;
 
@@ -181,6 +205,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     private Entity? m_owner;
     private Entity? m_onEntity;
     private Entity? m_overEntity;
+    private List<Entity>? m_inventoryEffects;
 
     private int m_targetId;
     private int m_tracerId;
@@ -209,6 +234,8 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         Sector sector, IWorld world, in SpecialArgs args)
     {
         IsDisposed = false;
+        IsBeingDestroyed = false;
+        m_pendingScriptState = null;
         Health = definition.Properties.Health;
 
         World = world;
@@ -241,6 +268,9 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
         Alpha = (float)Properties.Alpha;
         RenderStyle = Properties.RenderStyle;
+        Scale = new Vec3D(1, 1, 1);
+        IsInventoryEffect = false;
+        InventoryEffectAmount = 0;
         MonsterMovementSpeed = Properties.MonsterMovementSpeed;
         MaxTargetRange = Properties.MaxTargetRange;
         MinMissileChance = Properties.MinMissileChance;
@@ -256,6 +286,7 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         World = world;
         Index = index;
         IsDisposed = false;
+        IsBeingDestroyed = false;
         Id = entityModel.Id;
         world.EntityManager.SetThingId(this, entityModel.ThingId);
         Definition = definition;
@@ -303,6 +334,10 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
         Alpha = entityModel.Alpha ?? (float)Properties.Alpha;
         RenderStyle = (RenderStyle?)entityModel.RenderStyle ?? Properties.RenderStyle;
+        Scale = new Vec3D(entityModel.ScaleX, entityModel.ScaleY, entityModel.ScaleZ);
+        IsInventoryEffect = entityModel.IsInventoryEffect;
+        InventoryEffectAmount = entityModel.InventoryEffectAmount;
+        m_pendingScriptState = entityModel.ScriptState;
         MaxTargetRange = entityModel.MaxTargetRange ?? Properties.MaxTargetRange;
         MinMissileChance = entityModel.MinMissileChance ?? Properties.MinMissileChance;
         MeleeThreshold = entityModel.MeleeThreshold ?? Properties.MeleeThreshold;
@@ -370,6 +405,12 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         entityModel.Gravity = Gravity;
         entityModel.Alpha = Alpha;
         entityModel.RenderStyle = (int)RenderStyle;
+        entityModel.ScaleX = Scale.X;
+        entityModel.ScaleY = Scale.Y;
+        entityModel.ScaleZ = Scale.Z;
+        entityModel.IsInventoryEffect = IsInventoryEffect;
+        entityModel.InventoryEffectAmount = IsInventoryEffect ? InventoryEffectAmount : 0;
+        entityModel.ScriptState = ScriptBehavior?.SaveState();
         entityModel.MaxTargetRange = MaxTargetRange;
         entityModel.MinMissileChance = MinMissileChance;
         entityModel.MeleeThreshold = MeleeThreshold;
@@ -485,6 +526,152 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     }
 
     /// <summary>
+    /// The floor the entity is currently standing over. This is the highest
+    /// floor under the entity, matching ZScript's <c>FloorZ</c>.
+    /// </summary>
+    public double FloorZ => HighestFloorZ;
+
+    /// <summary>
+    /// The ceiling above the entity. This is the lowest ceiling over the entity,
+    /// matching ZScript's <c>CeilingZ</c>.
+    /// </summary>
+    public double CeilingZ => LowestCeilingZ;
+
+    /// <summary>
+    /// Changes the collision size. A size change needs a relink, because the
+    /// radius decides which blockmap blocks and sectors the entity occupies.
+    /// </summary>
+    /// <param name="linkToWorld">
+    /// False for callers that are about to relink for another reason, such as a
+    /// teleport that moves and resizes in one step.
+    /// </param>
+    public void SetSize(double radius, double height, bool linkToWorld = true)
+    {
+        if (!linkToWorld)
+        {
+            Radius = radius;
+            Height = height;
+            return;
+        }
+
+        // Unlink with the old size first: the block range and sector list are the
+        // ones the old radius produced, and a relink has to start from nothing.
+        UnlinkFromWorld();
+        Radius = radius;
+        Height = height;
+        World.LinkClamped(this);
+    }
+
+    /// <summary>
+    /// Moves the entity to a new position, optionally dropping it onto the floor
+    /// of the destination sector. Interpolation is reset because a scripted move
+    /// is a teleport, not a movement the renderer should smear across frames.
+    /// </summary>
+    public void SetOrigin(Vec3D position, bool onGround)
+    {
+        if (onGround)
+        {
+            Sector destination = World.ToSubsector(position.X, position.Y).Sector;
+            position.Z = destination.Floor.Z;
+        }
+
+        UnlinkFromWorld();
+        Position = position;
+        PrevPosition = position;
+        World.LinkClamped(this);
+        CheckOnGround();
+    }
+
+    /// <summary>
+    /// Gives this actor a scripted inventory effect. Only one effect entity
+    /// exists per definition, so repeated gifts stack on it.
+    /// </summary>
+    /// <returns>False when the actor cannot hold an effect.</returns>
+    public bool AddInventoryEffect(EntityDefinition definition, int amount)
+    {
+        if (amount <= 0 || IsDisposed)
+            return false;
+
+        Entity? existing = FindInventoryEffect(definition.Name);
+        if (existing != null)
+        {
+            existing.InventoryEffectAmount += amount;
+            return true;
+        }
+
+        // The entity is created as an effect from the start, so the no blockmap
+        // flags are in place by the time it links itself and script code sees
+        // its owner in PostBeginPlay.
+        Entity effect = World.EntityManager.Create(definition, Position, 0, AngleRadians, 0, default,
+            owner: this, inventoryEffect: true);
+        effect.InventoryEffectAmount = amount;
+        RegisterInventoryEffect(effect);
+        return true;
+    }
+
+    /// <summary>
+    /// Takes an inventory effect from this actor. The last unit destroys the
+    /// effect entity, which runs the script's <c>OnDestroy</c> hook.
+    /// </summary>
+    /// <returns>False when the actor does not hold that item.</returns>
+    public bool RemoveInventoryEffect(string itemName, int amount)
+    {
+        if (amount <= 0)
+            return false;
+
+        Entity? effect = FindInventoryEffect(itemName);
+        if (effect == null)
+            return false;
+
+        effect.InventoryEffectAmount -= amount;
+        if (effect.InventoryEffectAmount > 0)
+            return true;
+
+        World.EntityManager.Destroy(effect);
+        return true;
+    }
+
+    /// <summary>The effect entity for a definition, or null when there is none.</summary>
+    public Entity? FindInventoryEffect(string itemName)
+    {
+        if (m_inventoryEffects == null)
+            return null;
+
+        for (int i = 0; i < m_inventoryEffects.Count; i++)
+        {
+            Entity effect = m_inventoryEffects[i];
+            if (!effect.IsDisposed &&
+                effect.Definition.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase))
+            {
+                return effect;
+            }
+        }
+
+        return null;
+    }
+
+    internal void RegisterInventoryEffect(Entity effect)
+    {
+        m_inventoryEffects ??= [];
+        if (!m_inventoryEffects.Contains(effect))
+            m_inventoryEffects.Add(effect);
+    }
+
+    internal void ForgetInventoryEffect(Entity effect) => m_inventoryEffects?.Remove(effect);
+
+    internal void DestroyInventoryEffects()
+    {
+        if (m_inventoryEffects == null)
+            return;
+
+        Entity[] effects = m_inventoryEffects.ToArray();
+        m_inventoryEffects.Clear();
+
+        foreach (Entity effect in effects)
+            World.EntityManager.Destroy(effect);
+    }
+
+    /// <summary>
     /// Unlinks this entity from the world it is in, but not the entity
     /// list it belongs to.
     /// </summary>
@@ -566,7 +753,11 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
 
         // Scripted classes run their Tick override after the state machine, the
         // same order the engine uses for native actor code. Unscripted entities
-        // pay one null check.
+        // pay one null check. A scripted inventory effect runs DoEffect first,
+        // which is where the engine ticks held items.
+        if (IsInventoryEffect)
+            ScriptBehavior?.DoEffect();
+
         ScriptBehavior?.Tick();
 
         if (Flags.Stealth())
@@ -1229,9 +1420,21 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         if (IsDisposed)
             return;
 
+        // Effects belong to their owner, so dropping an actor drops the scripted
+        // items it holds.
+        DestroyInventoryEffects();
+
+        if (IsInventoryEffect)
+        {
+            // The destroy path already ran the item's OnDestroy hook while the
+            // handle was valid; here the owner just drops its reference.
+            Owner()?.ForgetInventoryEffect(this);
+        }
+
         // Drop the script behavior before the id is invalidated so a running
         // behavior cannot accidentally resolve itself during teardown.
         DisposeScriptBehavior();
+        m_pendingScriptState = null;
 
         // The sound has a reference back to this entity to update based on position it can't be reused until the sound is complete.
         WaitSoundDispose = AudioSource != null;

@@ -13,12 +13,14 @@ using Cerulion.Resources.Data;
 using Cerulion.Resources.Definitions.Animdefs;
 using Cerulion.Resources.Definitions.Boom;
 using Cerulion.Resources.Definitions.Compatibility;
+using Cerulion.Resources.Definitions.CVarInfo;
 using Cerulion.Resources.Definitions.Decorate;
 using Cerulion.Resources.Definitions.Fonts;
 using Cerulion.Resources.Definitions.Id24;
 using Cerulion.Resources.Definitions.Language;
 using Cerulion.Resources.Definitions.Locks;
 using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Resources.Definitions.ModelDef;
 using Cerulion.Resources.Definitions.MusInfo;
 using Cerulion.Resources.Definitions.Retro;
 using Cerulion.Resources.Definitions.SoundInfo;
@@ -77,6 +79,12 @@ public class DefinitionEntries
 
     /// <inheritdoc cref="Id24.GameConfDefinition"/>
     public readonly GameConfDefinition GameConfDefinition = new();
+
+    /// <summary>Console variables declared by <c>CVARINFO</c> lumps.</summary>
+    public readonly CVarInfoDefinition CVarInfo = new();
+
+    /// <summary>Model definitions declared by <c>MODELDEF</c> lumps.</summary>
+    public readonly ModelDefinitionCollection ModelDefs = new();
 
     /// <inheritdoc cref="Zdoom.GameInfoDefinition"/>
     public readonly GameInfoDefinition GameInfoDefinition = new();
@@ -137,6 +145,8 @@ public class DefinitionEntries
         m_entryNameToAction["SBARDEF"] = entry => ParseSBarDef(entry);
         m_entryNameToAction["SKYDEFS"] = Id24SkyDefinition.Parse;
         m_entryNameToAction["GAMECONF"] = GameConfDefinition.Parse;
+        m_entryNameToAction["CVARINFO"] = entry => CVarInfo.Parse(entry.ReadDataAsString(), entry.Path.FullPath);
+        m_entryNameToAction["MODELDEF"] = ParseModelDef;
         m_entryNameToAction["TRAKINFO"] = Id24TrackInfoDefinition.Parse;
         m_entryNameToAction["GAMEINFO"] = entry => ParseEntry(GameInfoDefinition.Parse, entry);
         m_entryNameToAction["GLDEFS"] = ParseGldefs;
@@ -199,6 +209,102 @@ public class DefinitionEntries
     private void ParseCompLevel(string data) => CompLevelDefinition.Parse(data);
     private void ParseMusInfo(string text) => MusInfoDefinition.Parse(text);
     private void ParseGldefs(Entry entry) => GldefsDefinition.Parse(entry, m_archiveCollection.IWadInfo.IWadBaseType);
+
+    /// <summary>
+    /// MODELDEF supports <c>#include</c>, and real mods use it to split one model
+    /// block per file. The include is expanded before parsing so the model parser
+    /// itself only ever sees model text.
+    /// </summary>
+    private void ParseModelDef(Entry entry)
+    {
+        string text = ExpandModelDefIncludes(entry, entry.ReadDataAsString(),
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { entry.Path.FullPath }, 0);
+        ModelDefs.Parse(text, entry.Path.FullPath);
+    }
+
+    private static string ExpandModelDefIncludes(Entry entry, string text, HashSet<string> visited, int depth)
+    {
+        const int maxDepth = 8;
+        if (depth >= maxDepth || !text.Contains("#include", StringComparison.OrdinalIgnoreCase))
+            return text;
+
+        System.Text.StringBuilder expanded = new(text.Length);
+        foreach (string line in text.Split('\n'))
+        {
+            string trimmed = line.Trim();
+            if (!trimmed.StartsWith("#include", StringComparison.OrdinalIgnoreCase))
+            {
+                expanded.Append(line).Append('\n');
+                continue;
+            }
+
+            int open = trimmed.IndexOf('"');
+            int close = open >= 0 ? trimmed.IndexOf('"', open + 1) : -1;
+            if (open < 0 || close < 0)
+            {
+                Log.Warn("MODELDEF in {0}: malformed #include '{1}'", entry.Path.FullPath, trimmed);
+                continue;
+            }
+
+            string includePath = trimmed[(open + 1)..close];
+            Entry? include = FindModelDefInclude(entry, includePath);
+            if (include == null)
+            {
+                Log.Warn("MODELDEF in {0}: include '{1}' was not found", entry.Path.FullPath, includePath);
+                continue;
+            }
+
+            if (!visited.Add(include.Path.FullPath))
+            {
+                Log.Warn("MODELDEF in {0}: include '{1}' is circular and was skipped", entry.Path.FullPath,
+                    includePath);
+                continue;
+            }
+
+            // The include is only in the visited set while it expands, so two
+            // files can include the same shared block without looking circular.
+            try
+            {
+                expanded.Append(ExpandModelDefIncludes(include, include.ReadDataAsString(), visited, depth + 1))
+                    .Append('\n');
+            }
+            finally
+            {
+                visited.Remove(include.Path.FullPath);
+            }
+        }
+
+        return expanded.ToString();
+    }
+
+    /// <summary>
+    /// An include is looked up relative to the including entry first, then at the
+    /// archive root, which is how ZDoom resolves it. The including archive wins,
+    /// so a later mod cannot satisfy an earlier mod's include by accident.
+    /// </summary>
+    private static Entry? FindModelDefInclude(Entry including, string includePath)
+    {
+        string normalized = includePath.Replace('\\', '/').TrimStart('/');
+        string directory = including.Path.FullPath.Replace('\\', '/');
+        int slash = directory.LastIndexOf('/');
+        directory = slash > 0 ? directory[..slash] : string.Empty;
+
+        string relative = directory.Length > 0 ? $"{directory}/{normalized}" : normalized;
+
+        Entry? match = FindInArchive(including.Parent, relative) ?? FindInArchive(including.Parent, normalized);
+        return match;
+    }
+
+    private static Entry? FindInArchive(Archive archive, string path)
+    {
+        foreach (Entry candidate in archive.Entries)
+        {
+            if (candidate.Path.FullPath.Equals(path, StringComparison.OrdinalIgnoreCase))
+                return candidate;
+        }
+
+        return null;
+    }
 
     private void ParseSBarDef(Entry entry)
     {

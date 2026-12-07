@@ -161,6 +161,10 @@ public class SinglePlayerWorld : WorldBase
             if (entry != null)
                 AudioSystem.Music.CacheMusicEntry(entry);
         }
+
+        // Last, because a handler may look at the populated world and must not
+        // receive spawn events for the entities map load created.
+        RegisterScriptEventHandlers(worldModel?.EventHandlerStates);
     }
 
     private void ChaseDistance_OnChanged(object? sender, int value)

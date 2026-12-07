@@ -130,7 +130,9 @@ public partial class WorldLayer : IGameLayerParent
     
     private void World_PlayerMessage(object? sender, PlayerMessageEvent e)
     {
-        if (e.Args.IsCentered)
+        if (e.Args.Color is { } color)
+            m_console.AddMessage(color, e.Args.Message, e.Args.IsCentered);
+        else if (e.Args.IsCentered)
             m_console.AddMessage(e.Args.Message, e.Args.IsCentered);
         else
             CerulionLog.Info(e.Args.Message);

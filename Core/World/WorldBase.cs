@@ -111,6 +111,27 @@ public abstract partial class WorldBase : IWorld
     public event EventHandler? OnDestroying;
 
     private static int StaticId;
+
+    /// <summary>
+    /// Prints a line to the console through the player message bridge, which is
+    /// what the world layer shows. Without a listener the line goes to the log
+    /// rather than disappearing.
+    /// </summary>
+    public void PrintMessage(string message, Color? color = null, bool centered = false)
+    {
+        if (string.IsNullOrEmpty(message))
+            return;
+
+        if (PlayerMessage == null)
+        {
+            NLog.LogManager.GetCurrentClassLogger().Info(message);
+            return;
+        }
+
+        PlayerMessage.Invoke(this, new PlayerMessageEvent(Player,
+            new DisplayMessageArgs(message, Player, null, centered, ForAllPlayers: false, Color: color)));
+    }
+
     public abstract WorldType WorldType { get; }
     public int Id { get; } = StaticId++;
 
@@ -1074,6 +1095,7 @@ public abstract partial class WorldBase : IWorld
             Precondition(GlobalData.GetCurrentAcsExecutor() == AcsExecutor, "Trying to tick world with disposed WorldExecutor");
             TickPlayers();
             TickEntities();
+            TickScriptEventHandlers();
             AcsExecutor.Exec();
             SpecialManager.Tick();
             TickScrollers();
@@ -1178,22 +1200,27 @@ public abstract partial class WorldBase : IWorld
             // Entities can be disposed after Tick() (rocket explosion, blood spatter etc.)
             if (!entity.IsDisposed)
             {
-                PhysicsManager.Move(entity);
-
-                if (entity.Respawn)
-                    HandleRespawn(entity);
-
-                m_sectorDamageSpecials[entity.SectorId]?.Tick(entity, DamageTickOptions.CheckOnFloor);
-
-                if (WorldStatic.Sector3D && entity.Sector.HasDamageSector3D)
-                    CheckDamageSector3D(entity);
-
-                if (!WorldStatic.InfinitelyTallThings &&
-                    (entity.HadOnEntity || entity.OnEntity() != null) &&
-                    !entity.Flags.NoGravity() && !entity.Flags.NoBlockmap() &&
-                    entity.Velocity.Z == 0 && entity.Position.Z > entity.HighestFloorSector.Floor.Z)
+                // An inventory effect exists to tick script code. It is not in the
+                // blockmap, so movement, sector damage and falling do not apply.
+                if (!entity.IsInventoryEffect)
                 {
-                    m_fallCheckEntities.Add(entity);
+                    PhysicsManager.Move(entity);
+
+                    if (entity.Respawn)
+                        HandleRespawn(entity);
+
+                    m_sectorDamageSpecials[entity.SectorId]?.Tick(entity, DamageTickOptions.CheckOnFloor);
+
+                    if (WorldStatic.Sector3D && entity.Sector.HasDamageSector3D)
+                        CheckDamageSector3D(entity);
+
+                    if (!WorldStatic.InfinitelyTallThings &&
+                        (entity.HadOnEntity || entity.OnEntity() != null) &&
+                        !entity.Flags.NoGravity() && !entity.Flags.NoBlockmap() &&
+                        entity.Velocity.Z == 0 && entity.Position.Z > entity.HighestFloorSector.Floor.Z)
+                    {
+                        m_fallCheckEntities.Add(entity);
+                    }
                 }
             }
 
@@ -1506,6 +1533,7 @@ public abstract partial class WorldBase : IWorld
     public void Dispose()
     {
         OnDestroying?.Invoke(this, EventArgs.Empty);
+        UnregisterScriptEventHandlers();
         SpecialManager.SectorMoveComplete -= SpecialManager_SectorMoveComplete;
         SoundManager.UnregisterEvents();
         PerformDispose();
@@ -2533,6 +2561,7 @@ public abstract partial class WorldBase : IWorld
     public virtual void ClearInventory(Player player)
     {
         player.Inventory.Clear();
+        player.DestroyInventoryEffects();
     }
 
     public virtual bool GiveInventory(Player player, ReadOnlySpan<char> className, int amount)
@@ -2546,7 +2575,15 @@ public abstract partial class WorldBase : IWorld
 
     public virtual void TakeInventory(Player player, ReadOnlySpan<char> className, int amount)
     {
+        EntityDefinition? definition = EntityManager.DefinitionComposer.GetByName(className);
+        int before = definition != null ? player.Inventory.Amount(definition) : 0;
+
         player.Inventory.Remove(className, amount);
+
+        int after = definition != null ? player.Inventory.Amount(definition) : 0;
+        int removed = before - after;
+        if (removed > 0)
+            player.RemoveInventoryEffect(className.ToString(), removed);
     }
 
     private void ActivateEntitySpecial(Entity activator, Entity entity)
@@ -3014,6 +3051,7 @@ public abstract partial class WorldBase : IWorld
 
     public virtual void HandleEntityDeath(Entity deathEntity, Entity? deathSource, DamageType damageType, bool gibbed)
     {
+        NotifyScriptThingDied(deathEntity);
         CheckDropItem(deathEntity);
 
         if (deathEntity.Flags.CountKill())

@@ -254,6 +254,10 @@ public class EntityDefinitionComposer
         // its functions. Attaching here covers both direct spawns and replaces.
         AttachScriptBehavior(definition);
 
+        // Models are declared per class and may be inherited, so the lookup walks
+        // the same parent list the definition was composed from.
+        definition.Model = m_archiveCollection.Definitions.ModelDefs.Find(definition.Name, definition.ParentClassNames);
+
         // TODO: Check if well formed after everything was added.
 
         // TODO: Handle 'replaces'.

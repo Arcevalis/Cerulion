@@ -24,6 +24,12 @@ public class EntityModel
     public int FrozenTics;
     public int MoveCount;
     public int Sector;
+
+    // Per entity render scale. Defaults to 1 for models and older saves, which
+    // simply omit the fields.
+    public double ScaleX = 1;
+    public double ScaleY = 1;
+    public double ScaleZ = 1;
     public int? Owner;
     public int? Target;
     public int? Tracer;
@@ -54,4 +60,19 @@ public class EntityModel
     public int? MinMissileChance;
     public int? MeleeThreshold;
     public SpecialArgs Args;
+
+    /// <summary>
+    /// Set for a hidden inventory effect entity, which ticks script code for an
+    /// actor but does not render, collide or take damage. Its owner is the actor
+    /// that holds the effect.
+    /// </summary>
+    public bool IsInventoryEffect;
+    public int InventoryEffectAmount;
+
+    /// <summary>
+    /// The serialized script fields of this entity's behavior, or null when it has
+    /// none. The format belongs to the generated class, so only a build with the
+    /// same script reads it.
+    /// </summary>
+    public byte[]? ScriptState;
 }

@@ -14,44 +14,20 @@ public sealed class ZSharpBudgetExceededException : Exception
 public sealed class ZSharpScriptException(string message) : Exception(message);
 
 /// <summary>
-/// Base class for the generated class of one ZScript class. The engine calls the
-/// sealed entry points; script code overrides the <c>On...</c> methods.
+/// Base class for the generated class of one ZScript actor class. The engine calls
+/// the sealed entry points; script code overrides the <c>On...</c> methods.
 /// </summary>
 /// <remarks>
-/// Every entry point is wrapped: a script that throws or loops forever faults
-/// once, logs <c>ZS0020</c>, and is then inert, so a broken mod cannot crash or
-/// hang the simulation thread.
+/// Every entry point is wrapped by <see cref="ZScriptHost"/>: a script that throws
+/// or loops forever faults once, logs <c>ZS0020</c>, and is then inert, so a broken
+/// mod cannot crash or hang the simulation thread.
 /// </remarks>
-public abstract class ZBehavior
+public abstract class ZBehavior : ZScriptHost
 {
-    /// <summary>
-    /// Work units a behavior may use per tick. Real scripts use thousands; this
-    /// only has to be low enough that a runaway loop is noticed quickly and high
-    /// enough that ordinary code never trips it.
-    /// </summary>
-    private const long TickBudget = 2_000_000;
-
-    private static readonly NLog.Logger Logger = NLog.LogManager.GetCurrentClassLogger();
-
-    /// <summary>
-    /// Budget for script functions that have no instance, charged by
-    /// <see cref="StepStaticBudget"/>. It is per thread, like the instance budget
-    /// is per behavior, because the simulation is single threaded and a static
-    /// function can only run inside some behavior's entry point.
-    /// </summary>
-    [ThreadStatic]
-    private static long s_staticBudget;
-
-    private long m_budget;
-    private bool m_faulted;
-
     protected ZBehavior(ZEntityRef self)
     {
         Self = self;
     }
-
-    /// <summary>The script class name, used in logs. Generated classes override it.</summary>
-    public abstract string ScriptClassName { get; }
 
     /// <summary>
     /// The entity this behavior belongs to. A field, not a property: generated
@@ -60,16 +36,12 @@ public abstract class ZBehavior
     /// </summary>
     protected ZEntityRef Self;
 
-    public bool IsFaulted => m_faulted;
-
     public void Initialize()
     {
-        if (m_faulted)
+        if (IsFaulted)
             return;
 
-        m_budget = TickBudget;
-        s_staticBudget = TickBudget;
-        ZEntityRef.ResetLogBudget();
+        BeginStep();
         try
         {
             OnInitialize();
@@ -82,12 +54,10 @@ public abstract class ZBehavior
 
     public void PostBeginPlay()
     {
-        if (m_faulted)
+        if (IsFaulted)
             return;
 
-        m_budget = TickBudget;
-        s_staticBudget = TickBudget;
-        ZEntityRef.ResetLogBudget();
+        BeginStep();
         try
         {
             OnPostBeginPlay();
@@ -100,12 +70,10 @@ public abstract class ZBehavior
 
     public void Tick()
     {
-        if (m_faulted)
+        if (IsFaulted)
             return;
 
-        m_budget = TickBudget;
-        s_staticBudget = TickBudget;
-        ZEntityRef.ResetLogBudget();
+        BeginStep();
         try
         {
             OnTick();
@@ -116,8 +84,72 @@ public abstract class ZBehavior
         }
     }
 
+    /// <summary>
+    /// Runs the scripted item effect for one tic. Only a hidden inventory effect
+    /// entity calls this; the script sees it as <c>DoEffect</c>.
+    /// </summary>
+    public void DoEffect()
+    {
+        if (IsFaulted)
+            return;
+
+        BeginStep();
+        try
+        {
+            OnDoEffect();
+        }
+        catch (Exception e)
+        {
+            Fault(e);
+        }
+    }
+
+    /// <summary>
+    /// Runs one inline state code block, dispatched by the ordinal the frame
+    /// action carries. The block gets a fresh budget because it can loop.
+    /// </summary>
+    public bool RunStateCode(int ordinal)
+    {
+        if (IsFaulted)
+            return true;
+
+        BeginStep();
+        try
+        {
+            return OnStateCode(ordinal);
+        }
+        catch (Exception e)
+        {
+            Fault(e);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// Runs the script's <c>OnDestroy</c> hook once and makes the behavior inert.
+    /// The engine calls it before the entity handle is invalidated so the script
+    /// can still reach the entity it belongs to.
+    /// </summary>
+    public void NotifyDestroyed()
+    {
+        if (IsFaulted)
+            return;
+
+        BeginStep();
+        try
+        {
+            OnDestroyed();
+        }
+        catch (Exception e)
+        {
+            Fault(e);
+        }
+
+        MarkInert();
+    }
+
     /// <summary>Called when the entity is destroyed. The behavior does nothing afterwards.</summary>
-    public void Destroy() => m_faulted = true;
+    public void Destroy() => MarkInert();
 
     protected virtual void OnInitialize()
     {
@@ -131,50 +163,17 @@ public abstract class ZBehavior
     {
     }
 
-    /// <summary>
-    /// Charges one work unit. Generated code calls this at method entry, at every
-    /// loop body and after <c>continue</c>, which covers every back edge, so an
-    /// infinite loop or an unbounded recursion is stopped instead of hanging.
-    /// </summary>
-    protected void StepBudget()
+    protected virtual void OnDoEffect()
     {
-        if (--m_budget > 0)
-            return;
-
-        throw new ZSharpBudgetExceededException();
     }
 
     /// <summary>
-    /// Charges one work unit for a static function. Same accounting as
-    /// <see cref="StepBudget"/>, but a static function has no instance to charge.
+    /// Runs one inline state code block. Generated classes override this with a
+    /// switch over their block ordinals; the default does nothing.
     /// </summary>
-    protected static void StepStaticBudget()
+    protected virtual bool OnStateCode(int ordinal) => true;
+
+    protected virtual void OnDestroyed()
     {
-        if (--s_staticBudget > 0)
-            return;
-
-        throw new ZSharpBudgetExceededException();
-    }
-
-    private void Fault(Exception e)
-    {
-        m_faulted = true;
-
-        if (e is ZSharpBudgetExceededException)
-        {
-            Logger.Error("{0}: ZScript class '{1}' exceeded its execution budget and was disabled",
-                Diagnostics.ZSharpDiagnosticCode.RuntimeFault, ScriptClassName);
-            return;
-        }
-
-        if (e is ZSharpScriptException)
-        {
-            Logger.Error("{0}: ZScript class '{1}' failed: {2}",
-                Diagnostics.ZSharpDiagnosticCode.RuntimeFault, ScriptClassName, e.Message);
-            return;
-        }
-
-        Logger.Error(e, "{0}: ZScript class '{1}' failed and was disabled",
-            Diagnostics.ZSharpDiagnosticCode.RuntimeFault, ScriptClassName);
     }
 }

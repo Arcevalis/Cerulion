@@ -39,6 +39,7 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
     private readonly RenderDataPool<EntityVertex> m_renderDataPoolOverflow;
     private readonly RenderProfiler m_renderProfiler;
     private readonly WorldRenderPrograms m_programs;
+    private readonly Models.ModelRenderer m_modelRenderer;
     private TransferHeightView m_transferHeightView = TransferHeightView.Middle;
     private bool m_spriteAlpha;
     private bool m_spriteClip;
@@ -57,6 +58,7 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
         m_archiveCollection = archiveCollection;
         m_nullSpriteRotation = m_textureManager.NullSpriteRotation;
         m_programs = programs;
+        m_modelRenderer = new Models.ModelRenderer(archiveCollection, textureManager, programs);
 
         // Most things will be in the 5 texture array buckets. Anything that falls outside at runtime will end up in the overflow pool.
         // These come from sprites using colormaps in true color mode that need to be regenerated. (Blood colors, dehacked frames specifying a color map)
@@ -103,6 +105,7 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
     public void Clear(IWorld world)
     {
         m_dataManager.Clear();
+        m_modelRenderer.Clear();
         m_spriteAlpha = m_config.Render.SpriteTransparency;
         m_spriteClip = m_config.Render.SpriteClip;
         m_spriteClipMin = m_config.Render.SpriteClipMin;
@@ -178,6 +181,15 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
 
     public void RenderEntity(Entity entity, in Vec2D position, int renderIndex)
     {
+        // Inventory effects are script bookkeeping, not visible actors.
+        if (entity.IsInventoryEffect)
+            return;
+
+        // A MODELDEF frame replaces the sprite for that frame. The model is queued
+        // now and drawn later in the entity pass.
+        if (m_modelRenderer.Add(entity))
+            return;
+
         Vec3D centerBottom = entity.Position;
 
         SpriteDefinition? spriteDef;
@@ -422,6 +434,8 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
             SetUniforms(m_programs.EntityHealthBarProgram.Program, renderInfo);
             m_dataManager.RenderHealthBars();
         }
+
+        m_modelRenderer.RenderOpaque(renderInfo);
     }
 
     public void RenderOitTransparentPass(RenderInfo renderInfo)
@@ -479,6 +493,7 @@ public sealed class EntityRenderer : StyleRendererBase, IDisposable
         m_dataManager.Dispose();
         m_renderDataPoolArray.Dispose();
         m_renderDataPoolOverflow.Dispose();
+        m_modelRenderer.Dispose();
 
         m_disposed = true;
     }

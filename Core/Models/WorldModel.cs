@@ -21,6 +21,7 @@ public class WorldModel
     public int CurrentBossTarget { get; set; }
     public IList<PlayerModel> Players { get; set; } = Array.Empty<PlayerModel>();
     public IList<EntityModel> Entities { get; set; } = Array.Empty<EntityModel>();
+    public IList<ScriptHandlerStateModel> EventHandlerStates { get; set; } = Array.Empty<ScriptHandlerStateModel>();
     public IList<SectorModel> Sectors { get; set; } = Array.Empty<SectorModel>();
     public IList<SectorLinkModel> SectorLinks { get; set; } = Array.Empty<SectorLinkModel>();
     public IList<LineModel> Lines { get; set; } = Array.Empty<LineModel>();

@@ -1,5 +1,6 @@
-﻿using Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
 using Cerulion.Render.OpenGL.Renderers.Legacy.World.Geometry.Portals.FloodFill;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Models;
 using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
 using Cerulion.Render.OpenGL.Renderers.Legacy.World.Sky.Sphere;
 using Cerulion.Render.OpenGL.Shader;
@@ -32,6 +33,7 @@ public sealed class WorldRenderPrograms
     internal RenderProgramHandle<EntityTransparentProgram> EntityTransparentProgram = new(new EntityTransparentProgram());
     internal RenderProgramHandle<EntityCompositeProgram> EntityCompositeProgram = new(new EntityCompositeProgram());
     internal RenderProgramHandle<EntityFuzzRefractionProgram> EntityFuzzRefractionProgram = new(new EntityFuzzRefractionProgram());
+    internal RenderProgramHandle<ModelShader> ModelProgram = new(new ModelShader());
 
     internal RenderProgramHandle<SkySphereGeometryShader> SkyGeometryProgram = new(new SkySphereGeometryShader());
     internal RenderProgramHandle<SkySphereForegroundShader> SkyForegroundProgram = new(new SkySphereForegroundShader());
@@ -64,6 +66,7 @@ public sealed class WorldRenderPrograms
         EntityTransparentProgram.Dispose();
         EntityCompositeProgram.Dispose();
         EntityFuzzRefractionProgram.Dispose();
+        ModelProgram.Dispose();
         FloodFillProgram.Dispose();
         FloodFillWallClipProgram.Dispose();
         SkyGeometryProgram.Dispose();

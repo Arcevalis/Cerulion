@@ -24,33 +24,8 @@ public partial class WorldBase
     private static readonly WorldModel s_worldModel = new();
     private static int s_entityModelAlloc;
 
-    private bool m_warnedScriptFields;
-
-    /// <summary>
-    /// M1 does not serialize script fields, so a save carries the entity but not
-    /// what the script put in it. That is a real limitation, not a silent one. It
-    /// is warned once per world, so a save from a later mod is not silent as well.
-    /// </summary>
-    private void WarnScriptFieldsAreNotSaved()
-    {
-        if (m_warnedScriptFields)
-            return;
-
-        for (Entity? entity = EntityManager.Head; entity != null; entity = entity.Next)
-        {
-            if (entity.ScriptBehavior == null)
-                continue;
-
-            m_warnedScriptFields = true;
-            NLog.LogManager.GetCurrentClassLogger().Warn(
-                "ZScript: script fields are not saved; they reset to their initializers when this save is loaded");
-            return;
-        }
-    }
-
     public WorldModel ToWorldModel()
     {
-        WarnScriptFieldsAreNotSaved();
         s_entityModels.Clear();
         s_playerModels.Clear();
         s_sectorModels.Clear();
@@ -82,6 +57,7 @@ public partial class WorldBase
         s_worldModel.CurrentBossTarget = CurrentBossTarget;
         s_worldModel.Players = GetPlayerModels();
         s_worldModel.Entities = GetEntityModels();
+        s_worldModel.EventHandlerStates = GetEventHandlerStates();
         s_worldModel.Sectors = s_sectorModels;
         s_worldModel.SectorLinks = s_sectorLinks;
         s_worldModel.Lines = GetLineModels();

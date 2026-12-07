@@ -8,6 +8,7 @@ using Cerulion.Models;
 using Cerulion.Render.OpenGL.Shared;
 using Cerulion.Resources.Archives.Collection;
 using Cerulion.Resources.Definitions;
+using Cerulion.Resources.Definitions.CVarInfo;
 using Cerulion.Resources.Definitions.MapInfo;
 using Cerulion.Util;
 using Cerulion.Util.Configs.Components;
@@ -772,8 +773,40 @@ public partial class Client
         if (TryHandleConsoleCommand(args))
             return;
 
+        if (TryHandleScriptCVarCommand(args))
+            return;
+
         if (!Constants.BaseCommands.Contains(args.Command) && !Constants.InGameCommands.Contains(args.Command))
             CerulionLog.Warn($"No such command or config variable: {args.Command}");
+    }
+
+    /// <summary>
+    /// Handles a <c>CVARINFO</c> variable. Real commands win over a mod cvar of the
+    /// same name, so this runs after the command lookup.
+    /// </summary>
+    private bool TryHandleScriptCVarCommand(ConsoleCommandEventArgs args)
+    {
+        if (!m_archiveCollection.CVars.TryGet(args.Command, out CVar? cvar))
+            return false;
+
+        if (args.Args.Empty())
+        {
+            CerulionLog.Info($"{args.Command} is {cvar.Display()}");
+            return true;
+        }
+
+        if (cvar.IsReadOnly)
+        {
+            CerulionLog.Warn($"{args.Command} is read only");
+            return true;
+        }
+
+        if (cvar.Set(args.Args[0]))
+            CerulionLog.Info($"Set {args.Command} to {cvar.Display()}");
+        else
+            CerulionLog.Warn($"Bad value '{args.Args[0]}' for {args.Command}");
+
+        return true;
     }
 
     private bool TryHandleCheatCommand(ConsoleCommandEventArgs args)

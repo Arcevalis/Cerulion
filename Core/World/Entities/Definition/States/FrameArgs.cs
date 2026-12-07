@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Cerulion.World.Entities.Definition.States
@@ -48,18 +48,33 @@ namespace Cerulion.World.Entities.Definition.States
 
         public int GetInt(int index)
         {
-            if (m_types[index] == ArgType.Int || m_types[index] == ArgType.Double)
-                return (int)Values[index];
-
-            return 0;
+            // An int argument may be stored as either an int or a double, so the
+            // value is converted rather than unboxed: casting a boxed double to
+            // int throws.
+            return m_types[index] switch
+            {
+                ArgType.Int or ArgType.Double => Values[index] switch
+                {
+                    int integer => integer,
+                    double real => (int)real,
+                    _ => 0
+                },
+                _ => 0
+            };
         }
 
         public double GetDouble(int index)
         {
-            if (m_types[index] == ArgType.Int || m_types[index] == ArgType.Double)
-                return (double)Values[index];
-
-            return 0;
+            return m_types[index] switch
+            {
+                ArgType.Int or ArgType.Double => Values[index] switch
+                {
+                    int integer => integer,
+                    double real => real,
+                    _ => 0.0
+                },
+                _ => 0.0
+            };
         }
 
         public string GetString(int index)

@@ -22,6 +22,7 @@ public sealed class ZSharpRuntime : IDisposable
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
 
     private readonly Dictionary<string, ZSharpBehaviorInfo> m_behaviors;
+    private readonly Dictionary<string, ZSharpEventHandlerInfo> m_eventHandlers;
     private readonly HashSet<Type> m_failedTypes = [];
     private AssemblyLoadContext? m_context;
     private bool m_disposed;
@@ -33,14 +34,26 @@ public sealed class ZSharpRuntime : IDisposable
     private ZSharpRuntime()
     {
         m_behaviors = new Dictionary<string, ZSharpBehaviorInfo>(StringComparer.OrdinalIgnoreCase);
+        m_eventHandlers = new Dictionary<string, ZSharpEventHandlerInfo>(StringComparer.OrdinalIgnoreCase);
         m_isNone = true;
     }
 
+    /// <summary>
+    /// A runtime that has no world event handlers. The frontend that does not
+    /// discover handlers yet uses this, and an empty dictionary costs nothing.
+    /// </summary>
     internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
-        int behaviorClassCount)
+        int behaviorClassCount) : this(context, behaviors,
+        new Dictionary<string, ZSharpEventHandlerInfo>(StringComparer.OrdinalIgnoreCase), behaviorClassCount)
+    {
+    }
+
+    internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
+        Dictionary<string, ZSharpEventHandlerInfo> eventHandlers, int behaviorClassCount)
     {
         m_context = context;
         m_behaviors = behaviors;
+        m_eventHandlers = eventHandlers;
         BehaviorClassCount = behaviorClassCount;
     }
 
@@ -51,6 +64,42 @@ public sealed class ZSharpRuntime : IDisposable
     public int BehaviorClassCount { get; }
 
     public IReadOnlyDictionary<string, ZSharpBehaviorInfo> Behaviors => m_behaviors;
+
+    /// <summary>Script classes that are world event handlers rather than actors.</summary>
+    public IReadOnlyDictionary<string, ZSharpEventHandlerInfo> EventHandlers => m_eventHandlers;
+
+    /// <summary>
+    /// Creates one instance of every scripted world event handler. A handler that
+    /// cannot be created is logged once and skipped, so one broken class never
+    /// stops the world from loading.
+    /// </summary>
+    public List<ZEventHandler> CreateEventHandlers()
+    {
+        List<ZEventHandler> handlers = [];
+
+        if (m_disposed)
+            return handlers;
+
+        foreach (var info in m_eventHandlers.Values)
+        {
+            try
+            {
+#pragma warning disable IL2026, IL2072, IL2077, IL3050
+                object? instance = Activator.CreateInstance(info.HandlerType);
+#pragma warning restore IL2026, IL2072, IL2077, IL3050
+
+                if (instance is ZEventHandler handler)
+                    handlers.Add(handler);
+            }
+            catch (Exception e)
+            {
+                if (m_failedTypes.Add(info.HandlerType))
+                    Log.Error(e, "ZScript: cannot create the event handler for class '{0}'", info.ClassName);
+            }
+        }
+
+        return handlers;
+    }
 
     /// <summary>
     /// Creates the behavior for a script class, or null when the class has none.
@@ -93,6 +142,7 @@ public sealed class ZSharpRuntime : IDisposable
 
         m_disposed = true;
         m_behaviors.Clear();
+        m_eventHandlers.Clear();
 
         AssemblyLoadContext? context = m_context;
         m_context = null;
