@@ -25,10 +25,21 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
 
     /// <summary>
     /// Engine version, part of the cache key so an upgraded engine never loads an
-    /// assembly compiled against the old one.
+    /// assembly compiled against the old one. The module id is part of it because a
+    /// development build keeps the same assembly version between releases, and a
+    /// cached assembly that binds to a member this runtime no longer has would fault
+    /// the script instead of recompiling.
     /// </summary>
-    public static string EngineVersion =>
-        typeof(ZSharpCompiler).Assembly.GetName().Version?.ToString() ?? "0";
+    public static string EngineVersion => EngineVersionKey;
+
+    private static readonly string EngineVersionKey = BuildEngineVersion();
+
+    private static string BuildEngineVersion()
+    {
+        Assembly assembly = typeof(ZSharpCompiler).Assembly;
+        string version = assembly.GetName().Version?.ToString() ?? "0";
+        return $"{version}/{assembly.ManifestModule.ModuleVersionId:N}";
+    }
 
     /// <summary>Uses the process wide configuration installed by the host.</summary>
     public static ZSharpCompiler FromHost() => new(ZSharpCompilationHost.Backend,
@@ -144,6 +155,28 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
     }
 
     /// <summary>
+    /// The class a world level object is registered under. A concrete class stands
+    /// for itself; an abstract one is replaced by the first concrete subclass that
+    /// shares its generated type, and is not instantiated at all when there is none,
+    /// because an abstract class only exists to be inherited from.
+    /// </summary>
+    private static ZSharpBoundClass? RegistrationName(ZSharpBoundClass owner, ZSharpBoundTree tree)
+    {
+        if (!owner.Info.IsAbstract)
+            return owner;
+
+        foreach (var candidate in tree.Classes)
+        {
+            if (candidate.Info.IsAbstract || !ReferenceEquals(candidate.BehaviorOwner, owner))
+                continue;
+
+            return candidate;
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Loads the generated assembly and resolves one type per behavior slot.
     /// </summary>
     /// <remarks>
@@ -204,7 +237,15 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
                     if (!ReferenceEquals(boundClass.BehaviorOwner, boundClass))
                         continue;
 
-                    eventHandlers[boundClass.Name] = new ZSharpEventHandlerInfo(boundClass.Name, behaviorType);
+                    // An abstract handler exists to be inherited from, and the
+                    // reference never creates one. When a concrete subclass shares
+                    // its generated type, that subclass is the one the mod meant to
+                    // run, so it is registered under its own name instead.
+                    ZSharpBoundClass? registered = RegistrationName(boundClass, tree);
+                    if (registered == null)
+                        continue;
+
+                    eventHandlers[registered.Name] = new ZSharpEventHandlerInfo(registered.Name, behaviorType);
                     continue;
                 }
 
@@ -216,10 +257,14 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
                     if (!ReferenceEquals(boundClass.BehaviorOwner, boundClass))
                         continue;
 
-                    bool hasCustomDraw = OverridesHook(boundClass.Info, "Draw");
-                    bool hasCustomCrosshair = OverridesHook(boundClass.Info, "DrawCrosshair");
-                    statusBars[boundClass.Name] = new ZSharpStatusBarInfo(boundClass.Name, behaviorType,
-                        DepthOf(boundClass.Info), hasCustomDraw, hasCustomCrosshair);
+                    ZSharpBoundClass? registered = RegistrationName(boundClass, tree);
+                    if (registered == null)
+                        continue;
+
+                    bool hasCustomDraw = OverridesHook(registered.Info, "Draw");
+                    bool hasCustomCrosshair = OverridesHook(registered.Info, "DrawCrosshair");
+                    statusBars[registered.Name] = new ZSharpStatusBarInfo(registered.Name, behaviorType,
+                        DepthOf(registered.Info), hasCustomDraw, hasCustomCrosshair);
                     continue;
                 }
 

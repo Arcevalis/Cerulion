@@ -75,6 +75,19 @@ public static class ZNative
     public static bool IsA(ZEntityRef self, string className) => self.IsA(className);
 
     /// <summary>
+    /// A class cast, the same one the reference performs: the handle when the object
+    /// is of that class or a subclass of it, and the null handle otherwise.
+    /// </summary>
+    /// <remarks>
+    /// Returning null is what makes <c>let plr = MyPlayerPawn(e.Thing); if (plr)</c>
+    /// safe. A cast that kept the handle would pass the truth test and then fault the
+    /// behavior on the first member access, which loses the whole class for the map.
+    /// The binder drops a cast that cannot fail, so this only runs on a downcast or a
+    /// cast between unrelated classes.
+    /// </remarks>
+    public static ZEntityRef CastAs(ZEntityRef self, string className) => self.IsA(className) ? self : default;
+
+    /// <summary>
     /// The behavior of another entity, typed as the script class that declares the
     /// member being reached. A missing entity or a class without a behavior faults
     /// the script instead of silently using the caller's own state.

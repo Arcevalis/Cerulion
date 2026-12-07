@@ -141,7 +141,7 @@ public sealed class CSharpCodeGenerator
         foreach (ZSharpBoundStateCode code in boundClass.StateCodes)
         {
             WriteLine("");
-            WriteLine($"private bool StateCode_{code.Index}()");
+            WriteLine($"private bool StateCode_{code.Index}(ZEntityRef invoker)");
             WriteLine("{");
             m_indent++;
             m_inStaticMethod = false;
@@ -153,7 +153,7 @@ public sealed class CSharpCodeGenerator
         }
 
         WriteLine("");
-        WriteLine("protected override bool OnStateCode(int ordinal)");
+        WriteLine("protected override bool OnStateCode(int ordinal, ZEntityRef invoker)");
         WriteLine("{");
         m_indent++;
         WriteLine("switch (ordinal)");
@@ -164,7 +164,7 @@ public sealed class CSharpCodeGenerator
         {
             WriteLine($"case {code.Index}:");
             m_indent++;
-            WriteLine($"return StateCode_{code.Index}();");
+            WriteLine($"return StateCode_{code.Index}(invoker);");
             m_indent--;
         }
 
@@ -1423,8 +1423,16 @@ public sealed class CSharpCodeGenerator
     {
         string operand = Expression(cast.Operand);
 
-        // Every class type is the same CLR value type, so a class conversion is a
-        // no-op for the generated code.
+        // A class cast is checked against the object's definition and yields the null
+        // handle when the object is not of that class, which is the reference's own
+        // rule. The binder drops an upcast, so this is a downcast or a cast between
+        // unrelated classes: keeping the handle would let it pass a truth test and
+        // then fault on the first member access.
+        if (cast.TargetType.IsClass && cast.TargetType.Class != null)
+            return $"ZNative.CastAs({operand}, {EscapeString(cast.TargetType.Class.Name)})";
+
+        // Every remaining class type is the same CLR value type, so a conversion
+        // between them is a no-op for the generated code.
         if (cast.TargetType.IsClass || cast.TargetType.IsNull)
             return operand;
 
@@ -1465,9 +1473,11 @@ public sealed class CSharpCodeGenerator
     public static string ClassName(int slot) => ZSharpGeneratedContract.ClassName(slot);
 
     private static string LocalName(ZSharpLocalInfo local) =>
-        local.IsParameter
-            ? $"P{local.Slot.ToString(CultureInfo.InvariantCulture)}"
-            : $"L{local.Slot.ToString(CultureInfo.InvariantCulture)}";
+        local.CodegenName.Length > 0
+            ? local.CodegenName
+            : local.IsParameter
+                ? $"P{local.Slot.ToString(CultureInfo.InvariantCulture)}"
+                : $"L{local.Slot.ToString(CultureInfo.InvariantCulture)}";
 
     /// <summary>Escapes a mod string literal for C# source.</summary>
     public static string EscapeString(string text)

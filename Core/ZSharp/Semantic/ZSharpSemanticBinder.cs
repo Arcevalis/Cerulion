@@ -127,6 +127,7 @@ public sealed partial class ZSharpSemanticBinder
         {
             ZSharpClassInfo info = m_classes[declaration.Name];
             info.BaseClass = ResolveBaseClass(declaration, info);
+            info.IsAbstract = declaration.IsAbstract;
         }
 
         // The kind belongs to the native root, so it is read from there rather than
@@ -612,7 +613,16 @@ public sealed partial class ZSharpSemanticBinder
             m_switchDepth = 0;
             m_statementDepth = 0;
 
-            ZSharpBoundBlock body = BindBlock(frame.Code, new ZSharpScope(), bound.Info, inStatic: false);
+            // The block can read `invoker`, the object that owns the state. It is the
+            // same handle as `self` for an actor state, and M3d gives it the weapon
+            // for an overlay state, where `self` stays the player. It is a real
+            // parameter of the generated method, so the block reaches it by name.
+            ZSharpScope scope = new ZSharpScope();
+            ZSharpLocalInfo? invoker = scope.Declare("invoker", bound.Info.Type, isParameter: true, frame.Span);
+            if (invoker != null)
+                invoker.CodegenName = "invoker";
+
+            ZSharpBoundBlock body = BindBlock(frame.Code, scope, bound.Info, inStatic: false);
             bound.StateCodes.Add(new ZSharpBoundStateCode(frame.CodeIndex, frame.Span, body));
             m_inStateCode = false;
         }

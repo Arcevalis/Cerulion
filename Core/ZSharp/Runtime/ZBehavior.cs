@@ -106,9 +106,18 @@ public abstract class ZBehavior : ZScriptHost
 
     /// <summary>
     /// Runs one inline state code block, dispatched by the ordinal the frame
-    /// action carries. The block gets a fresh budget because it can loop.
+    /// action carries. An actor frame is its own invoker, which is what the block
+    /// sees when it reads <c>invoker</c>.
     /// </summary>
-    public bool RunStateCode(int ordinal)
+    public bool RunStateCode(int ordinal) => RunStateCode(ordinal, Self);
+
+    /// <summary>
+    /// Runs one inline state code block with an explicit invoker. An overlay frame
+    /// passes the weapon, because <c>self</c> stays the player while <c>invoker</c>
+    /// is the object that owns the state. The block gets a fresh budget because it
+    /// can loop.
+    /// </summary>
+    public bool RunStateCode(int ordinal, ZEntityRef invoker)
     {
         if (IsFaulted)
             return true;
@@ -116,7 +125,7 @@ public abstract class ZBehavior : ZScriptHost
         BeginStep();
         try
         {
-            return OnStateCode(ordinal);
+            return OnStateCode(ordinal, invoker);
         }
         catch (Exception e)
         {
@@ -171,7 +180,7 @@ public abstract class ZBehavior : ZScriptHost
     /// Runs one inline state code block. Generated classes override this with a
     /// switch over their block ordinals; the default does nothing.
     /// </summary>
-    protected virtual bool OnStateCode(int ordinal) => true;
+    protected virtual bool OnStateCode(int ordinal, ZEntityRef invoker) => true;
 
     protected virtual void OnDestroyed()
     {

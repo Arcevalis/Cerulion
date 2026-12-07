@@ -179,6 +179,20 @@ public class ZSharpCacheTests : IDisposable
         key.Should().NotBe(otherEngineKey);
     }
 
+    [Fact(DisplayName = "ZSharp cache keys include both module ids so a rebuild invalidates them")]
+    public void KeysIncludeModuleIds()
+    {
+        // A development build keeps its assembly version between releases, so the
+        // version alone would let it reuse an assembly compiled against an older
+        // runtime and fault on a member that has moved. Both halves therefore carry
+        // the module id of the assembly they are compiled against.
+        ZSharpCompiler.EngineVersion.Should().EndWith(
+            "/" + typeof(ZSharpCompiler).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
+
+        new RoslynZSharpCompilerBackend().Version.Should().EndWith(
+            "/" + typeof(RoslynZSharpCompilerBackend).Assembly.ManifestModule.ModuleVersionId.ToString("N"));
+    }
+
     [Fact(DisplayName = "ZSharp cache delete removes both files")]
     public void DeleteRemovesEntry()
     {

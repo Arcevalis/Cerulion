@@ -176,4 +176,49 @@ public class ZScriptRenderHookTests
         diagnostics.Diagnostics.Should().Contain(x =>
             x.Code == ZSharpDiagnosticCode.SemanticError && x.Message.Contains("does not match the signature"));
     }
+
+    [Fact(DisplayName = "An abstract event handler is never instantiated")]
+    public void SkipsAbstractHandlers()
+    {
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        var tree = ZSharpTestHelper.BindSemantics("""
+            class ZsHandlerBase : EventHandler abstract
+            {
+                override void WorldTick() { }
+            }
+
+            class ZsHandler : ZsHandlerBase
+            {
+                override void WorldTick() { }
+            }
+
+            class ZsSharedBase abstract : EventHandler
+            {
+                override void WorldTick() { }
+            }
+
+            class ZsSharedChild : ZsSharedBase
+            {
+            }
+
+            class ZsUnusedBase : EventHandler abstract
+            {
+                override void WorldTick() { }
+            }
+            """, diagnostics);
+        diagnostics.ErrorCount.Should().Be(0, string.Join("\n", diagnostics.Diagnostics));
+
+        var compiler = new ZSharpCompiler(new RoslynZSharpCompilerBackend(),
+            new ZSharpCompilationCache(null, enabled: false));
+        using ZSharpRuntime runtime = compiler.Compile(tree, diagnostics);
+        diagnostics.ErrorCount.Should().Be(0, string.Join("\n", diagnostics.Diagnostics));
+
+        // A handler that declares its own hooks runs under its own name. An abstract
+        // one is replaced by the concrete subclass that shares its generated type, and
+        // one with no such subclass does not run at all, because the reference only
+        // ever creates a class a mod asked for by name.
+        runtime.HasExecution.Should().BeTrue(string.Join("\n", diagnostics.Diagnostics));
+        runtime.EventHandlers.Keys.Should().BeEquivalentTo("ZsHandler", "ZsSharedChild");
+        runtime.CreateEventHandlers().Should().HaveCount(2);
+    }
 }

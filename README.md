@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/OpenGL-3.3-5586A4?style=flat-square&logo=opengl&logoColor=white" alt="OpenGL 3.3" />
     <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-x64%20%2F%20arm64-4B275F?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0" />
-    <img src="https://img.shields.io/badge/tests-1745%20passing-brightgreen?style=flat-square" alt="Tests" />
+    <img src="https://img.shields.io/badge/tests-2200%20passing-brightgreen?style=flat-square" alt="Tests" />
   </p>
 </div>
 
@@ -25,8 +25,9 @@ The practical result: maps that sit at 20–40 fps elsewhere hold high framerate
 would normally be a slideshow.
 
 It supports WADs targeting **vanilla, Boom, MBF, MBF21, UDMF (partial) and ID24**, with DEHACKED, ACS, DECORATE-ish
-actor definitions, MAPINFO/ZMAPINFO/UMAPINFO, ANIMDEFS and the usual Doom modding surface. Supported feature sets are
-tracked honestly in [`ACS.md`](ACS.md) and [`UDMF.md`](UDMF.md).
+actor definitions, MAPINFO/ZMAPINFO/UMAPINFO, ANIMDEFS and the usual Doom modding surface. **ZScript runs too**, as
+compiled C# instead of an interpreted VM. Supported feature sets are tracked honestly in [`ZSHARP.md`](ZSHARP.md),
+[`ACS.md`](ACS.md) and [`UDMF.md`](UDMF.md).
 
 ## Highlights
 
@@ -39,10 +40,13 @@ tracked honestly in [`ACS.md`](ACS.md) and [`UDMF.md`](UDMF.md).
   effects, scrolling, friction, pushers, colormaps and MBF21 flags and codepointers, all driven from the map data.
 - **ACS + scripting.** ACS runs through the `Helion.HelionACS` runtime with world callbacks implemented here; ID24
   and UDMF-specific actions are supported alongside the vanilla and Boom sets.
+- **ZScript, compiled rather than interpreted.** Scripts are parsed and type checked at map load and compiled to C#
+  that runs natively: actor classes, event handlers and scripted status bars, with a per-tick work budget and a fault
+  that loses one class instead of the world. [`ZSHARP.md`](ZSHARP.md) lists what the subset covers.
 - **Save games, demos, chase cam, automap, hud with alternate fonts, profiling view.** Not a renderer demo: it
   plays Doom, with menus, options, key bindings, controller support and Discord presence.
 - **Three shipping shapes.** Self-contained single-file builds, fully AOT-compiled native builds, and an AppImage /
-  `.deb` for Linux.
+  `.deb` for Linux. Scripts need the former: an AOT build loads ZScript declarations but cannot compile them.
 
 ## Requirements
 
@@ -88,7 +92,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true                    # → ../P
 
 `-r win-x64` and `-r osx-arm64` work the same way; AOT builds must be produced on the target OS.
 
-Linux packaging (both scripted, both consume the AOT publish):
+Linux packaging (both scripted, both consume the self-contained publish, because a packaged build has to run ZScript):
 
 ```sh
 ./Scripts/buildAndPackageAppImage.sh       # → Cerulion.AppImage
@@ -120,6 +124,8 @@ context failed, the IWAD was rejected, or a native dependency (`libsndfile`, `mp
 | `Resources/` | WAD/PK3/directory archives, texture and flat management, definitions (DEHACKED, DECORATE, MAPINFO, ANIMDEFS, …), `assets.pk3`. |
 | `Maps/` | Doom/Hexen/UDMF map parsing, BSP construction (built-in zdbsp-sharp), GL nodes, UDMF writer. |
 | `Layer/` | Game layers: world, menus, console, options, intermission, endgame, titlepic, loading, IWAD selection. |
+| `ZSharp/` | ZScript frontend (lexer, parser, binder) and the compiled runtime: behaviors, event handlers, status bars. |
+| `Compiler/` | The Roslyn backend behind `IZSharpCompilerBackend`; in every build except an AOT publish. |
 | `Client/` | Window, input, music, console commands, startup and config persistence. |
 
 The engine is deliberately one simulation on one thread at a fixed tic rate; rendering interpolates between tics.
@@ -128,16 +134,21 @@ Nothing in `Core` talks to a window or a GDI handle, which is what makes the who
 ## Project layout
 
 ```
-Cerulion.slnx            # solution (Core, Client, Tests, BenchmarkSuite)
+Cerulion.slnx            # solution (Core, Client, Compiler, Tests, BenchmarkSuite)
 Core/                    # engine library: simulation, renderer, resources, maps, layers
+Core/ZSharp/             # ZScript frontend (lexer, parser, semantic binder) and compiled runtime
+Compiler/                # the only Roslyn user: ZScript to C# code generation, behind an interface
 Client/                  # the executable: window, input, music, console commands
-Tests/                   # xunit tests (1745), GameActions map-driven harness
+Tests/                   # xunit tests (2200), GameActions map-driven harness
 BenchmarkSuite/          # BenchmarkDotNet; benchmark WADs in Resources/
 Assets/Assets/           # game content, packed into assets.pk3 at build time
 Assets/Misc/             # logo, desktop entry
 Assets/Documentation/    # user-facing game docs, shipped next to the binary
 Scripts/                 # AppImage / deb packaging, icon resources
 ```
+
+Docs beside the code: [`ZSHARP.md`](ZSHARP.md), [`ACS.md`](ACS.md) and [`UDMF.md`](UDMF.md) track support, and
+[`AGENTS.md`](AGENTS.md) records the invariants a change has to respect.
 
 ## Tests
 

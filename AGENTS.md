@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2193 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2200 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2193 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2200 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld}.zip`. |
@@ -167,13 +167,23 @@ public class MyTests
   `WorldThingSpawned`/`WorldThingDestroyed`/`WorldThingDied` from `EntityManager` and `HandleEntityDeath`. The hooks are
   guarded by `ZScriptHost`, the same budget and fault policy a `ZBehavior` uses. A handler subclass is skipped by the
   lowering too: a subclass that declares nothing shares its base class's generated type, so only the class that owns the
-  type is registered and instantiated.
+  type is registered and instantiated. An `abstract` handler is never instantiated, because the reference only creates a
+  class a mod asks for by name: `ZSharpCompiler.RegistrationName` registers the first concrete subclass that shares its
+  generated type in its place, and drops it when there is none. `ZMAPINFO` `AddEventHandlers` is not read yet, so every
+  concrete handler in the unit runs, which is the remaining divergence.
 - **One bad script class never stops another.** A class that fails to bind keeps its actor definition and loses its
   behavior, but a member reference *into* that class from another one would generate code against a type that does not
   exist and fail the whole assembly. The binder records every cross class reference while it binds, then rejects the ones
   that point at a class that did not compile, propagating until it settles. `RejectUncompilableReferences` in
   `ZSharpSemanticBinder` owns that rule; do not emit a member access whose declaring class has an empty `CodegenOwner`.
   For the same reason an engine hook (`Tick`, `DoEffect`, `PostBeginPlay`) may only be run on `self` or through `Super`.
+- **A class cast yields null when the class does not match.** `ZNative.CastAs` checks the handle against the object's
+  definition and returns the null handle otherwise, which is the reference's own rule (`DynCast` in `jit_move.cpp`
+  returns null on a mismatch). The `let p = MyClass(e.Thing); if (p)` idiom is everywhere in mods, and a cast that kept
+  the handle would pass the truth test and then fault the behavior, or silently read the wrong entity through a native
+  member. `ZSharpSemanticBinder.MakeCast` drops a cast that cannot fail (the same class or an upcast), so only a
+  downcast, or a cast between unrelated classes, emits the check. `Class(x)` and `x as Class` both go through
+  `MakeCast`: never construct a `ZSharpBoundCast` directly.
 - **Script fields are saved.** `EntityModel.ScriptState` carries a generated per-class blob written by
   `ZBehavior.SaveScriptState`; `ZEntityRef` state stores only the entity id and rebinds to the current world on load. Static
   fields are deliberately not saved, they are rebuilt from their initializers. A malformed blob faults the behavior instead
@@ -267,6 +277,10 @@ public class MyTests
   (it is a property, so a DEHACKED patch cannot desync the two) and receives that frame's `FrameArgs`, because an action may
   change the entity's state before it reads them. The argument table is still empty: `A_Overlay` remains a zero argument action
   until M3d registers the first argument taking one. Register an argument taking action in the second table only, never in both.
+  An inline state code block is a generated method that receives the frame's `invoker` (`RunStateCode(int ordinal, ZEntityRef
+  invoker)`, with a one argument overload that passes `Self`), because `self` and `invoker` are different objects once a state
+  runs from an overlay. The binder declares `invoker` as a parameter of each block and hands it the class the block belongs to,
+  so it already has the M3d shape.
 - **`ZWorldScriptObject` is the base for world level script objects** (event handlers and status bars). It owns
   `Initialize`, which is idempotent and is the only thing that runs the generated `OnInitialize` (the class's field and `static`
   initializers), so every world that owns one has to call it once. The budget and fault policy come from `ZScriptHost`.

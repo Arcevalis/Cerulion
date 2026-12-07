@@ -199,12 +199,74 @@ public sealed partial class ZSharpParser
         }
 
         ZSharpClassDecl declaration = new(name, classToken.Span);
+        ParseClassFlags(declaration);
 
-        while (true)
+        if (m_reader.TryConsumeSymbol(":"))
         {
-            if (m_reader.Current.Kind != ZSharpTokenKind.Identifier)
-                break;
+            declaration.ParentName = ConsumeIdentifierOrReport("a parent class name");
+            if (declaration.ParentName == null)
+            {
+                SkipToNextTopLevelDeclaration();
+                return;
+            }
 
+            while (m_reader.TryConsumeSymbol(","))
+            {
+                ZSharpToken mixinToken = m_reader.Current;
+                string? mixinName = ConsumeIdentifierOrReport("a mixin class name");
+                if (mixinName == null)
+                    break;
+
+                m_diagnostics.Warning(ZSharpDiagnosticCode.UnsupportedConstruct,
+                    $"Mixin '{mixinName}' is not supported yet and is ignored", mixinToken.Span);
+                declaration.Unsupported.Add(new ZSharpUnsupportedConstruct("mixin", mixinToken.Span));
+            }
+        }
+
+        if (m_reader.TryConsumeKeyword("replaces"))
+        {
+            declaration.Replaces = ConsumeIdentifierOrReport("a class name to replace");
+            if (declaration.Replaces == null)
+            {
+                SkipToNextTopLevelDeclaration();
+                return;
+            }
+        }
+
+        // The reference grammar puts the flags after the ancestry, and its own
+        // library writes `class Canvas : Object native abstract`, so they are read
+        // there as well as straight after the name.
+        ParseClassFlags(declaration);
+
+        if (m_reader.TryConsumeSymbol(";"))
+        {
+            RegisterClass(declaration);
+            return;
+        }
+
+        if (!ExpectSymbol("{"))
+        {
+            SkipToNextTopLevelDeclaration();
+            return;
+        }
+
+        ParseClassBody(declaration);
+        if (!ExpectSymbol("}"))
+            declaration.HasErrors = true;
+
+        RegisterClass(declaration);
+    }
+
+    /// <summary>
+    /// The modifiers a class may carry, in either position: <c>abstract</c>,
+    /// <c>final</c>, <c>native</c>, the play scope and <c>deprecated</c> /
+    /// <c>version</c>. <c>replaces</c> is not one of them, it is read separately
+    /// because it takes a class name.
+    /// </summary>
+    private void ParseClassFlags(ZSharpClassDecl declaration)
+    {
+        while (m_reader.Current.Kind == ZSharpTokenKind.Identifier)
+        {
             if (m_reader.TryConsumeKeyword("abstract"))
             {
                 declaration.IsAbstract = true;
@@ -242,56 +304,6 @@ public sealed partial class ZSharpParser
 
             break;
         }
-
-        if (m_reader.TryConsumeSymbol(":"))
-        {
-            declaration.ParentName = ConsumeIdentifierOrReport("a parent class name");
-            if (declaration.ParentName == null)
-            {
-                SkipToNextTopLevelDeclaration();
-                return;
-            }
-
-            while (m_reader.TryConsumeSymbol(","))
-            {
-                ZSharpToken mixinToken = m_reader.Current;
-                string? mixinName = ConsumeIdentifierOrReport("a mixin class name");
-                if (mixinName == null)
-                    break;
-
-                m_diagnostics.Warning(ZSharpDiagnosticCode.UnsupportedConstruct,
-                    $"Mixin '{mixinName}' is not supported yet and is ignored", mixinToken.Span);
-                declaration.Unsupported.Add(new ZSharpUnsupportedConstruct("mixin", mixinToken.Span));
-            }
-        }
-
-        if (m_reader.TryConsumeKeyword("replaces"))
-        {
-            declaration.Replaces = ConsumeIdentifierOrReport("a class name to replace");
-            if (declaration.Replaces == null)
-            {
-                SkipToNextTopLevelDeclaration();
-                return;
-            }
-        }
-
-        if (m_reader.TryConsumeSymbol(";"))
-        {
-            RegisterClass(declaration);
-            return;
-        }
-
-        if (!ExpectSymbol("{"))
-        {
-            SkipToNextTopLevelDeclaration();
-            return;
-        }
-
-        ParseClassBody(declaration);
-        if (!ExpectSymbol("}"))
-            declaration.HasErrors = true;
-
-        RegisterClass(declaration);
     }
 
     private void RegisterClass(ZSharpClassDecl declaration)

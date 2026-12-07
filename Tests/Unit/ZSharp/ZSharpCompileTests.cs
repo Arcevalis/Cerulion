@@ -526,6 +526,90 @@ public class ZSharpCompileTests
         result.GeneratedSource.Should().Contain("case unchecked((uint)(-1)):");
     }
 
+    [Fact(DisplayName = "ZSharp binds invoker inside a state code block")]
+    public void BindsInvokerInStateCode()
+    {
+        string source = Generated("""
+            class ZsImp : Actor
+            {
+                states
+                {
+                Spawn:
+                    0000 A 1
+                    0000 B 1 { invoker.Health = 314; return true; }
+                    Stop;
+                }
+            }
+            """);
+
+        // `invoker` is a real parameter of the generated block, so the write goes
+        // through it rather than being rejected as an unknown name.
+        source.Should().Contain("ZNative.Health(invoker, 314)");
+    }
+
+    [Fact(DisplayName = "ZSharp checks a class cast and drops one that cannot fail")]
+    public void CompilesClassCast()
+    {
+        string source = Generated("""
+            class ZsBase : Actor
+            {
+            }
+
+            class ZsChild : ZsBase
+            {
+            }
+
+            class ZsCaster : ZsBase
+            {
+                override void Tick()
+                {
+                    ZsChild child = ZsChild(self);
+                    if (child)
+                    {
+                        Health = 1;
+                    }
+
+                    ZsBase up = ZsBase(self);
+                    if (up)
+                    {
+                        Health = 2;
+                    }
+                }
+            }
+            """);
+
+        // A downcast can fail, so it yields the null handle when the object is not
+        // of that class. An upcast cannot fail, so the binder leaves it alone.
+        source.Should().Contain("ZNative.CastAs(Self, \"ZsChild\")");
+        source.Should().NotContain("ZNative.CastAs(Self, \"ZsBase\")");
+    }
+
+    [Fact(DisplayName = "ZSharp checks an as cast the same way as a class cast")]
+    public void CompilesAsCast()
+    {
+        string source = Generated("""
+            class ZsChild : Actor
+            {
+            }
+
+            class ZsCaster : Actor
+            {
+                override void Tick()
+                {
+                    ZsChild other = self as ZsChild;
+                    if (other)
+                    {
+                        Health = other.Health;
+                    }
+                }
+            }
+            """);
+
+        // `as` is the same expression as the call form, so it gets the same check
+        // instead of quietly keeping a handle that is not of the class.
+        source.Should().Contain("ZNative.CastAs(Self, \"ZsChild\")");
+    }
+
     [Fact(DisplayName = "ZSharp compiles an inline state code block")]
     public void CompilesStateCode()
     {
@@ -545,8 +629,8 @@ public class ZSharpCompileTests
             """);
 
         result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
-        result.GeneratedSource.Should().Contain("private bool StateCode_0()");
-        result.GeneratedSource.Should().Contain("protected override bool OnStateCode(int ordinal)");
+        result.GeneratedSource.Should().Contain("private bool StateCode_0(ZEntityRef invoker)");
+        result.GeneratedSource.Should().Contain("protected override bool OnStateCode(int ordinal, ZEntityRef invoker)");
         result.GeneratedSource.Should().Contain("case 0:");
     }
 

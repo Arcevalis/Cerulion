@@ -22,13 +22,23 @@ public sealed class RoslynZSharpCompilerBackend : IZSharpCompilerBackend
     /// Bump whenever generated code or the emitted shape changes: the disk cache
     /// key includes it, so stale assemblies are never reused.
     /// </summary>
-    private const string BackendVersion = "3";
+    private const string BackendVersion = "4";
+
+    /// <summary>
+    /// The version that identifies this backend in the cache key: the manual
+    /// constant plus the module id of this assembly, which changes on every rebuild.
+    /// A development build between releases keeps the same assembly version, so the
+    /// constant alone would let it load an assembly compiled against an older
+    /// backend and fault the script on a member that has moved.
+    /// </summary>
+    private static readonly string FullVersion =
+        $"{BackendVersion}/{typeof(RoslynZSharpCompilerBackend).Assembly.ManifestModule.ModuleVersionId:N}";
 
     private const int MaxReportedDiagnostics = 12;
 
     public string Name => "roslyn";
 
-    public string Version => BackendVersion;
+    public string Version => FullVersion;
 
     public ZSharpCompilationResult Compile(ZSharpCompilationRequest request)
     {

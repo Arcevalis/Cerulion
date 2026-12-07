@@ -327,6 +327,12 @@ public sealed class ZSharpClassInfo
     /// </summary>
     public bool IsExecutable = true;
 
+    /// <summary>
+    /// True when the class declared <c>abstract</c>. An abstract world level object
+    /// is never instantiated, because it exists only to be inherited from.
+    /// </summary>
+    public bool IsAbstract;
+
     /// <summary>The ZScript type for this class, created once on first use.</summary>
     public ZSharpTypeInfo Type { get; }
 
@@ -402,6 +408,13 @@ public sealed class ZSharpLocalInfo
     public readonly bool IsParameter;
     public readonly int Slot;
     public readonly ZSharpSpan Span;
+
+    /// <summary>
+    /// The C# name, when it is not the slot derived one. Only the synthetic
+    /// <c>invoker</c> of a state code block sets it, because the generated method
+    /// declares that parameter by name and the body reaches it that way.
+    /// </summary>
+    public string CodegenName { get; internal set; } = string.Empty;
 
     public ZSharpLocalInfo(string name, ZSharpTypeInfo type, bool isParameter, int slot, ZSharpSpan span)
     {

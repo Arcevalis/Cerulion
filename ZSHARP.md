@@ -47,11 +47,11 @@ ZSCRIPT lump -> lexer -> parser -> semantic binder (typed tree)
 | `version "x.y"` | Recorded. Versions above 5 load with a warning. |
 | `#include "path"` | Resolved relative to the including file, then to the archive root, preferring the includer's own archive. Depth limit 64, 16 MiB per lump and per compilation unit. `..` segments are rejected. |
 | `class Name : Parent` | Parent resolves through DECORATE, ZScript, or the built in actor definitions. `: Actor` is accepted and means the native root. A class with no parent is an actor. `: EventHandler` makes a world event handler instead of an actor. |
-| `class Name abstract` | `abstract`, `final`, `native` and the `play` / `ui` / `data` scopes are parsed and recorded. Scope rules are not enforced yet. |
+| `class Name abstract` | `abstract`, `final`, `native` and the `play` / `ui` / `data` scopes, written after the name or after the parent (`class Canvas : Object native abstract` is the order the reference's own library uses). An abstract world level object is never instantiated, and an abstract actor keeps its definition so a mod can inherit from it. Scope rules are not enforced yet. |
 | `class Name replaces Other` | Later definitions win, matching DECORATE. |
 | `default { ... }` | Properties, `+FLAG` / `-FLAG`, and bare flags. Values are constant folded. |
 | `states { ... }` | Labels, frames, durations (`4`, `-1`, `random(a, b)`), frame keywords (`Bright`, `Fast`, `Slow`, `NoDelay`, `CanRaise`, `Light`, `Offset`), numeric sprite names such as `0000`, and `A_*` actions. A trailing `;` is allowed after frames, branches and `goto`. |
-| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. The block runs when the frame is entered, sees `self`, and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. |
+| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. The block runs when the frame is entered, sees `self` and `invoker` (the object that owns the state, which for an actor frame is `self`; an overlay frame in M3d passes the weapon instead), and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. |
 | `Stop`, `Loop`, `Wait`, `Fail`, `Goto Label+offset` | As their DECORATE equivalents. `Goto Super::Label` is rewritten to the declared parent class. |
 | `const` | `const NAME = expr;`, `const TYPE NAME = expr;`, and comma separated lists. |
 | `enum` | `enum Name { A, B = 4, C }`. Members are reachable as `Name.Member` and, when unambiguous, bare `Member`. |
@@ -91,6 +91,11 @@ Implicit conversions are widening numbers (`int` to `float` / `double`, `float` 
 `Color` and `Color` to `int`, a string literal or a `name` to `TextureID` / `Font` (and back), `null` to a
 class type, a subclass to its base, `string` to `name` and `name` to `string`. Everything else needs a
 cast.
+
+A class cast (`RadiusDebug(x)`, or the same thing written `x as RadiusDebug`) is checked against the
+object's class and yields the null handle when it does not match, so the reference's
+`let plr = MyPlayerPawn(e.Thing); if (plr)` idiom is safe. An upcast cannot fail and is compiled away; only a
+downcast, or a cast between classes that are not related, emits the check.
 
 ### Native `Actor` surface
 
@@ -382,10 +387,12 @@ parent cannot be found are reported as `ZS0008`, never dropped silently.
   that checks `if (target)` works and one that forgets cannot crash the simulation.
 - **Threading.** Scripts run on the simulation thread only. Nothing takes a lock.
 - **Cache.** Compiled assemblies are cached in `<user data>/zsharp-cache`, keyed by the engine version,
-  the backend version and the text of every source file in the unit, includes included. A corrupt entry
-  is deleted and recompiled once. Set `compatibility.enablezscriptcache` to false when testing script
-  changes. The cache is not authenticated: an assembly already present under a key is loaded and run, the
-  same trust the engine places in its own user data directory.
+  the backend version and the text of every source file in the unit, includes included. Both versions carry
+  the module id of the assembly they belong to, which changes on every rebuild, so a development build cannot
+  reuse an assembly compiled against an older runtime. A corrupt entry is deleted and recompiled once. Set
+  `compatibility.enablezscriptcache` to false when testing script changes. The cache is not authenticated: an
+  assembly already present under a key is loaded and run, the same trust the engine places in its own user
+  data directory.
 - **NativeAOT.** An AOT publish does not reference the compiler, so it loads declarations only and reports
   `ZS0018` when a mod ships executable script code. Trimmed publishes root the engine assembly, because
   script code binds to its members by name at run time.
@@ -421,12 +428,12 @@ doomednums
 | M3b (done) | `BaseStatusBar` with its lifecycle, `PlayerInfo`, and one scripted bar per world that can replace the native bar. |
 | M3c (done) | `RenderUnderlay` / `RenderOverlay` on an `EventHandler`, with the `RenderEvent` camera state. |
 | M3d | Psprites as a layer table with `FindPSprite`, `A_Overlay` and friends, and randomness (`random()` as an expression, `RandomPick`, `FRandom`). |
-| M3e (done) | HudLab acceptance mod, documentation, in-client verification. |
+| M3e (done) | HudLab acceptance mod, documentation, in-client verification. `M3d` is still open, so this covers M3a to M3c and is extended once psprites land. |
 | M4 | `LevelLocals`, geometry mutation through the existing sector and line APIs, `LineTrace`, menus, serializers. |
 
 ### Known gaps worth knowing
 
-- No randomness: `random()` outside a state duration, and any RNG function, is M3. Scripts are deterministic for demos.
+- No randomness: `random()` outside a state duration, and any RNG function, is M3d. Scripts are deterministic for demos.
 - No array fields, `new`, `foreach` or `try` / `catch`. An array local can be read and written element by
   element (`values[i] = 1`); an out of range index faults the behavior.
 - A static function is reachable through its class name (`RadiusDebug.Enable(mo)`). A static field is only
@@ -451,14 +458,14 @@ doomednums
 - `Console.Printf` supports `%s`, `%d`, `%f` and `%x`; width and precision are ignored rather than
   rejected.
 - A `CustomInventory` `Pickup` / `Use` state block compiles but the pickup path does not run it.
-- `ZMAPINFO` `AddEventHandlers` is not read: every `EventHandler` class in the unit is instantiated. A
-  handler subclass that declares nothing shares its base class's hooks, so only the base class runs.
+- `ZMAPINFO` `AddEventHandlers` is not read yet, so every concrete `EventHandler` class in the unit is
+  instantiated and there is no static / map-local distinction. An `abstract` handler is never instantiated:
+  a concrete subclass that shares its generated type is registered in its place, and one with no such
+  subclass does not run at all. A subclass that declares nothing shares its base class's hooks.
 - Cross object access reaches script fields and functions on another actor's behavior. It does not reach a
   class that failed to compile: the reference is rejected at compile time, so the caller stops instead of
   the whole unit failing. An engine hook (`Tick`, `DoEffect`, `PostBeginPlay`) cannot be called on another
   object; only `self` and `Super` may run one.
-- A class cast (`RadiusDebug(wrong)`) is checked when the cast is used, not when it is written, so a wrong
-  handle faults at the next member access instead of yielding null.
 - `WorldEvent` carries `Thing`, `IsSaveGame` and `IsReopen`. The damage fields a `WorldThingDied` or
   `WorldThingDamaged` handler would read are not modelled.
 - Models are drawn without interpolation between MD3 tags, without skin files, and without per surface

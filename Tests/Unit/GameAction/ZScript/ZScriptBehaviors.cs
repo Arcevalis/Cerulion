@@ -129,8 +129,9 @@ public class ZScriptBehaviors
         var runtime = world.ArchiveCollection.Definitions.ZScript.Runtime;
 
         runtime.HasExecution.Should().BeTrue();
-        runtime.Behaviors.Keys.Should().BeEquivalentTo("ZsTicker", "ZsChild", "ZsFaulty", "ZsRunaway", "ZsBroken");
-        world.ArchiveCollection.Definitions.ZScript.ExecutableClassCount.Should().Be(5);
+        runtime.Behaviors.Keys.Should().BeEquivalentTo("ZsTicker", "ZsChild", "ZsFaulty", "ZsRunaway", "ZsBroken",
+            "ZsCaster", "ZsInvoker");
+        world.ArchiveCollection.Definitions.ZScript.ExecutableClassCount.Should().Be(7);
     }
 
     [Fact(DisplayName = "ZScript includes are part of the compiled unit")]
@@ -205,5 +206,32 @@ public class ZScriptBehaviors
         // next tic writes 514. PostBeginPlay is not replayed, as before.
         GameActions.TickWorld(reloaded, 1);
         restored.Health.Should().Be(514);
+    }
+
+    [Fact(DisplayName = "A cast to a class the object is not yields null instead of faulting")]
+    public void WrongClassCastYieldsNull()
+    {
+        var world = LoadWorld(nameof(WrongClassCastYieldsNull));
+        Entity entity = GameActions.CreateEntity(world, "ZsCaster", new Vec3D(-256, -256, 0));
+
+        GameActions.TickWorld(world, 3);
+
+        // ZsCaster is not a ZsTicker, so the cast is null and the else branch runs:
+        // 200 + 3 tics. Keeping the handle would have reached `other.counter`, faulted
+        // the behavior and left health at the imp's own 60 for the rest of the map.
+        entity.Health.Should().Be(203);
+    }
+
+    [Fact(DisplayName = "A state code block reads invoker as the actor that owns the state")]
+    public void StateCodeSeesInvoker()
+    {
+        var world = LoadWorld(nameof(StateCodeSeesInvoker));
+        Entity entity = GameActions.CreateEntity(world, "ZsInvoker", new Vec3D(-256, -256, 0));
+
+        GameActions.TickWorld(world, 3);
+
+        // The fixture writes 314 through `invoker` from a Spawn state block. For an
+        // actor state the invoker is the actor itself, so the write lands here.
+        entity.Health.Should().Be(314);
     }
 }

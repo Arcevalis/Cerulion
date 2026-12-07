@@ -507,13 +507,9 @@ public sealed partial class ZSharpSemanticBinder
         if (operand.Type.IsError)
             return operand;
 
-        if (!operand.Type.IsClass && !operand.Type.IsNull)
-        {
-            SemanticError($"Cannot cast '{operand.Type.DisplayName}' to '{castType.DisplayName}'", call.Span);
-            return ErrorExpression(call.Span);
-        }
-
-        return new ZSharpBoundCast(operand, castType, call.Span);
+        // The same rules as `as`: an upcast disappears, a downcast between unrelated
+        // classes is the run time checked one.
+        return MakeCast(operand, castType, call.Span);
     }
 
     private List<ZSharpBoundExpression>? BindArguments(ZSharpMethodInfo method,
@@ -1318,7 +1314,22 @@ public sealed partial class ZSharpSemanticBinder
 
         if (target.IsClass)
         {
-            if (operand.Type.IsClass || operand.Type.IsNull)
+            if (operand.Type.IsClass)
+            {
+                // An upcast cannot fail, so it needs no run time check: the object is
+                // already of that class or a subclass of it and the handle does not
+                // change. A downcast, or a cast between unrelated classes, is checked
+                // where it is used and yields null when it does not match.
+                if (operand.Type.Class != null && target.Class != null &&
+                    ZSharpConversions.IsAssignableToClass(operand.Type.Class, target.Class))
+                {
+                    return operand;
+                }
+
+                return new ZSharpBoundCast(operand, target, span);
+            }
+
+            if (operand.Type.IsNull)
                 return new ZSharpBoundCast(operand, target, span);
 
             SemanticError($"Cannot cast '{operand.Type.DisplayName}' to '{target.DisplayName}'", span);
