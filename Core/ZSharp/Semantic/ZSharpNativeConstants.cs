@@ -181,7 +181,47 @@ public static class ZSharpNativeConstants
         ["TEXTCOLOR_NORMAL"] = Text("\u001C-"),
         ["TEXTCOLOR_BOLD"] = Text("\u001C+"),
         ["TEXTCOLOR_CHAT"] = Text("\u001C*"),
-        ["TEXTCOLOR_TEAMCHAT"] = Text("\u001C!")
+        ["TEXTCOLOR_TEAMCHAT"] = Text("\u001C!"),
+
+        // ── EPSPLayers / psprites (constants.zs) ────────────────────────────
+        // Layer 0 is not a layer: the reference reads it as "the layer the running
+        // frame belongs to", and this engine reads it as the weapon layer.
+        ["PSP_STRIFEHANDS"] = Integer(-1),
+        ["PSP_WEAPON"] = Integer(1),
+        ["PSP_FLASH"] = Integer(1000),
+        ["PSP_TARGETCENTER"] = Integer(2147483645),
+        ["PSP_TARGETLEFT"] = Integer(2147483646),
+        ["PSP_TARGETRIGHT"] = Integer(2147483647),
+
+        // ── A_OverlayOffset / A_OverlayScale flags ──────────────────────────
+        ["WOF_KEEPX"] = Integer(1),
+        ["WOF_KEEPY"] = Integer(2),
+        ["WOF_ADD"] = Integer(4),
+        ["WOF_INTERPOLATE"] = Integer(8),
+        ["WOF_RELATIVE"] = Integer(16),
+        ["WOF_ZEROY"] = Integer(32),
+
+        // ── PSprite flags ───────────────────────────────────────────────────
+        ["PSPF_ADDWEAPON"] = Integer(1),
+        ["PSPF_ADDBOB"] = Integer(2),
+        ["PSPF_POWDOUBLE"] = Integer(4),
+        ["PSPF_CVARFAST"] = Integer(8),
+        ["PSPF_ALPHA"] = Integer(16),
+        ["PSPF_RENDERSTYLE"] = Integer(32),
+        ["PSPF_FLIP"] = Integer(64),
+        ["PSPF_FORCEALPHA"] = Integer(128),
+        ["PSPF_FORCESTYLE"] = Integer(256),
+        ["PSPF_MIRROR"] = Integer(512),
+        ["PSPF_PLAYERTRANSLATED"] = Integer(1024),
+        ["PSPF_PIVOTPERCENT"] = Integer(2048),
+        ["PSPF_INTERPOLATE"] = Integer(4096),
+
+        // ── EPSpriteAlign ───────────────────────────────────────────────────
+        ["PSPA_TOP"] = Integer(0),
+        ["PSPA_CENTER"] = Integer(1),
+        ["PSPA_BOTTOM"] = Integer(2),
+        ["PSPA_LEFT"] = Integer(0),
+        ["PSPA_RIGHT"] = Integer(2)
     };
 
     /// <summary>

@@ -99,6 +99,15 @@ public interface IWorld : IDisposable
     IRandom Random { get; }
     // Used for randomization that should not affect demos
     IRandom SecondaryRandom { get; }
+
+    /// <summary>
+    /// The named streams a script's randomness uses, kept apart from the engine's
+    /// generator so a mod cannot shift vanilla behaviour or demo playback.
+    /// </summary>
+    RandomStreams ScriptRandom { get; }
+
+    /// <summary>The client side streams behind the <c>C*</c> random spellings.</summary>
+    RandomStreams ClientRandom { get; }
     PhysicsManager PhysicsManager { get; }
     EntityManager EntityManager { get; }
     WorldSoundManager SoundManager { get; }

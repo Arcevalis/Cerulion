@@ -307,6 +307,8 @@ public sealed partial class ZSharpSemanticBinder
                 return BindSuperCall(member, call, scope, selfClass, inStatic);
             case ZSharpMemberExpression member:
                 return BindMemberCall(member, call, scope, selfClass, inStatic);
+            case ZSharpIndexExpression index:
+                return BindRngCall(index, call, scope, selfClass, inStatic);
             case ZSharpNameExpression name:
                 return BindNamedCall(name, call, scope, selfClass, inStatic);
         }
@@ -430,6 +432,37 @@ public sealed partial class ZSharpSemanticBinder
             call.Span);
     }
 
+    /// <summary>
+    /// <c>Random[Loot](1, 6)</c>, the reference's stream syntax. The parser sees this
+    /// as an index expression in call position, exactly as the reference grammar
+    /// does, so the stream name is read from the index and never becomes a value.
+    /// </summary>
+    private ZSharpBoundExpression BindRngCall(ZSharpIndexExpression index, ZSharpCallExpression call,
+        ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
+    {
+        if (index.Target is not ZSharpNameExpression name ||
+            ZSharpNativeStatics.FindGlobal(name.Name) is not { TakesRngStream: true } function)
+        {
+            SemanticError("This expression cannot be called", call.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        string? stream = index.Index switch
+        {
+            ZSharpNameExpression streamName => streamName.Name,
+            ZSharpLiteralExpression { Kind: ZSharpLiteralExpression.LiteralKind.String } literal => literal.Text,
+            _ => null
+        };
+
+        if (string.IsNullOrEmpty(stream))
+        {
+            SemanticError($"'{name.Name}[...]' takes a stream name", index.Index.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        return BindNativeCall(function, null, call, scope, selfClass, inStatic, stream);
+    }
+
     private ZSharpBoundExpression BindNamedCall(ZSharpNameExpression name, ZSharpCallExpression call,
         ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
     {
@@ -468,6 +501,12 @@ public sealed partial class ZSharpSemanticBinder
         ZSharpMethodInfo? method = selfClass.FindMethod(name.Name);
         if (method == null)
         {
+            // A bare intrinsic such as Random(1, 6). Class members were searched
+            // first, so a script function of the same name still wins, which is the
+            // order the reference resolves in.
+            if (ZSharpNativeStatics.FindGlobal(name.Name) is { } intrinsic)
+                return BindNativeCall(intrinsic, null, call, scope, selfClass, inStatic);
+
             SemanticError($"Unknown function '{name.Name}'", name.Span);
             return ErrorExpression(call.Span);
         }
@@ -1022,6 +1061,12 @@ public sealed partial class ZSharpSemanticBinder
             return ZSharpBoundLiteral.FromDouble(literal.Integer, span);
         }
 
+        // `null` needs no conversion between the entity classes, which share one CLR
+        // value type, but a wrapper class such as PSprite is a reference and its null
+        // has to be emitted as `null`. The cast carries the target type to the backend.
+        if (expression is ZSharpBoundLiteral { IsNull: true } && target.IsClass && target.Class?.ClrName != null)
+            return new ZSharpBoundCast(expression, target, span);
+
         return target.IsNumeric ? new ZSharpBoundCast(expression, target, span) : expression;
     }
 
@@ -1067,9 +1112,10 @@ public sealed partial class ZSharpSemanticBinder
     /// boxable; the callee reads and validates them as its own tag list.
     /// </summary>
     private ZSharpBoundExpression BindNativeCall(ZSharpNativeFunctionInfo function, ZSharpBoundExpression? receiver,
-        ZSharpCallExpression call, ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
+        ZSharpCallExpression call, ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic,
+        string? rngName = null)
     {
-        string name = $"{function.Host}.{function.Member}";
+        string name = function.Host.Length == 0 ? function.Member : $"{function.Host}.{function.Member}";
         int fixedCount = function.Parameters.Count;
         int given = call.Arguments.Count;
 
@@ -1125,6 +1171,16 @@ public sealed partial class ZSharpSemanticBinder
                     return ErrorExpression(call.Span);
                 }
 
+                // The picked values of RandomPick are returned as they are, so
+                // anything that is not a number would be silently dropped at run time.
+                if (ZSharpNativeStatics.IsRandomPick(function.Function) && !argument.Type.IsNumeric)
+                {
+                    SemanticError(
+                        $"Argument {i + 1} of '{name}' must be a number, not '{argument.Type.DisplayName}'",
+                        call.Arguments[i].Span);
+                    return ErrorExpression(call.Span);
+                }
+
                 arguments.Add(argument);
                 continue;
             }
@@ -1169,7 +1225,7 @@ public sealed partial class ZSharpSemanticBinder
         }
 
         return new ZSharpBoundNativeCall(function, receiver, arguments, function.IsVarArg ? fixedCount : -1,
-            call.Span);
+            call.Span, function.TakesRngStream ? rngName ?? string.Empty : null);
     }
 
     /// <summary>
@@ -1324,6 +1380,15 @@ public sealed partial class ZSharpSemanticBinder
                     ZSharpConversions.IsAssignableToClass(operand.Type.Class, target.Class))
                 {
                     return operand;
+                }
+
+                // A wrapper class is a CLR reference, not an entity handle: there is
+                // no run time cast to emit between it and a ZEntityRef, and emitting
+                // one would fail the whole assembly instead of this expression.
+                if (target.Class?.ClrName != null || operand.Type.Class?.ClrName != null)
+                {
+                    SemanticError($"Cannot cast '{operand.Type.DisplayName}' to '{target.DisplayName}'", span);
+                    return ErrorExpression(span);
                 }
 
                 return new ZSharpBoundCast(operand, target, span);

@@ -19,6 +19,14 @@ public class EntityFrame
     public EntityFrameProperties Properties;
 
     /// <summary>
+    /// The action this frame runs, by the name the definition wrote. It is kept even
+    /// when the action has no zero argument implementation, so an action that is
+    /// only dispatched through <see cref="FrameActionFunction"/> can be resolved and
+    /// reported by name.
+    /// </summary>
+    public string ActionName { get; private set; }
+
+    /// <summary>
     /// The action this frame runs. Setting it re-resolves
     /// <see cref="FrameActionFunction"/>, because the two must describe the same
     /// action: DEHACKED replaces the action on an existing frame, and a stale argument
@@ -30,7 +38,8 @@ public class EntityFrame
         set
         {
             m_actionFunction = value;
-            FrameActionFunction = FindWithArguments(value?.Method.Name);
+            ActionName = value?.Method.Name ?? string.Empty;
+            FrameActionFunction = FindWithArguments(ActionName);
         }
     }
 
@@ -67,7 +76,8 @@ public class EntityFrame
     private ActionFunction? m_actionFunction;
 
     public EntityFrame(EntityFrameTable table, string sprite, int frame, int ticks, in EntityFrameProperties properties,
-        ActionFunction? actionFunction, int nextFrameIndex, string vanillaActorName, IList<object>? frameArgs = null)
+        ActionFunction? actionFunction, int nextFrameIndex, string vanillaActorName, IList<object>? frameArgs = null,
+        string? actionName = null)
     {
         Precondition(nextFrameIndex >= 0, "Cannot have a negative 'next frame index' for an entity frame");
         m_table = table;
@@ -77,7 +87,13 @@ public class EntityFrame
         Frame = frame;
         Ticks = ticks;
         Properties = properties;
-        ActionFunction = actionFunction;
+
+        // The name is authoritative. An action that has only an argument taking
+        // implementation has no zero argument delegate, and resolving through the
+        // delegate would lose it.
+        ActionName = actionName ?? actionFunction?.Method.Name ?? string.Empty;
+        m_actionFunction = actionFunction;
+        FrameActionFunction = FindWithArguments(ActionName);
         NextFrameIndex = nextFrameIndex;
         BranchType = ActorStateBranch.None;
 

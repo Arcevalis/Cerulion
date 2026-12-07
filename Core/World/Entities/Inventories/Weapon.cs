@@ -1,4 +1,3 @@
-using Cerulion.Models;
 using Cerulion.Util;
 using Cerulion.World.Entities.Definition;
 using Cerulion.World.Entities.Definition.States;
@@ -8,13 +7,16 @@ using static Cerulion.Util.Assertion.Assert;
 
 namespace Cerulion.World.Entities.Inventories;
 
+/// <summary>
+/// A weapon the player owns. Its animation lives in the player's sprite table, on
+/// layer <see cref="PSpriteLayers.Weapon"/> and <see cref="PSpriteLayers.Flash"/>, so
+/// the engine's own weapon code and a mod's <c>A_Overlay</c> move the same chains.
+/// </summary>
 public class Weapon : InventoryItem, ITickable
 {
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
 
     public readonly Player Owner;
-    public FrameState FrameState;
-    public FrameState FlashState;
 
     public readonly EntityDefinition? AmmoDefinition;
     public readonly string AmmoSprite;
@@ -27,23 +29,11 @@ public class Weapon : InventoryItem, ITickable
     public int KickBack => Definition.Properties.Weapons.DefaultKickBack ? WorldStatic.World.GameInfo.DefKickBack : 
         Definition.Properties.Weapons.KickBack;
 
-    public Weapon(EntityDefinition definition, Player owner, EntityManager entityManager,
-        FrameStateModel? frameStateModel = null, FrameStateModel? flashStateModel = null) :
-        base(definition, 1)
+    public Weapon(EntityDefinition definition, Player owner, EntityManager entityManager) : base(definition, 1)
     {
         Precondition(definition.IsType(EntityDefinitionType.Weapon), "Trying to create a weapon from a non-weapon type");
 
         Owner = owner;
-
-        if (frameStateModel == null)
-            FrameState = new FrameState(FrameStateOptions.PlayerSprite);
-        else
-            FrameState = new FrameState(owner, frameStateModel.Value);
-
-        if (flashStateModel == null)
-            FlashState = new FrameState(FrameStateOptions.None);
-        else
-            FlashState = new FrameState(owner, flashStateModel.Value);
 
         var table = entityManager.World.ArchiveCollection.Definitions.EntityFrameTable;
         AmmoDefinition = WorldStatic.EntityManager.DefinitionComposer.GetByName(definition.Properties.Weapons.AmmoType);
@@ -53,10 +43,17 @@ public class Weapon : InventoryItem, ITickable
             AmmoSprite = string.Empty;
     }
 
+    /// <summary>The weapon's own layer, or null when no weapon is being animated.</summary>
+    private PSprite? Sprite => Owner.PSprites.Find(PSpriteLayers.Weapon);
+
     public void SetFlashState(EntityFrame frame)
     {
+        PSprite? flash = Owner.PSprites.GetOrCreate(PSpriteLayers.Flash);
+        if (flash == null)
+            return;
+
         Owner.WeaponFlashState = true;
-        FlashState.SetState(Owner, frame);
+        flash.State.SetState(Owner, frame);
         Owner.WeaponFlashState = false;
     }
 
@@ -67,19 +64,19 @@ public class Weapon : InventoryItem, ITickable
 
     public void SetFireState()
     {
-        FrameState.SetState(Owner, Definition, Constants.FrameStates.Fire);
+        Owner.PSprites.SetState(PSpriteLayers.Weapon, Constants.FrameStates.Fire);
     }
 
     public void SetFlashState(int offset = 0)
     {
         Owner.WeaponFlashState = true;
-        FlashState.SetState(Owner, Definition, Constants.FrameStates.Flash, offset, false);
+        Owner.PSprites.SetState(PSpriteLayers.Flash, Constants.FrameStates.Flash, offset, warn: false);
         Owner.WeaponFlashState = false;
     }
 
     public void SetReadyState()
     {
-        FrameState.SetState(Owner, Definition, Constants.FrameStates.Ready);
+        Owner.PSprites.SetState(PSpriteLayers.Weapon, Constants.FrameStates.Ready);
     }
 
     public void Tick()
@@ -87,9 +84,16 @@ public class Weapon : InventoryItem, ITickable
         ReadyState = false;
         ReadyToFire = false;
 
-        FrameState.TickPlayerSprite(Owner);
+        Sprite?.State.TickPlayerSprite(Owner);
+
         Owner.WeaponFlashState = true;
-        FlashState.TickPlayerSprite(Owner);
+
+        if (Owner.PSprites.Find(PSpriteLayers.Flash) is { } flash)
+        {
+            flash.CopyPreviousOffset();
+            flash.State.TickPlayerSprite(Owner);
+        }
+
         Owner.WeaponFlashState = false;
 
         if (m_tryingToFire && ReadyToFire)
@@ -104,7 +108,7 @@ public class Weapon : InventoryItem, ITickable
 
     private void SetToFireState()
     {
-        if (!FrameState.SetState(Owner, Definition, Constants.FrameStates.Fire))
+        if (!Owner.PSprites.SetState(PSpriteLayers.Weapon, Constants.FrameStates.Fire))
             Log.Warn("Unable to find Fire state for weapon {0}", Definition.Name);
     }
 

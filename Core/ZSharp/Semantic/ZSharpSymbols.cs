@@ -55,7 +55,25 @@ public enum ZSharpNativeField
     RenderEventCamera,
 
     /// <summary>The player a status bar draws for, which the engine attaches.</summary>
-    StatusBarCPlayer
+    StatusBarCPlayer,
+
+    // ── Actor ───────────────────────────────────────────────────────────────
+
+    /// <summary>The <c>PlayerInfo</c> of the player whose body this is, or null.</summary>
+    ActorPlayer,
+
+    // ── PSprite ─────────────────────────────────────────────────────────────
+
+    PSpriteId,
+    PSpriteOwner,
+    PSpriteCaller,
+    PSpriteX,
+    PSpriteY,
+    PSpriteAlpha,
+    PSpriteScale,
+    PSpriteTics,
+    PSpriteSprite,
+    PSpriteFrame
 }
 
 /// <summary>
@@ -100,7 +118,20 @@ public enum ZSharpNativeMethod
     // ── Frame hooks ─────────────────────────────────────────────────────────
 
     EventHandlerRenderUnderlay,
-    EventHandlerRenderOverlay
+    EventHandlerRenderOverlay,
+
+    // ── Player sprites ──────────────────────────────────────────────────────
+
+    /// <summary><c>PlayerInfo.FindPSprite(layer)</c>.</summary>
+    PlayerFindPSprite,
+
+    Overlay,
+    OverlayOffset,
+    WeaponOffset,
+    OverlayAlpha,
+    OverlayScale,
+    OverlayFlags,
+    ClearOverlays
 }
 
 public abstract class ZSharpMemberInfo

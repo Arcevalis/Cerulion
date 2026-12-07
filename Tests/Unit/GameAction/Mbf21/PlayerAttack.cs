@@ -79,7 +79,8 @@ public class PlayerAttack
 
     private void SetState(int frame)
     {
-        Player.Weapon!.FrameState.SetState(Player, World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[frame]);
+        Player.PSprites.SetFrame(PSpriteLayers.Weapon,
+            World.ArchiveCollection.Definitions.EntityFrameTable.VanillaFrameMap[frame]);
     }
 
     private Entity CreateMonster()

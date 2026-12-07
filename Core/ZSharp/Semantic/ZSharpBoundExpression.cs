@@ -364,14 +364,21 @@ public sealed class ZSharpBoundNativeCall : ZSharpBoundExpression
     /// <summary>The index of the first vararg argument, or -1 when there is none.</summary>
     public readonly int VarArgStart;
 
+    /// <summary>
+    /// The RNG stream the call names, for a function that takes one. Empty is the
+    /// default stream; null means the function takes no stream at all.
+    /// </summary>
+    public readonly string? RngName;
+
     public ZSharpBoundNativeCall(ZSharpNativeFunctionInfo function, ZSharpBoundExpression? receiver,
-        IReadOnlyList<ZSharpBoundExpression> arguments, int varArgStart, ZSharpSpan span)
+        IReadOnlyList<ZSharpBoundExpression> arguments, int varArgStart, ZSharpSpan span, string? rngName = null)
         : base(function.ReturnType, span)
     {
         Function = function;
         Receiver = receiver;
         Arguments = arguments;
         VarArgStart = varArgStart;
+        RngName = rngName;
     }
 }
 

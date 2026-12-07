@@ -930,6 +930,14 @@ public sealed class CSharpCodeGenerator
         int varArgStart = call.VarArgStart < 0 ? call.Arguments.Count : call.VarArgStart;
         bool needsComma = false;
 
+        // A randomness call's stream name is its first argument, because the CLR
+        // implementation takes it before the values the mod wrote.
+        if (call.RngName != null)
+        {
+            builder.Append(EscapeString(call.RngName));
+            needsComma = true;
+        }
+
         if (call.Receiver != null)
         {
             builder.Append(Expression(call.Receiver));
@@ -1069,9 +1077,16 @@ public sealed class CSharpCodeGenerator
         // A write to another entity's native field. `Self` is a struct field, so a
         // write through it is a variable and needs no help; through a parameter or a
         // property it is a temporary, which C# rejects (CS1612).
+        //
+        // A native field of a wrapper object (PSprite, and in time PlayerInfo) is a
+        // property of a reference type instead, so the write is an ordinary one and
+        // must not go through the ZEntityRef setters.
         if (assignment.Target is ZSharpBoundFieldAccess { Field.Native: not ZSharpNativeField.None } field &&
             field.Target is not (null or ZSharpBoundSelf))
         {
+            if (field.Target.Type.IsClass && field.Target.Type.Class?.ClrName != null)
+                return $"({Expression(assignment.Target)} {assignment.Operator} {Expression(assignment.Value)})";
+
             return NativeAssignment(assignment, field);
         }
 
@@ -1142,6 +1157,17 @@ public sealed class CSharpCodeGenerator
         ZSharpNativeField.RenderEventFracTic => "FracTic",
         ZSharpNativeField.RenderEventCamera => "Camera",
         ZSharpNativeField.StatusBarCPlayer => "CPlayer",
+        ZSharpNativeField.ActorPlayer => "Player",
+        ZSharpNativeField.PSpriteId => "ID",
+        ZSharpNativeField.PSpriteOwner => "Owner",
+        ZSharpNativeField.PSpriteCaller => "Caller",
+        ZSharpNativeField.PSpriteX => "X",
+        ZSharpNativeField.PSpriteY => "Y",
+        ZSharpNativeField.PSpriteAlpha => "Alpha",
+        ZSharpNativeField.PSpriteScale => "Scale",
+        ZSharpNativeField.PSpriteTics => "Tics",
+        ZSharpNativeField.PSpriteSprite => "Sprite",
+        ZSharpNativeField.PSpriteFrame => "Frame",
         _ => "Health"
     };
 
@@ -1274,6 +1300,22 @@ public sealed class CSharpCodeGenerator
                     return call.IsSuperCall ? $"base.OnRenderUnderlay({arguments})" : $"this.OnRenderUnderlay({arguments})";
                 case ZSharpNativeMethod.EventHandlerRenderOverlay:
                     return call.IsSuperCall ? $"base.OnRenderOverlay({arguments})" : $"this.OnRenderOverlay({arguments})";
+                case ZSharpNativeMethod.PlayerFindPSprite:
+                    return $"{TargetOf(call)}.FindPSprite({arguments})";
+                case ZSharpNativeMethod.Overlay:
+                    return $"ZPSpriteNatives.Overlay({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.OverlayOffset:
+                    return $"ZPSpriteNatives.OverlayOffset({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.WeaponOffset:
+                    return $"ZPSpriteNatives.WeaponOffset({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.OverlayAlpha:
+                    return $"ZPSpriteNatives.OverlayAlpha({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.OverlayScale:
+                    return $"ZPSpriteNatives.OverlayScale({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.OverlayFlags:
+                    return $"ZPSpriteNatives.OverlayFlags({TargetOf(call)}, {arguments})";
+                case ZSharpNativeMethod.ClearOverlays:
+                    return $"ZPSpriteNatives.ClearOverlays({TargetOf(call)}, {arguments})";
             }
         }
 
@@ -1421,6 +1463,12 @@ public sealed class CSharpCodeGenerator
 
     private string Cast(ZSharpBoundCast cast)
     {
+        // A null converted to a class: the class types that are not entities
+        // (PlayerInfo, PSprite) are real CLR references, so their null is `null`, and
+        // an entity class is the ZEntityRef value type whose null is the default.
+        if (cast.Operand is ZSharpBoundLiteral { IsNull: true })
+            return cast.TargetType.Class?.ClrName != null ? "null" : "default(ZEntityRef)";
+
         string operand = Expression(cast.Operand);
 
         // A class cast is checked against the object's definition and yields the null

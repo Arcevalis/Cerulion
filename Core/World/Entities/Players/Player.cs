@@ -105,6 +105,13 @@ public class Player : Entity
     public Weapon? Weapon;
     public Weapon? PendingWeapon;
     public Weapon? AnimationWeapon;
+
+    /// <summary>
+    /// The player's sprite layers: the weapon, its flash and whatever a mod adds with
+    /// <c>A_Overlay</c>. It owns the animation of all of them, so the weapon has no
+    /// frame state of its own.
+    /// </summary>
+    public PSpriteTable PSprites { get; private set; } = null!;
     public int WeaponSlot;
     public int WeaponSubSlot;
     public Vec2D PrevWeaponOffset;
@@ -132,6 +139,29 @@ public class Player : Entity
 
     public override Player? PlayerObj => this;
     public override bool IsPlayer => true;
+
+    /// <summary>The layer the weapon is drawn and advanced through, or null when none is up.</summary>
+    public PSprite? WeaponSprite => PSprites.Find(PSpriteLayers.Weapon);
+
+    /// <summary>The frame the weapon layer is on, or null when no weapon is up.</summary>
+    public EntityFrame? WeaponFrame => WeaponSprite?.State.Frame;
+
+    /// <summary>
+    /// The layer a mod asked for. A layer that does not exist has not been created by
+    /// <c>A_Overlay</c> yet, so null is a legitimate answer a script tests with
+    /// <c>if (psp)</c>.
+    /// </summary>
+    public PSprite? FindPSprite(int layer) => PSprites.Find(layer);
+
+    /// <summary>True when the weapon layer is sitting on the state <paramref name="label"/> starts.</summary>
+    public bool IsWeaponState(string label)
+    {
+        PSprite? sprite = WeaponSprite;
+        if (sprite?.Definition is not { } definition)
+            return false;
+
+        return definition.States.Labels.TryGetValue(label, out int index) && sprite.State.FrameIndex == index;
+    }
     public override int ProjectileKickBack => Weapon == null ? WorldStatic.World.GameInfo.DefKickBack : Weapon.KickBack;
     public virtual bool IsCamera => false;
 
@@ -181,6 +211,7 @@ public class Player : Entity
         // Going to default to true for players, otherwise jumping without moving X/Y can allow for clipping through ceilings
         // See PhysicsManager.MoveZ
         MoveLinked = true;
+        PSprites = new PSpriteTable(this);
         Inventory = new Inventory(this, world.EntityManager.DefinitionComposer);
 
         PrevAngle = AngleRadians;
@@ -200,6 +231,7 @@ public class Player : Entity
     {
         Precondition(playerModel.Number >= 0, "Player number should not be negative");
         Set(index, playerModel, definition, world);
+        PSprites = new PSpriteTable(this);
 
         PlayerNumber = playerModel.Number;
         AngleRadians = playerModel.AngleRadians;
@@ -213,8 +245,6 @@ public class Player : Entity
         ViewHeight = playerModel.ViewHeight;
         m_viewZ = playerModel.ViewZ;
         DeltaViewHeight = playerModel.DeltaViewHeight;
-        WeaponOffset = (playerModel.WeaponOffsetX, playerModel.WeaponOffsetY);
-        PrevWeaponOffset = (playerModel.WeaponOffsetX, playerModel.WeaponOffsetY);
         WeaponSlot = playerModel.WeaponSlot;
         WeaponSubSlot = playerModel.WeaponSubSlot;
         AttackDown = playerModel.AttackDown;
@@ -233,6 +263,10 @@ public class Player : Entity
             PendingWeapon = Inventory.Weapons.GetWeapon(playerModel.PendingWeapon);
         if (playerModel.AnimationWeapon != null)
             AnimationWeapon = Inventory.Weapons.GetWeapon(playerModel.AnimationWeapon);
+
+        // The layers need the animation weapon to resolve their definition, and the
+        // weapon offset comes back with layer 1's saved offset.
+        RestorePSprites(playerModel.PSprites);
 
         if (playerModel.Attacker.HasValue && entities.TryGetValue(playerModel.Attacker.Value, out var attacker))
             SetAttacker(attacker.Entity);
@@ -326,12 +360,9 @@ public class Player : Entity
         playerModel.Weapon = Weapon?.Definition.Name;
         playerModel.PendingWeapon = PendingWeapon?.Definition.Name;
         playerModel.AnimationWeapon = AnimationWeapon?.Definition.Name;
-        playerModel.WeaponOffsetX = WeaponOffset.X;
-        playerModel.WeaponOffsetY = WeaponOffset.Y;
         playerModel.WeaponSlot = WeaponSlot;
         playerModel.WeaponSubSlot = WeaponSubSlot;
-        playerModel.AnimationWeaponFrame = AnimationWeapon?.FrameState.ToFrameStateModel();
-        playerModel.WeaponFlashFrame = AnimationWeapon?.FlashState.ToFrameStateModel();
+        playerModel.PSprites = GetPSpriteModels();
         playerModel.AttackDown = AttackDown;
         playerModel.Refire = Refire;
         playerModel.ArmorDefinition = ArmorDefinition?.Name;
@@ -348,6 +379,86 @@ public class Player : Entity
 
         ToEntityModel(playerModel);
         return playerModel;
+    }
+
+    /// <summary>
+    /// Writes every sprite layer for the save. Layer 1's offset is the player's weapon
+    /// offset and travels with it, so the saved picture and the saved weapon position
+    /// cannot disagree.
+    /// </summary>
+    private List<PSpriteModel> GetPSpriteModels()
+    {
+        List<PSpriteModel> models = new(PSprites.Count);
+
+        foreach (PSprite sprite in PSprites.Layers)
+        {
+            models.Add(new PSpriteModel
+            {
+                Id = sprite.Id,
+                Definition = sprite.Definition?.Name ?? string.Empty,
+                FrameIndex = sprite.State.FrameIndex,
+                Tics = sprite.State.CurrentTick,
+                X = sprite.X,
+                Y = sprite.Y,
+                Alpha = sprite.Alpha,
+                ScaleX = sprite.Scale.X,
+                ScaleY = sprite.Scale.Y,
+                Flags = sprite.Flags
+            });
+        }
+
+        return models;
+    }
+
+    /// <summary>
+    /// Rebuilds the layers from the save. A layer whose definition no longer exists is
+    /// dropped, which is what a mod that changed between the save and the load needs.
+    /// </summary>
+    private void RestorePSprites(List<PSpriteModel> models)
+    {
+        for (int i = 0; i < models.Count; i++)
+        {
+            PSpriteModel model = models[i];
+
+            EntityDefinition? definition =
+                WorldStatic.EntityManager.DefinitionComposer.GetByName(model.Definition);
+
+            if (definition == null)
+                continue;
+
+            if (model.FrameIndex < 0 || model.FrameIndex >= WorldStatic.Frames.Count)
+                continue;
+
+            PSprite? sprite = PSprites.GetOrCreate(model.Id);
+            if (sprite == null)
+                continue;
+
+            sprite.Definition = definition;
+            sprite.State = new FrameState(this, new FrameStateModel
+            {
+                FrameIndex = model.FrameIndex,
+                Tics = model.Tics,
+                PlayerSprite = model.Id == PSpriteLayers.Weapon
+            });
+
+            sprite.Alpha = model.Alpha;
+            sprite.Scale = (model.ScaleX, model.ScaleY);
+            sprite.Flags = model.Flags;
+            sprite.X = model.X;
+            sprite.Y = model.Y;
+            sprite.ResetInterpolation();
+        }
+
+        // A save written before the layer table existed, or one whose weapon layer no
+        // longer resolves, has no layer 1. Without one nothing raises, fires or draws
+        // the weapon again, so put the current weapon back on its Select state instead
+        // of leaving the player permanently unarmed.
+        if (AnimationWeapon != null && PSprites.Find(PSpriteLayers.Weapon) == null)
+        {
+            WeaponOffset = new Vec2D(1, Constants.WeaponBottom);
+            PrevWeaponOffset = WeaponOffset;
+            SetWeaponFrameState(AnimationWeapon, Constants.FrameStates.Select);
+        }
     }
 
     public void VoodooSync(Player player)
@@ -848,6 +959,10 @@ public class Player : Entity
 
         Inventory.Tick();
         AnimationWeapon?.Tick();
+
+        // The weapon advances layers 1 and 1000 itself, because the fire logic runs
+        // between them; everything else is a mod's overlay.
+        PSprites.TickOverlays();
         StatusBar.Tick();
 
         // Match Boom functionality that continually checks to change weapons in G_BuildTickCmd
@@ -1291,7 +1406,7 @@ public class Player : Entity
         m_viewBob = CalculateBob(WorldStatic.World.Config.Hud.ViewBob);
         var weaponFireBob = WorldStatic.World.Config.Hud.WeaponFireBob.Value;
         // chainsaw is only ready to fire on tick 1 of its 4-tick A_WeaponReady -- this fixes the choppy bobbing
-        if (Weapon != null && (weaponFireBob || Weapon.ReadyToFire || Weapon.FrameState.Frame.ActionFunction == EntityActionFunctions.A_WeaponReady))
+        if (Weapon != null && (weaponFireBob || Weapon.ReadyToFire || WeaponFrame?.ActionFunction == EntityActionFunctions.A_WeaponReady))
         {
             const double WeaponSwayMultiplier = Math.PI / 32;
             double value = WeaponSwayMultiplier * WorldStatic.World.LevelTime;
@@ -1799,6 +1914,11 @@ public class Player : Entity
         AnimationWeapon = PendingWeapon;
         Weapon = PendingWeapon;
 
+        // The flash belonged to the weapon that is going away. The reference clears it
+        // in A_Lower and builds it again on the next shot, so a new weapon must not
+        // inherit the previous one's flash layer.
+        PSprites.Remove(PSpriteLayers.Flash);
+
         var slot = Inventory.Weapons.GetWeaponSlot(Weapon.Definition);
         WeaponSlot = slot.Slot;
         WeaponSubSlot = slot.SubSlot;
@@ -1810,7 +1930,13 @@ public class Player : Entity
 
     private void SetWeaponFrameState(Weapon weapon, string label)
     {
-        weapon.FrameState.SetState(this, weapon.Definition, label);
+        // A weapon that is not the one being animated would resolve the label against
+        // the wrong definition, so only the animated weapon (or the ready one when
+        // nothing is animating) may set the layer.
+        if (AnimationWeapon != null && !ReferenceEquals(weapon, AnimationWeapon))
+            return;
+
+        PSprites.SetState(PSpriteLayers.Weapon, label);
     }
 
     public void SetWeaponUp()

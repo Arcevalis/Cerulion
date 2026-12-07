@@ -157,6 +157,19 @@ public abstract partial class WorldBase : IWorld
     public bool SameAsPreviousMap { get; set; }
     public IRandom Random => m_random;
     public IRandom SecondaryRandom { get; private set; }
+
+    /// <summary>
+    /// The named streams a script's randomness uses. They are separate from
+    /// <see cref="Random"/> on purpose: a mod's `<c>Random</c>` calls must not shift
+    /// the engine's Doom generator, which would desync vanilla behaviour and demos.
+    /// </summary>
+    public RandomStreams ScriptRandom { get; }
+
+    /// <summary>
+    /// The client side streams behind the <c>C*</c> random spellings. They are not
+    /// simulation state, so they are never saved.
+    /// </summary>
+    public RandomStreams ClientRandom { get; }
     public List<Line> Lines { get; private set; }
     public List<Side> Sides { get; private set; }
     public List<Sector> Sectors { get; private set; }
@@ -268,6 +281,8 @@ public abstract partial class WorldBase : IWorld
         m_random = random ?? new DoomRandom();
         m_saveRandom = m_random;
         SecondaryRandom = m_random.Clone();
+        ScriptRandom = new RandomStreams(PcgRandom.DefaultSeed);
+        ClientRandom = new RandomStreams(PcgRandom.DefaultSeed);
         m_map = map;
         m_sectorDamageSpecials = new SectorDamageSpecial[Sectors.Count];
 
@@ -347,6 +362,7 @@ public abstract partial class WorldBase : IWorld
             m_soundCount = worldModel.SoundCount;
             Gravity = worldModel.Gravity;
             Random.Clone(worldModel.RandomIndex);
+            RestoreRandomStreams(worldModel.RandomStreams);
             CurrentBossTarget = worldModel.CurrentBossTarget;
             GlobalData.VisitedMaps = GetVisitedMaps(worldModel.VisitedMaps);
             GlobalData.TotalTime = worldModel.TotalTime;
@@ -810,6 +826,13 @@ public abstract partial class WorldBase : IWorld
     {
         FailedToDispose(this);
         PerformDispose();
+    }
+
+    /// <summary>Restores the named script random streams a save game recorded.</summary>
+    private void RestoreRandomStreams(IList<RandomStreamModel> models)
+    {
+        for (int i = 0; i < models.Count; i++)
+            ScriptRandom.Restore(models[i].Name, models[i].State);
     }
 
     public void SetRandom(IRandom random)

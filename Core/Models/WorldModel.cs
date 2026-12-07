@@ -16,6 +16,13 @@ public class WorldModel
     public int LevelTime { get; set; }
     public int SoundCount { get; set; }
     public int RandomIndex { get; set; }
+
+    /// <summary>
+    /// The state of every named script random stream. The engine's own generator is
+    /// restored from <see cref="RandomIndex"/>; a script stream carries 64 bits and
+    /// so needs its own list.
+    /// </summary>
+    public IList<RandomStreamModel> RandomStreams { get; set; } = Array.Empty<RandomStreamModel>();
     public double Gravity { get; set; }
     public SkillLevel Skill { get; set; }
     public int CurrentBossTarget { get; set; }

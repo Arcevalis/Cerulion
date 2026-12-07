@@ -51,7 +51,24 @@ public enum ZSharpNativeFunction
     TexManGetName,
 
     /// <summary><c>TextureID.IsValid()</c>.</summary>
-    TextureIdIsValid
+    TextureIdIsValid,
+
+    // ── Randomness ──────────────────────────────────────────────────────────
+    // Intrinsic functions, not natives: the optional `[Name]` suffix picks the
+    // stream, which is why each spelling is its own enum member.
+
+    Random,
+    FRandom,
+    Random2,
+    RandomPick,
+    FRandomPick,
+    SetRandomSeed,
+    CRandom,
+    CFRandom,
+    CRandom2,
+    CRandomPick,
+    CFRandomPick,
+    CSetRandomSeed
 }
 
 /// <summary>
@@ -96,9 +113,17 @@ public sealed class ZSharpNativeFunctionInfo
     /// </summary>
     public readonly bool PassesScriptClass;
 
+    /// <summary>
+    /// True when the generated code passes the RNG stream name as the first
+    /// argument. The stream is written after the call's name (<c>Random[Loot](1, 6)</c>)
+    /// and is empty for the default stream, so it never appears in the parameter
+    /// list a mod sees.
+    /// </summary>
+    public readonly bool TakesRngStream;
+
     public ZSharpNativeFunctionInfo(ZSharpNativeFunction function, string host, string member, string clrType,
         string clrMember, ZSharpTypeInfo returnType, IReadOnlyList<ZSharpParameterInfo> parameters,
-        bool isStatic, bool isVarArg = false, bool passesScriptClass = false)
+        bool isStatic, bool isVarArg = false, bool passesScriptClass = false, bool takesRngStream = false)
     {
         Function = function;
         Host = host;
@@ -110,6 +135,7 @@ public sealed class ZSharpNativeFunctionInfo
         IsStatic = isStatic;
         IsVarArg = isVarArg;
         PassesScriptClass = passesScriptClass;
+        TakesRngStream = takesRngStream;
     }
 }
 
@@ -264,6 +290,65 @@ public static class ZSharpNativeStatics
             [(ZSharpTypeKind.TextureID, "IsValid")] = new(ZSharpNativeFunction.TextureIdIsValid, "TextureID",
                 "IsValid", "ZTexManNatives", "IsValid", ZSharpTypeInfo.Bool, [], isStatic: false)
         };
+
+    /// <summary>
+    /// The intrinsic functions a script calls by bare name, such as
+    /// <c>Random(1, 6)</c>. A script function or a class member of the same name is
+    /// asked for first, so these are a fallback rather than a declaration, and they
+    /// carry an optional <c>[Name]</c> stream suffix that <see cref="FindGlobal"/>
+    /// does not see.
+    /// </summary>
+    /// <remarks>
+    /// The parameter lists here exclude the stream: the binder supplies it from the
+    /// suffix and the emitter writes it as one extra leading argument, so a mod
+    /// writes the reference's signature and not this engine's.
+    /// </remarks>
+    private static readonly Dictionary<string, ZSharpNativeFunctionInfo> Global = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["random"] = Intrinsic(ZSharpNativeFunction.Random, "Random", ZSharpTypeInfo.Int,
+            [Optional("min", ZSharpTypeInfo.Int, 0), Optional("max", ZSharpTypeInfo.Int, 255)]),
+        ["FRandom"] = Intrinsic(ZSharpNativeFunction.FRandom, "FRandom", ZSharpTypeInfo.Double,
+            [Parameter("min", ZSharpTypeInfo.Double), Parameter("max", ZSharpTypeInfo.Double)]),
+        ["Random2"] = Intrinsic(ZSharpNativeFunction.Random2, "Random2", ZSharpTypeInfo.Int,
+            [Optional("mask", ZSharpTypeInfo.Int, 255)]),
+        ["RandomPick"] = Intrinsic(ZSharpNativeFunction.RandomPick, "RandomPick", ZSharpTypeInfo.Int, [],
+            isVarArg: true),
+        ["FRandomPick"] = Intrinsic(ZSharpNativeFunction.FRandomPick, "FRandomPick", ZSharpTypeInfo.Double, [],
+            isVarArg: true),
+        ["SetRandomSeed"] = Intrinsic(ZSharpNativeFunction.SetRandomSeed, "SetRandomSeed", ZSharpTypeInfo.Void,
+            [Parameter("seed", ZSharpTypeInfo.Int)]),
+
+        ["CRandom"] = Intrinsic(ZSharpNativeFunction.CRandom, "CRandom", ZSharpTypeInfo.Int,
+            [Optional("min", ZSharpTypeInfo.Int, 0), Optional("max", ZSharpTypeInfo.Int, 255)]),
+        ["CFRandom"] = Intrinsic(ZSharpNativeFunction.CFRandom, "CFRandom", ZSharpTypeInfo.Double,
+            [Parameter("min", ZSharpTypeInfo.Double), Parameter("max", ZSharpTypeInfo.Double)]),
+        ["CRandom2"] = Intrinsic(ZSharpNativeFunction.CRandom2, "CRandom2", ZSharpTypeInfo.Int,
+            [Optional("mask", ZSharpTypeInfo.Int, 255)]),
+        ["CRandomPick"] = Intrinsic(ZSharpNativeFunction.CRandomPick, "CRandomPick", ZSharpTypeInfo.Int, [],
+            isVarArg: true),
+        ["CFRandomPick"] = Intrinsic(ZSharpNativeFunction.CFRandomPick, "CFRandomPick", ZSharpTypeInfo.Double, [],
+            isVarArg: true),
+        ["CSetRandomSeed"] = Intrinsic(ZSharpNativeFunction.CSetRandomSeed, "CSetRandomSeed", ZSharpTypeInfo.Void,
+            [Parameter("seed", ZSharpTypeInfo.Int)])
+    };
+
+    private static ZSharpNativeFunctionInfo Intrinsic(ZSharpNativeFunction function, string member,
+        ZSharpTypeInfo returnType, IReadOnlyList<ZSharpParameterInfo> parameters, bool isVarArg = false) =>
+        new(function, string.Empty, member, "ZRandom", member, returnType, parameters, isStatic: true,
+            isVarArg: isVarArg, takesRngStream: true);
+
+    /// <summary>
+    /// The intrinsic function called <paramref name="name"/>, or null when the name
+    /// is not one. A script function of the same name takes precedence, which the
+    /// caller enforces by asking for its own members first.
+    /// </summary>
+    public static ZSharpNativeFunctionInfo? FindGlobal(string name) =>
+        Global.TryGetValue(name, out ZSharpNativeFunctionInfo? info) ? info : null;
+
+    /// <summary>True for the functions whose arguments are the picked values.</summary>
+    public static bool IsRandomPick(ZSharpNativeFunction function) =>
+        function is ZSharpNativeFunction.RandomPick or ZSharpNativeFunction.FRandomPick or
+            ZSharpNativeFunction.CRandomPick or ZSharpNativeFunction.CFRandomPick;
 
     /// <summary>
     /// The static function <c>host.member</c>, or null when the host has no such

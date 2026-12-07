@@ -190,7 +190,8 @@ public class DefinitionStateApplier
             EntityFrameProperties properties = new(frame.Properties);
             ActionFunction? actionFunction = Find(frame.ActionFunction?.FunctionName);
             EntityFrame entityFrame = new(entityFrameTable, frame.Sprite, frame.Frame, frame.Ticks, properties,
-                actionFunction, entityFrameTable.Frames.Count + 1, vanillaActorName, frame.ActionFunction?.Args);
+                actionFunction, entityFrameTable.Frames.Count + 1, vanillaActorName, frame.ActionFunction?.Args,
+                frame.ActionFunction?.FunctionName);
 
             HandleNonGotoFlowControl(frame, entityFrame, absoluteFrameOffset, lastLabelIndex, unresolvedGotoFrames);
 

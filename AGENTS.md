@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2200 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2253 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,10 +54,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2200 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2253 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
-| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld}.zip`. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites}.zip`. |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -273,14 +273,45 @@ public class MyTests
   The values are copied verbatim from the reference (`TAG_USER = 1<<30`, `DTA_Base = TAG_USER + 5000`, `PSprite.WEAPON = 1`); change
   them only from the reference, never to make a mod work.
 - **A frame action has two dispatch forms.** `EntityFrame.ActionFunction` is the zero argument delegate every existing action uses;
-  `EntityFrame.FrameActionFunction` is set from `EntityActionFunctions.FindWithArguments` whenever `ActionFunction` is assigned
-  (it is a property, so a DEHACKED patch cannot desync the two) and receives that frame's `FrameArgs`, because an action may
-  change the entity's state before it reads them. The argument table is still empty: `A_Overlay` remains a zero argument action
-  until M3d registers the first argument taking one. Register an argument taking action in the second table only, never in both.
-  An inline state code block is a generated method that receives the frame's `invoker` (`RunStateCode(int ordinal, ZEntityRef
-  invoker)`, with a one argument overload that passes `Self`), because `self` and `invoker` are different objects once a state
-  runs from an overlay. The binder declares `invoker` as a parameter of each block and hands it the class the block belongs to,
-  so it already has the M3d shape.
+  `EntityFrame.FrameActionFunction` receives that frame's `FrameArgs`, because an action may change the entity's state before it
+  reads them. The frame stores the action *name* it was built with (`ActionName`) and resolves both delegates from it, so an
+  action that exists only in `EntityActionFunctions.FrameActionFunctions` is dispatched and no longer warns as unknown.
+  `A_ZSharpStateCode` and the `A_Overlay` family are in that table only, because both read their arguments; register an
+  argument taking action there and never in both tables. State code ids are unique to the whole compilation unit
+  (`ZSharpParseContext.StateCodeCount`), so a frame running under a class with no behavior falls into the default case
+  instead of running another class's block. An inline block's `invoker` is the object that owns the state, which is the
+  actor itself for every frame this engine ticks: a weapon is an inventory item with no entity, so a weapon state's frame
+  runs as the player and its block never executes (that needs behaviours for inventory items, M3f).
+- **A player's sprite layers are one ordered table.** `Player.PSprites` owns the animation of the weapon (layer 1), its
+  flash (1000) and every overlay a mod adds, so `Weapon` has no frame state of its own: its methods set and tick layers
+  through the table. Layer 1's offset *is* `Player.WeaponOffset`, which is what raise, lower, bob and the HUD interpolation
+  already use; every other layer owns its offset, and `PSPF_ADDWEAPON`/`PSPF_ADDBOB` add the weapon's. A layer that
+  reaches `Stop` stops drawing, and one whose `Stop` frame has positive tics is cleared by its tick, as the reference
+  clears a finished psprite; a `-1` frame is held and keeps drawing. The HUD draws the layers in id order and skips an
+  empty one. A new layer must be created through `PSpriteTable`, never by constructing a `PSprite`, or ticking, saving and
+  `FindPSprite` will not know it exists. A weapon change removes the flash layer, because the flash belonged to the old
+  weapon; overlays survive, as they do in the reference.
+- **`A_Overlay` resolves a layer's label against the player class first, then the weapon.** Layers 1 and 1000 resolve
+  against the animated weapon only, and the label is a string here (with the reference's `"Label+2"` offset syntax) because
+  there is no script `State` type. The reference resolves against the class the call is written in, which this engine does
+  not track, so a label both classes define (such as `Spawn`) means the player's. `A_OverlayOffset`, `A_OverlayScale`,
+  `A_OverlayFlags`, `A_ClearOverlays` and `A_WeaponOffset` share their implementation with the DECORATE actions through
+  `PSpriteTable`; never fork the semantics between the script native and the frame action. Setting a frame runs its action,
+  and that action may call `A_Overlay` again, so `PSpriteTable.SetState` has a nesting cap: past it the frame is set without
+  running the action, which stops a self-referential state from overflowing the stack. Every layer draws rotation 0 of its
+  frame through the sprite table (`SpriteDefinition.Rotations[frame, 0]`), so a state borrowed from a rotated actor shows
+  its front lump (`PLAYA1`). Weapon and flash try their cached `SPRTA0` name buffer first and fall back to the table, so a
+  weapon sprite shipped with rotations still draws.
+- **Script randomness never touches `WorldStatic.Random`.** `WorldBase.ScriptRandom` and `.ClientRandom` hold named PCG32
+  streams seeded from `PcgRandom.DefaultSeed` and the stream name's CRC; the simulation streams are saved in
+  `WorldModel.RandomStreams` and restored on load, the client ones are not. Always obtain a stream with `Get(name)` so it is
+  created and seeded once, and remember the default stream is the empty name: `SetRandomSeed(42)` does not seed
+  `Random[Loot]`. A script's `Random` calls must never move the Doom generator that drives monsters and demos.
+- **A wrapper class is a CLR reference, not an entity handle.** `ZPlayerInfo` and `ZPSprite` are reference types with an
+  `IsValid` property, so `if (p)` and `p == null` lower to `.IsValid` and a `null` literal lowers to `null` (an entity class
+  still lowers to `default(ZEntityRef)`). A native field on a wrapper is an ordinary property write, not a `ZNative` setter;
+  `CSharpCodeGenerator.Assignment` decides by whether the holder class has a `ClrName`. A new wrapper needs a `ClrName` in
+  `ZSharpNativeClasses`, an `IsValid`, and a `ZSharpNativeField` per member.
 - **`ZWorldScriptObject` is the base for world level script objects** (event handlers and status bars). It owns
   `Initialize`, which is idempotent and is the only thing that runs the generated `OnInitialize` (the class's field and `static`
   initializers), so every world that owns one has to call it once. The budget and fault policy come from `ZScriptHost`.

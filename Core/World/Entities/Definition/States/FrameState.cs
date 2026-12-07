@@ -269,8 +269,11 @@ public struct FrameState
     private readonly void LogStackError(EntityDefinition def)
     {
         string method = string.Empty;
-        if (Frame.ActionFunction != null)
-            method = $"function '{Frame.ActionFunction.Method.Name}'";
+
+        // An argument taking action has no zero argument delegate, so the name the
+        // frame recorded is the only description available.
+        if (!string.IsNullOrEmpty(Frame.ActionName))
+            method = $"function '{Frame.ActionName}'";
 
         Log.Error($"Stack limit reached for '{def.Name}' {method}");
     }
@@ -292,15 +295,32 @@ public struct FrameState
     public void TickPlayerSprite(Entity entity)
     {
         FrameIndexCheck();
+
+        // A -1 tic frame is held forever: it is neither counted down nor advanced,
+        // so its action does not run again on every tic the way a re-entered frame
+        // would. The reference does the same in PSprite.Tick.
+        if (CurrentTick == -1)
+            return;
+
         if (CurrentTick == 0)
             return;
 
         CurrentTick--;
-        if (CurrentTick <= 0)
+        if (CurrentTick > 0)
+            return;
+
+        // A chain that ends on Stop is finished. The reference clears the sprite's
+        // state there, so it neither draws nor re-enters the frame and runs its
+        // action again every Tics tics.
+        if (Frame.BranchType == ActorStateBranch.Stop)
         {
-            if (ExecuteTick(entity) == TickStatus.Stop)
-                return;
+            FrameIndex = Constants.NullFrameIndex;
+            Frame = WorldStatic.Frames[FrameIndex];
+            CurrentTick = 0;
+            return;
         }
+
+        ExecuteTick(entity);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -37,13 +37,16 @@ public class PlayerModel : EntityModel
     public string? Weapon;
     public string? PendingWeapon;
     public string? AnimationWeapon;
-    public double WeaponOffsetX;
-    public double WeaponOffsetY;
     public int WeaponSlot;
     public int WeaponSubSlot;
     public InventoryModel Inventory = null!;
-    public FrameStateModel? AnimationWeaponFrame;
-    public FrameStateModel? WeaponFlashFrame;
+
+    /// <summary>
+    /// Every sprite layer, including the weapon and its flash. Their offsets, alpha,
+    /// scale and flags are saved here too, so a mod that changed them mid-level gets
+    /// the same picture back after a load.
+    /// </summary>
+    public List<PSpriteModel> PSprites = [];
     public List<int> Cheats = null!;
     public bool AttackDown;
     public PlayerStats PlayerStats;

@@ -126,4 +126,32 @@ public class ZSharpEmitterTests
         text.Should().Contain("POSS A random(2, 8) Bright Offset (-3, 2) A_Chase");
     }
 
+    [Fact(DisplayName = "Inline state code ids are unique across the compilation unit")]
+    public void StateCodeIdsAreUnitWide()
+    {
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        var script = ZSharpTestHelper.Parse("""
+            class ZsOne : DoomImp
+            {
+                states { Spawn: TROO A 4 { A_Look(); } Stop; }
+            }
+
+            class ZsTwo : DoomImp
+            {
+                states { Spawn: TROO A 4 { A_Look(); } Stop; }
+            }
+            """, diagnostics);
+
+        diagnostics.ErrorCount.Should().Be(0);
+
+        string first = ZSharpTestHelper.EmitText(script.Classes[0], diagnostics);
+        string second = ZSharpTestHelper.EmitText(script.Classes[1], diagnostics);
+
+        // A per class ordinal would give both blocks id 0, and a frame owned by one
+        // class could then run the other class's block.
+        first.Should().Contain("A_ZSharpStateCode(0)");
+        second.Should().Contain("A_ZSharpStateCode(1)");
+        script.Classes[0].StateCodeCount.Should().Be(1);
+        script.Classes[1].StateCodeCount.Should().Be(1);
+    }
 }

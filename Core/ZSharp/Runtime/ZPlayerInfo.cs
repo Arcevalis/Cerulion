@@ -33,6 +33,13 @@ public sealed class ZPlayerInfo
     /// <summary>The armour points the status bar shows.</summary>
     public int Armor => m_player?.Armor ?? 0;
 
+    /// <summary>
+    /// The player's sprite layer with this id, or an invalid wrapper when the layer does
+    /// not exist. Only a layer <c>A_Overlay</c> created, the weapon (1) or its flash
+    /// (1000) exist; the check is <c>if (psp)</c>.
+    /// </summary>
+    public ZPSprite FindPSprite(int layer) => new(m_player?.PSprites.Find(layer));
+
     /// <summary>The engine player, for the code that has to reach the real object.</summary>
     internal Player? Player => m_player;
 

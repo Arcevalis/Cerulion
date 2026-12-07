@@ -270,6 +270,13 @@ public readonly struct ZEntityRef : IEquatable<ZEntityRef>
     public bool IsDead => Resolve() is { } entity && entity.Health <= 0;
 
     /// <summary>
+    /// The player whose body this is, as a <c>PlayerInfo</c>. A handle that is not a
+    /// player (or one that no longer resolves) yields an invalid wrapper, so
+    /// <c>if (self.player)</c> is the idiom.
+    /// </summary>
+    public ZPlayerInfo Player => new(Resolve()?.PlayerObj);
+
+    /// <summary>
     /// A ZScript <c>is</c> check. The engine classes match any live entity, and an
     /// actor class matches the entity's definition or any of its parents, which is
     /// what <see cref="Definition.EntityDefinition.IsType"/> already answers.

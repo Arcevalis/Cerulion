@@ -301,7 +301,6 @@ public static class EntityActionFunctions
         ["A_SETSHADOW"] = A_SetShadow,
         ["A_SETSHOOTABLE"] = A_SetShootable,
         ["A_SETSIZE"] = A_SetSize,
-        ["A_ZSHARPSTATECODE"] = A_ZSharpStateCode,
         ["A_SETSOLID"] = A_SetSolid,
         ["A_SETSPECIAL"] = A_SetSpecial,
         ["A_SETSPECIES"] = A_SetSpecies,
@@ -417,6 +416,18 @@ public static class EntityActionFunctions
     private static readonly Dictionary<string, FrameActionFunction> FrameActionFunctions =
         new(StringComparer.OrdinalIgnoreCase)
         {
+            ["A_ZSHARPSTATECODE"] = A_ZSharpStateCode,
+
+            // A psprites action changes the layer it is about, so it reads the
+            // arguments of the frame that triggered it rather than of the entity's
+            // own state.
+            ["A_OVERLAY"] = A_Overlay,
+            ["A_OVERLAYOFFSET"] = A_OverlayOffset,
+            ["A_WEAPONOFFSET"] = A_WeaponOffset,
+            ["A_OVERLAYALPHA"] = A_OverlayAlpha,
+            ["A_OVERLAYSCALE"] = A_OverlayScale,
+            ["A_OVERLAYFLAGS"] = A_OverlayFlags,
+            ["A_CLEAROVERLAYS"] = A_ClearOverlays
         };
 
     public static ActionFunction? Find(string? actionFuncName)
@@ -425,6 +436,13 @@ public static class EntityActionFunctions
         {
             if (ActionFunctions.TryGetValue(actionFuncName, out ActionFunction? func))
                 return func;
+
+            // An action that has only an argument taking implementation is still
+            // known: it is dispatched through FrameActionFunction instead, so a
+            // missing zero argument delegate is not an unknown name.
+            if (FrameActionFunctions.ContainsKey(actionFuncName))
+                return null;
+
             Log.Warn("Unable to find action function: {0}", actionFuncName);
         }
 
@@ -1245,9 +1263,8 @@ public static class EntityActionFunctions
             new SoundParams(entity, channel: entity.WeaponSoundChannel,
             context: new SoundContext(SoundEventType.WeaponFired, 0, ushort.MaxValue, 100)));
 
-        if (entity.PlayerObj.Weapon != null)
+        if (entity.PlayerObj.Weapon != null && entity.PlayerObj.WeaponFrame is { } frame)
         {
-            var frame = entity.PlayerObj.Weapon.FrameState.Frame;
             int offset = 0;
             if (WorldStatic.Dehacked)
             {
@@ -1257,7 +1274,7 @@ public static class EntityActionFunctions
             }
             else
             {
-                offset = Math.Clamp(entity.PlayerObj.Weapon.FrameState.Frame.Frame, 0, 1);
+                offset = Math.Clamp(frame.Frame, 0, 1);
             }
 
             entity.PlayerObj.Weapon.SetFlashState(offset);
@@ -1882,7 +1899,7 @@ public static class EntityActionFunctions
         if (entity.PlayerObj.IsDead())
         {
             entity.PlayerObj.WeaponOffset.Y = Constants.WeaponBottom;
-            entity.PlayerObj.AnimationWeapon.FrameState.SetState(entity, entity.Definition, "NULL");
+            entity.PlayerObj.PSprites.SetNullState(PSpriteLayers.Weapon);
             return;
         }
 
@@ -1916,9 +1933,9 @@ public static class EntityActionFunctions
         bool playReadySound;
         // If using dehacked then use hard-coded vanilla frame index check
         if (WorldStatic.Dehacked)
-            playReadySound = player.Weapon.FrameState.Frame.VanillaIndex == (int)ThingState.SAW;
+            playReadySound = player.WeaponFrame?.VanillaIndex == (int)ThingState.SAW;
         else
-            playReadySound = player.Weapon.FrameState.IsState(player.Weapon.Definition, Constants.FrameStates.Ready);
+            playReadySound = player.IsWeaponState(Constants.FrameStates.Ready);
 
         if (!player.IsVooDooDoll && player.Weapon.Definition.Properties.Weapons.ReadySound.Length > 0 && playReadySound)
         {
@@ -2358,12 +2375,13 @@ public static class EntityActionFunctions
     }
 
     /// <summary>
-    /// Runs a ZScript inline state code block. A frame with a block is emitted
-    /// with this action and the block's ordinal as its argument.
+    /// Runs a ZScript inline state code block. A frame with a block is emitted with
+    /// this action and the block's unit-wide id as its argument. The arguments come
+    /// from the triggering frame, so the id is right even when the frame belongs to a
+    /// psprite that is not the entity's own state.
     /// </summary>
-    private static void A_ZSharpStateCode(Entity entity)
+    private static void A_ZSharpStateCode(Entity entity, in FrameArgs args)
     {
-        FrameArgs args = entity.FrameState.Frame.Args;
         if (args.Values.Count == 0 || entity.ScriptBehavior == null)
             return;
 
@@ -2380,6 +2398,86 @@ public static class EntityActionFunctions
         {
             scriptTime.Stop();
         }
+    }
+
+    /// <summary>
+    /// <c>A_Overlay(layer, "Label")</c> from a DECORATE state. The arguments come from
+    /// the frame that triggered the action, so a weapon state's own label is resolved
+    /// against the weapon even while the entity is the player.
+    /// </summary>
+    private static void A_Overlay(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null || args.Values.Count == 0)
+            return;
+
+        string label = args.Values.Count > 1 ? args.GetString(1) : string.Empty;
+        bool noOverride = args.Values.Count > 2 && args.GetInt(2) != 0;
+
+        entity.PlayerObj.PSprites.Overlay(args.GetInt(0), label, noOverride);
+    }
+
+    private static void A_OverlayOffset(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null || args.Values.Count == 0)
+            return;
+
+        double x = args.Values.Count > 1 ? args.GetDouble(1) : 0.0;
+        double y = args.Values.Count > 2 ? args.GetDouble(2) : Constants.WeaponTop;
+        int flags = args.Values.Count > 3 ? args.GetInt(3) : 0;
+
+        entity.PlayerObj.PSprites.Offset(args.GetInt(0), x, y, flags);
+    }
+
+    private static void A_WeaponOffset(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null)
+            return;
+
+        double x = args.Values.Count > 0 ? args.GetDouble(0) : 0.0;
+        double y = args.Values.Count > 1 ? args.GetDouble(1) : Constants.WeaponTop;
+        int flags = args.Values.Count > 2 ? args.GetInt(2) : 0;
+
+        entity.PlayerObj.PSprites.Offset(PSpriteLayers.Weapon, x, y, flags);
+    }
+
+    private static void A_OverlayAlpha(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null || args.Values.Count < 2)
+            return;
+
+        entity.PlayerObj.PSprites.SetAlpha(args.GetInt(0), args.GetDouble(1));
+    }
+
+    private static void A_OverlayScale(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null || args.Values.Count == 0)
+            return;
+
+        double x = args.Values.Count > 1 ? args.GetDouble(1) : 1.0;
+        double y = args.Values.Count > 2 ? args.GetDouble(2) : 0.0;
+        int flags = args.Values.Count > 3 ? args.GetInt(3) : 0;
+
+        entity.PlayerObj.PSprites.ScaleBy(args.GetInt(0), x, y, flags);
+    }
+
+    private static void A_OverlayFlags(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null || args.Values.Count < 3)
+            return;
+
+        entity.PlayerObj.PSprites.SetFlags(args.GetInt(0), args.GetInt(1), args.GetInt(2) != 0);
+    }
+
+    private static void A_ClearOverlays(Entity entity, in FrameArgs args)
+    {
+        if (entity.PlayerObj == null)
+            return;
+
+        int start = args.Values.Count > 0 ? args.GetInt(0) : 0;
+        int stop = args.Values.Count > 1 ? args.GetInt(1) : 0;
+        bool safety = args.Values.Count <= 2 || args.GetInt(2) != 0;
+
+        entity.PlayerObj.PSprites.Clear(start, stop, safety);
     }
 
     private static void A_SetSolid(Entity entity)
@@ -3078,9 +3176,9 @@ public static class EntityActionFunctions
         {
             var player = entity.PlayerObj!;
             if (player.WeaponFlashState)
-                player.Weapon!.FlashState.SetState(entity, newFrame);
+                player.PSprites.SetFrame(PSpriteLayers.Flash, newFrame);
             else
-                player.Weapon!.FrameState.SetState(entity, newFrame);
+                player.PSprites.SetFrame(PSpriteLayers.Weapon, newFrame);
         }
     }
 
@@ -3113,9 +3211,9 @@ public static class EntityActionFunctions
         {
             var player = entity.PlayerObj!;
             if (player.WeaponFlashState)
-                weapon.FlashState.SetState(entity, newFrame);
+                player.PSprites.SetFrame(PSpriteLayers.Flash, newFrame);
             else
-                weapon.FrameState.SetState(entity, newFrame);
+                player.PSprites.SetFrame(PSpriteLayers.Weapon, newFrame);
         }
     }
 
@@ -3150,10 +3248,11 @@ public static class EntityActionFunctions
         var entityFrameTable = WorldStatic.World.ArchiveCollection.Definitions.EntityFrameTable;
         if (entityFrameTable.VanillaFrameMap.TryGetValue(state, out EntityFrame? newFrame))
         {
-            if (entity.PlayerObj!.WeaponFlashState)
-                weapon.FlashState.SetState(entity, newFrame);
+            var player = entity.PlayerObj!;
+            if (player.WeaponFlashState)
+                player.PSprites.SetFrame(PSpriteLayers.Flash, newFrame);
             else
-                weapon.FrameState.SetState(entity, newFrame);
+                player.PSprites.SetFrame(PSpriteLayers.Weapon, newFrame);
         }
     }
 
@@ -3581,13 +3680,11 @@ public static class EntityActionFunctions
             return false;
         }
 
-        var weapon = entity.PlayerObj.Weapon;
-        if (entity.PlayerObj.WeaponFlashState)
-            frame = weapon.FlashState.Frame;
-        else
-            frame = weapon.FrameState.Frame;
+        frame = entity.PlayerObj.WeaponFlashState
+            ? entity.PlayerObj.PSprites.Find(PSpriteLayers.Flash)?.State.Frame
+            : entity.PlayerObj.WeaponFrame;
 
-        return true;
+        return frame != null;
     }
 
     private static void PlayDehackedSound(Entity entity, int soundIndex, Attenuation attenuation, SoundChannel channel)

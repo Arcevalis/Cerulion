@@ -63,6 +63,60 @@ public static class ZSharpActionLibrary
         AddAction(actor, "A_KeenDie", "A_KEENDIE");
         AddAction(actor, "A_LineEffect", "A_LINEEFFECT");
         AddAction(actor, "A_WeaponReady", "A_WEAPONREADY");
+
+        // Psprites. A layer is identified by id: 1 is the weapon, 1000 its flash, and
+        // anything else is an overlay the mod owns. The reference's `statelabel`
+        // parameter is a string here, with the same `"Label+2"` offset syntax.
+        Add(actor, "A_Overlay", ZSharpNativeMethod.Overlay, ZSharpTypeInfo.Bool,
+            new ZSharpParameterInfo("layer", ZSharpTypeInfo.Int, ZSharpSpan.None),
+            new ZSharpParameterInfo("start", ZSharpTypeInfo.String, ZSharpSpan.None,
+                ZSharpConstantValue.FromString(string.Empty)),
+            new ZSharpParameterInfo("nooverride", ZSharpTypeInfo.Bool, ZSharpSpan.None,
+                ZSharpConstantValue.FromBoolean(false)));
+
+        Add(actor, "A_OverlayOffset", ZSharpNativeMethod.OverlayOffset, ZSharpTypeInfo.Void,
+            new ZSharpParameterInfo("layer", ZSharpTypeInfo.Int, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(1)),
+            new ZSharpParameterInfo("wx", ZSharpTypeInfo.Double, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)),
+            new ZSharpParameterInfo("wy", ZSharpTypeInfo.Double, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(32)),
+            new ZSharpParameterInfo("flags", ZSharpTypeInfo.Int, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)));
+
+        Add(actor, "A_WeaponOffset", ZSharpNativeMethod.WeaponOffset, ZSharpTypeInfo.Void,
+            new ZSharpParameterInfo("wx", ZSharpTypeInfo.Double, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)),
+            new ZSharpParameterInfo("wy", ZSharpTypeInfo.Double, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(32)),
+            new ZSharpParameterInfo("flags", ZSharpTypeInfo.Int, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)));
+
+        Add(actor, "A_OverlayAlpha", ZSharpNativeMethod.OverlayAlpha, ZSharpTypeInfo.Void,
+            new ZSharpParameterInfo("layer", ZSharpTypeInfo.Int, ZSharpSpan.None),
+            new ZSharpParameterInfo("alph", ZSharpTypeInfo.Double, ZSharpSpan.None));
+
+        Add(actor, "A_OverlayScale", ZSharpNativeMethod.OverlayScale, ZSharpTypeInfo.Void,
+            new ZSharpParameterInfo("layer", ZSharpTypeInfo.Int, ZSharpSpan.None),
+            new ZSharpParameterInfo("wx", ZSharpTypeInfo.Double, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(1)),
+            new ZSharpParameterInfo("wy", ZSharpTypeInfo.Double, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)),
+            new ZSharpParameterInfo("flags", ZSharpTypeInfo.Int, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)));
+
+        Add(actor, "A_OverlayFlags", ZSharpNativeMethod.OverlayFlags, ZSharpTypeInfo.Void,
+            new ZSharpParameterInfo("layer", ZSharpTypeInfo.Int, ZSharpSpan.None),
+            new ZSharpParameterInfo("flags", ZSharpTypeInfo.Int, ZSharpSpan.None),
+            new ZSharpParameterInfo("set", ZSharpTypeInfo.Bool, ZSharpSpan.None));
+
+        Add(actor, "A_ClearOverlays", ZSharpNativeMethod.ClearOverlays, ZSharpTypeInfo.Int,
+            new ZSharpParameterInfo("start", ZSharpTypeInfo.Int, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)),
+            new ZSharpParameterInfo("stop", ZSharpTypeInfo.Int, ZSharpSpan.None,
+                ZSharpConstantValue.FromInteger(0)),
+            new ZSharpParameterInfo("safety", ZSharpTypeInfo.Bool, ZSharpSpan.None,
+                ZSharpConstantValue.FromBoolean(true)));
     }
 
     private static void Add(ZSharpClassInfo actor, string name, ZSharpNativeMethod native,

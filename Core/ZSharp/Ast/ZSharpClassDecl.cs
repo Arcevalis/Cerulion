@@ -63,9 +63,10 @@ public sealed class ZSharpClassDecl
     public bool HasErrors;
 
     /// <summary>
-    /// Numbers the inline state code blocks in declaration order. The parser
-    /// assigns the ordinal, so the emitter's frame action and the binder's
-    /// generated method always agree.
+    /// How many inline state code blocks the class contains. The id each frame
+    /// carries is unique to the whole compilation unit (see
+    /// <see cref="Parser.ZSharpParseContext.StateCodeCount"/>), so this is a count
+    /// for tooling and tests, not an ordinal.
     /// </summary>
     public int StateCodeCount;
 

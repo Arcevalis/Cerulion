@@ -1,11 +1,13 @@
 using Cerulion.Models;
 using Cerulion.Resources.Archives;
 using Cerulion.Util.Container;
+using Cerulion.Util.RandomGenerators;
 using Cerulion.World.Entities;
 using Cerulion.World.Geometry.Lines;
 using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.Special;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Cerulion.World;
@@ -53,6 +55,7 @@ public partial class WorldBase
         s_worldModel.SoundCount = m_soundCount;
         s_worldModel.Gravity = Gravity;
         s_worldModel.RandomIndex = Random.RandomIndex;
+        s_worldModel.RandomStreams = GetRandomStreamModels();
         s_worldModel.Skill = SkillLevel;
         s_worldModel.CurrentBossTarget = CurrentBossTarget;
         s_worldModel.Players = GetPlayerModels();
@@ -85,6 +88,21 @@ public partial class WorldBase
         s_worldModel.SecretCount = LevelStats.SecretCount;
         s_worldModel.MusicName = m_activeMusic;
         return s_worldModel;
+    }
+
+    /// <summary>
+    /// The named script random streams, as the save model stores them. A stream a
+    /// mod created but never used is included too: its state is where the next call
+    /// continues from.
+    /// </summary>
+    private List<RandomStreamModel> GetRandomStreamModels()
+    {
+        List<RandomStreamModel> models = new(ScriptRandom.Streams.Count);
+
+        foreach ((string name, PcgRandom stream) in ScriptRandom.Streams)
+            models.Add(new RandomStreamModel { Name = name, State = stream.State });
+
+        return models;
     }
 
     protected static void EnsureEntityModelSize(int size)

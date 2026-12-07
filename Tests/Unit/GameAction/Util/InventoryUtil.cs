@@ -1,5 +1,6 @@
-﻿using Cerulion.World.Entities.Players;
+using Cerulion.World.Entities.Players;
 using Cerulion.World;
+using Cerulion.World.Entities.Definition.States;
 using System;
 using Cerulion.Util.Extensions;
 using Cerulion.Util;
@@ -87,4 +88,22 @@ public static class InventoryUtil
         GameActions.TickWorld(world, 70);
         player.WeaponOffset.Y = Constants.WeaponTop;
     }
+
+    /// <summary>
+    /// The frame the weapon layer is on. The weapon no longer holds a frame state of
+    /// its own: the player's sprite table owns every layer, so a test asks it.
+    /// </summary>
+    public static EntityFrame? WeaponFrame(Player player) =>
+        player.PSprites.Find(PSpriteLayers.Weapon)?.State.Frame;
+
+    /// <summary>The frame the flash layer is on, or null when there is no flash.</summary>
+    public static EntityFrame? FlashFrame(Player player) =>
+        player.PSprites.Find(PSpriteLayers.Flash)?.State.Frame;
+
+    /// <summary>True while the flash layer has no frame, which is the idle flash state.</summary>
+    public static bool FlashIsIdle(Player player) => FlashFrame(player)?.IsNullFrame ?? true;
+
+    /// <summary>The tics left on the weapon layer's current frame.</summary>
+    public static int WeaponTics(Player player) =>
+        player.PSprites.Find(PSpriteLayers.Weapon)?.State.CurrentTick ?? 0;
 }

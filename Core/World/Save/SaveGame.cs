@@ -150,19 +150,8 @@ public class SaveGame
                 if (player.Frame.FrameIndex > StartIndex)
                     player.Frame.FrameIndex--;
 
-                if (player.AnimationWeaponFrame.HasValue && player.AnimationWeaponFrame.Value.FrameIndex > StartIndex)
-                {
-                    var frame = player.AnimationWeaponFrame.Value;
-                    frame.FrameIndex--;
-                    player.AnimationWeaponFrame = frame;
-                }
-
-                if (player.WeaponFlashFrame.HasValue && player.WeaponFlashFrame.Value.FrameIndex > StartIndex)
-                {
-                    var frame = player.WeaponFlashFrame.Value;
-                    frame.FrameIndex--;
-                    player.WeaponFlashFrame = frame;
-                }
+                // The player sprite layers are saved as one list, and a save this old
+                // predates it, so there is nothing else to shift here.
             }
         }
     }

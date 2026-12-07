@@ -800,35 +800,53 @@ public partial class WorldLayer
         if (!WorldStatic.World.DrawHud)
             return;
 
-        if (Player.AnimationWeapon != null)
+        // A mod can layer a sprite on a player that has no weapon at all, so only the
+        // completely empty table is nothing to draw.
+        if (Player.AnimationWeapon == null && Player.PSprites.Count == 0)
+            return;
+
+        // When using palette mode disable boom colormaps for weapons
+        if (ShaderVars.PaletteColorMode)
+            hudContext.DrawColorMap = true;
+        else
+            hudContext.DrawColorMap = Player.DrawInvulnerableColorMap();
+            
+        IPowerup? powerup = Player.Inventory.GetPowerup(PowerupType.Invisibility);
+        if (powerup is { DrawPowerupEffect: true })
+            hudContext.DrawFuzz = true;
+
+        // Push the gun sprite up based on the status bar height. A scripted bar
+        // that owns the HUD reports its own height, so the weapon clears it instead
+        // of clearing the native layout it is no longer drawing.
+        int yOffset = HudView.GetWeaponOffset(GetActiveStatusBarLayout());
+        if (World.ScriptStatusBarReplacesNative)
         {
-            // When using palette mode disable boom colormaps for weapons
-            if (ShaderVars.PaletteColorMode)
-                hudContext.DrawColorMap = true;
-            else
-                hudContext.DrawColorMap = Player.DrawInvulnerableColorMap();
-                
-            IPowerup? powerup = Player.Inventory.GetPowerup(PowerupType.Invisibility);
-            if (powerup is { DrawPowerupEffect: true })
-                hudContext.DrawFuzz = true;
-
-            // Push the gun sprite up based on the status bar height. A scripted bar
-            // that owns the HUD reports its own height, so the weapon clears it instead
-            // of clearing the native layout it is no longer drawing.
-            int yOffset = HudView.GetWeaponOffset(GetActiveStatusBarLayout());
-            if (World.ScriptStatusBarReplacesNative)
-            {
-                ZRenderFrame scriptFrame = BuildRenderFrame();
-                yOffset = World.ScriptStatusBarWeaponOffset(new HudScreenTarget(hud), in scriptFrame, hud.Height);
-            }
-            DrawHudWeapon(hud, Player.AnimationWeapon.FrameState, yOffset, flash: false);
-            if (Player.AnimationWeapon.FlashState.Frame.BranchType != ActorStateBranch.Stop)
-                DrawHudWeapon(hud, Player.AnimationWeapon.FlashState, yOffset, flash: true);
-
-            hudContext.DrawColorMap = false;
-            hudContext.DrawFuzz = false;
+            ZRenderFrame scriptFrame = BuildRenderFrame();
+            yOffset = World.ScriptStatusBarWeaponOffset(new HudScreenTarget(hud), in scriptFrame, hud.Height);
         }
+
+        // Every layer, in ascending id: the weapon is 1, its flash 1000, and a mod's
+        // overlays draw above both unless it picked a lower id.
+        foreach (PSprite sprite in Player.PSprites.Layers)
+        {
+            if (sprite.IsEmpty || IsFinishedPSprite(sprite))
+                continue;
+
+            DrawHudPSprite(hud, sprite, yOffset);
+        }
+
+        hudContext.DrawColorMap = false;
+        hudContext.DrawFuzz = false;
     }
+
+    /// <summary>
+    /// True for a layer whose state chain ended: the frame machine leaves a layer on
+    /// its <c>Stop</c> frame instead of clearing it, which is the same rule the flash
+    /// layer always used. A <c>-1</c> tic frame is deliberately held forever and keeps
+    /// drawing.
+    /// </summary>
+    private static bool IsFinishedPSprite(PSprite sprite) =>
+        sprite.State.Frame.BranchType == ActorStateBranch.Stop && sprite.State.Frame.Ticks != -1;
 
     private static short GetLightLevel(Player player)
     {
@@ -839,18 +857,30 @@ public partial class WorldLayer
         return (short)((sector.SetTransferFloorLightSector.LightLevel + sector.SetTransferCeilingLightSector.LightLevel) / 2);
     }
 
-    private void DrawHudWeapon(IHudRenderContext hud, in FrameState frameState, int yOffset, bool flash)
+    private void DrawHudPSprite(IHudRenderContext hud, PSprite sprite, int yOffset)
     {
         if (Player.IsChaseCamera())
             return;
 
-        string sprite = GetHudWeaponSpriteString(frameState, flash);
+        FrameState frameState = sprite.State;
+        string spriteName = sprite.Id is PSpriteLayers.Weapon or PSpriteLayers.Flash
+            ? GetHudWeaponSpriteString(frameState, sprite.Id == PSpriteLayers.Flash)
+            : GetPSpriteSpriteName(hud, frameState);
 
-        if (!hud.Textures.TryGet(sprite, out var handle, SpriteLookupNamespace))
-            return;
+        if (!hud.Textures.TryGet(spriteName, out var handle, SpriteLookupNamespace))
+        {
+            // The weapon buffers build `SPRTA0`, which a weapon sprite shipped with
+            // rotations does not have. The sprite table names the frame's first
+            // rotation, which is what a psprite draws; overlays already came from it.
+            string tableName = GetPSpriteSpriteName(hud, frameState);
+            if (tableName == spriteName || !hud.Textures.TryGet(tableName, out handle, SpriteLookupNamespace))
+                return;
 
-        if (!hud.ArchiveCollection.TryGetWeaponFullBrightLookup(frameState.Frame, sprite, out var brightmap))
-            brightmap = hud.ArchiveCollection.GetBrightmapFor(sprite, ResourceNamespace.Sprites);
+            spriteName = tableName;
+        }
+
+        if (!hud.ArchiveCollection.TryGetWeaponFullBrightLookup(frameState.Frame, spriteName, out var brightmap))
+            brightmap = hud.ArchiveCollection.GetBrightmapFor(spriteName, ResourceNamespace.Sprites);
         
         int lightLevel;
         int colorMapIndex;
@@ -886,27 +916,72 @@ public partial class WorldLayer
         var offset = handle.Offset;
         offset.Y += yOffset;
         offset = TranslateDoomOffset(offset);
-        var hudBox = GetInterpolatePlayerWeaponBox(hud, handle, offset);
+        var hudBox = GetInterpolatePSpriteBox(hud, handle, offset, sprite);
 
-        hud.Image(sprite, hudBox, color: lightLevelColor, colorMapIndex: colorMapIndex, resourceNamespace: SpriteLookupNamespace, brightmap: brightmap);
+        hud.Image(spriteName, hudBox, color: lightLevelColor, alpha: (float)sprite.Alpha,
+            colorMapIndex: colorMapIndex, resourceNamespace: SpriteLookupNamespace, brightmap: brightmap);
     }
 
-    private HudBox GetInterpolatePlayerWeaponBox(IHudRenderContext hud, IRenderableTextureHandle handle, Vec2I offset)
+    /// <summary>
+    /// The lump name of a mod's overlay frame. The weapon and its flash reuse the two
+    /// cached buffers below; an overlay asks the sprite table instead, because a psprite
+    /// always draws rotation 0 and a sprite that has rotations stores its first one
+    /// under a different lump name (<c>PLAYA1</c>, not <c>PLAYA0</c>).
+    /// </summary>
+    private static string GetPSpriteSpriteName(IHudRenderContext hud, in FrameState frameState)
+    {
+        SpriteDefinition? spriteDefinition = frameState.Frame.SpriteIndex >= 0
+            ? hud.ArchiveCollection.TextureManager.GetSpriteDefinition(frameState.Frame.SpriteIndex)
+            : null;
+        if (spriteDefinition != null && frameState.Frame.Frame < SpriteDefinition.MaxFrames)
+        {
+            SpriteRotation? rotation = spriteDefinition.Rotations[frameState.Frame.Frame, 0];
+            if (rotation != null)
+                return rotation.Texture.Name;
+        }
+
+        return frameState.Frame.Sprite + (char)(frameState.Frame.Frame + 'A') + "0";
+    }
+
+    private HudBox GetInterpolatePSpriteBox(IHudRenderContext hud, IRenderableTextureHandle handle, Vec2I offset,
+        PSprite sprite)
     {
         Vec2D scale = GetDoomScale(hud, out int centeredOffsetX);
-        var prevWeaponOffset = Player.PrevWeaponOffset + Player.PrevWeaponBobOffset;
-        var weaponOffset = Player.WeaponOffset + Player.WeaponBobOffset;
 
-        var prevBox = TranslateDoomImageDimensions(offset.X + prevWeaponOffset.X,
-            offset.Y + prevWeaponOffset.Y,
-            handle.Dimension.Width,
-            handle.Dimension.Height,
+        // Layer 1's offset is the weapon offset itself, so it must not be added twice.
+        // Its bob is added here because the engine has always drawn the weapon at its
+        // offset plus the bob, and the layer's own flags are not what decides that.
+        bool addWeapon = (sprite.Flags & PSpriteFlags.AddWeapon) != 0 && sprite.Id != PSpriteLayers.Weapon;
+        bool addBob = sprite.Id == PSpriteLayers.Weapon || (sprite.Flags & PSpriteFlags.AddBob) != 0;
+
+        var previous = new Vec2D(sprite.PreviousX, sprite.PreviousY);
+        var current = new Vec2D(sprite.X, sprite.Y);
+
+        if (addWeapon)
+        {
+            previous += Player.PrevWeaponOffset;
+            current += Player.WeaponOffset;
+        }
+
+        if (addBob)
+        {
+            previous += Player.PrevWeaponBobOffset;
+            current += Player.WeaponBobOffset;
+        }
+
+        int width = Math.Max((int)Math.Round(handle.Dimension.Width * sprite.Scale.X), 1);
+        int height = Math.Max((int)Math.Round(handle.Dimension.Height * sprite.Scale.Y), 1);
+
+        var prevBox = TranslateDoomImageDimensions(offset.X + previous.X,
+            offset.Y + previous.Y,
+            width,
+            height,
             scale);
 
-        var box = TranslateDoomImageDimensions(offset.X + weaponOffset.X,
-            offset.Y + weaponOffset.Y,
-            handle.Dimension.Width,
-            handle.Dimension.Height,
+        var box = TranslateDoomImageDimensions(offset.X + current.X,
+            offset.Y + current.Y,
+            width,
+            height,
             scale);
 
         var prevBoxMin = prevBox.Min.Double;

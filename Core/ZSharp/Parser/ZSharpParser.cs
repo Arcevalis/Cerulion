@@ -1071,7 +1071,10 @@ public sealed partial class ZSharpParser
             return;
         }
 
-        frame.CodeIndex = declaration.StateCodeCount++;
+        // The id is unique to the unit, not to the class: a frame that runs with a
+        // different class's behavior must not match some block by accident.
+        frame.CodeIndex = m_context.StateCodeCount++;
+        declaration.StateCodeCount++;
         frame.Code = ParseBlock();
     }
 

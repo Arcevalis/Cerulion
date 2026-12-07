@@ -37,6 +37,7 @@ public static class ZSharpNativeClasses
     public static ZSharpClassInfo BaseStatusBar { get; }
     public static ZSharpClassInfo PlayerInfo { get; }
     public static ZSharpClassInfo RenderEvent { get; }
+    public static ZSharpClassInfo PSprite { get; }
 
     /// <summary>The type of <c>self</c> inside a script class.</summary>
     public static ZSharpTypeInfo ActorType => Actor.Type;
@@ -59,6 +60,8 @@ public static class ZSharpNativeClasses
             clrName: "ZPlayerInfo");
         RenderEvent = new ZSharpClassInfo("RenderEvent", ZSharpSpan.None, Object, isNative: true, classIndex: 8,
             clrName: "ZRenderEvent");
+        PSprite = new ZSharpClassInfo("PSprite", ZSharpSpan.None, Object, isNative: true, classIndex: 9,
+            clrName: "ZPSprite");
 
         ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
             [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
@@ -86,6 +89,10 @@ public static class ZSharpNativeClasses
         AddField("bDropped", ZSharpTypeInfo.Bool, ZSharpNativeField.Dropped);
         AddField("bSpecial", ZSharpTypeInfo.Bool, ZSharpNativeField.Special);
         AddField("bIsMonster", ZSharpTypeInfo.Bool, ZSharpNativeField.IsMonster);
+
+        // The player whose body this is. A weapon is an inventory item and has no
+        // handle, so a mod reaches its own sprite layers through the pawn.
+        AddField("player", PlayerInfo.Type, ZSharpNativeField.ActorPlayer, readOnly: true);
 
         AddMethod("Tick", ZSharpTypeInfo.Void, ZSharpNativeMethod.Tick, isVirtual: true);
         AddMethod("PostBeginPlay", ZSharpTypeInfo.Void, ZSharpNativeMethod.PostBeginPlay, isVirtual: true);
@@ -144,6 +151,34 @@ public static class ZSharpNativeClasses
         AddStatusBarHooks();
         AddPlayerInfoMembers();
         AddRenderEventMembers();
+        AddPSpriteMembers();
+    }
+
+    /// <summary>
+    /// The members of a player sprite layer a script reads or writes. Only the ones this
+    /// engine honours are here: <c>CurState</c>, <c>baseScale</c>, the pivot, rotation
+    /// and vertex offset fields are not modelled, and a mod that uses them gets an
+    /// unknown member rather than a silent zero.
+    /// </summary>
+    private static void AddPSpriteMembers()
+    {
+        AddPSpriteField("ID", ZSharpTypeInfo.Int, ZSharpNativeField.PSpriteId, readOnly: true);
+        AddPSpriteField("Owner", PlayerInfo.Type, ZSharpNativeField.PSpriteOwner, readOnly: true);
+        AddPSpriteField("Caller", Actor.Type, ZSharpNativeField.PSpriteCaller, readOnly: true);
+        AddPSpriteField("X", ZSharpTypeInfo.Double, ZSharpNativeField.PSpriteX);
+        AddPSpriteField("Y", ZSharpTypeInfo.Double, ZSharpNativeField.PSpriteY);
+        AddPSpriteField("Alpha", ZSharpTypeInfo.Double, ZSharpNativeField.PSpriteAlpha);
+        AddPSpriteField("Scale", ZSharpTypeInfo.Vector2, ZSharpNativeField.PSpriteScale);
+        AddPSpriteField("Tics", ZSharpTypeInfo.Int, ZSharpNativeField.PSpriteTics);
+        AddPSpriteField("Sprite", ZSharpTypeInfo.Name, ZSharpNativeField.PSpriteSprite, readOnly: true);
+        AddPSpriteField("Frame", ZSharpTypeInfo.Int, ZSharpNativeField.PSpriteFrame, readOnly: true);
+    }
+
+    private static void AddPSpriteField(string name, ZSharpTypeInfo type, ZSharpNativeField native,
+        bool readOnly = false)
+    {
+        PSprite.TryAddField(new ZSharpFieldInfo(name, PSprite, type, isStatic: false, isReadOnly: readOnly,
+            isPrivate: false, isProtected: false, initializer: null, slot: -1, native, ZSharpSpan.None));
     }
 
     /// <summary>
@@ -192,6 +227,13 @@ public static class ZSharpNativeClasses
         PlayerInfo.TryAddField(new ZSharpFieldInfo("armor", PlayerInfo, ZSharpTypeInfo.Int, isStatic: false,
             isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
             ZSharpNativeField.PlayerInfoArmor, ZSharpSpan.None));
+
+        List<ZSharpParameterInfo> findPSprite =
+            [new ZSharpParameterInfo("layer", ZSharpTypeInfo.Int, ZSharpSpan.None)];
+
+        PlayerInfo.TryAddMethod(new ZSharpMethodInfo("FindPSprite", PlayerInfo, PSprite.Type, findPSprite,
+            isStatic: false, isVirtual: false, isOverride: false, isFinal: false, isPrivate: false,
+            isProtected: false, body: null, slot: -1, ZSharpNativeMethod.PlayerFindPSprite, ZSharpSpan.None));
     }
 
     /// <summary>
@@ -271,6 +313,9 @@ public static class ZSharpNativeClasses
         if (name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase))
             return RenderEvent.Type;
 
+        if (name.Equals("PSprite", StringComparison.OrdinalIgnoreCase))
+            return PSprite.Type;
+
         return null;
     }
 
@@ -284,7 +329,8 @@ public static class ZSharpNativeClasses
         name.Equals("WorldEvent", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("BaseStatusBar", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("PlayerInfo", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase);
+        name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("PSprite", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when <paramref name="info"/> owns the HUD rather than an entity. A

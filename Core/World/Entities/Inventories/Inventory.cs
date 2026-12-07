@@ -99,12 +99,7 @@ public sealed class Inventory
             string weaponName = playerModel.Inventory.Weapons[i];
             EntityDefinition? definition = EntityDefinitionComposer.GetByName(weaponName);
             if (definition != null)
-            {
-                if (weaponName.Equals(playerModel.AnimationWeapon, StringComparison.OrdinalIgnoreCase))
-                    Weapons.Add(definition, owner, WorldStatic.EntityManager, playerModel.AnimationWeaponFrame, playerModel.WeaponFlashFrame);
-                else
-                    Weapons.Add(definition, owner, WorldStatic.EntityManager);
-            }
+                Weapons.Add(definition, owner, WorldStatic.EntityManager);
         }
 
         for (int i = 0; i < playerModel.Inventory.Powerups.Count; i++)

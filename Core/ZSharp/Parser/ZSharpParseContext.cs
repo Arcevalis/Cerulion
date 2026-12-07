@@ -17,6 +17,14 @@ public sealed class ZSharpParseContext(ZSharpDiagnosticBag diagnostics, ZSharpIn
 
     public int TotalCharacters;
 
+    /// <summary>
+    /// The next inline state code id. It counts across the whole compilation unit, not
+    /// per class, so a frame can never dispatch into another class's block just
+    /// because both blocks are the first in their class. A behavior's switch contains
+    /// only the ids of its own blocks and ignores the rest.
+    /// </summary>
+    public int StateCodeCount;
+
     public ZSharpConstantValue? LookupConstant(string name) =>
         Script.ConstantLookup.TryGetValue(name, out ZSharpConstantValue? value) ? value : null;
 

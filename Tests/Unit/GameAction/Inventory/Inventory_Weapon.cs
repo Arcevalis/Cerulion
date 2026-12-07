@@ -342,9 +342,9 @@ public partial class Inventory
         var weapon = Player.Weapon!;
         weapon.ReadyState.Should().BeTrue();
         weapon.ReadyToFire.Should().BeTrue();
-        weapon.FlashState.Frame.IsNullFrame.Should().BeTrue();
-        weapon.FrameState.Frame.ActionFunction.Should().NotBeNull();
-        weapon.FrameState.Frame.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
+        InventoryUtil.FlashIsIdle(Player).Should().BeTrue();
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction.Should().NotBeNull();
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
 
         // Doesn't have TickCommand.Attack
         Player.CanFireWeapon().Should().BeFalse();
@@ -355,28 +355,28 @@ public partial class Inventory
         // Still true, world hasn't ticked yet
         weapon.ReadyToFire.Should().BeTrue();
         Player.CanFireWeapon().Should().BeTrue();
-        weapon.FlashState.Frame.IsNullFrame.Should().BeTrue();
+        InventoryUtil.FlashIsIdle(Player).Should().BeTrue();
         World.Tick();
         weapon.ReadyToFire.Should().BeFalse();
         Player.CanFireWeapon().Should().BeFalse();
-        weapon.FrameState.Frame.ActionFunction.Should().BeNull();
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction.Should().BeNull();
 
         bool flashFrame = false;
         bool fireFunction = false;
 
         InventoryUtil.RunWeaponFire(World, Player, () =>
         {
-            if (!weapon.FlashState.Frame.IsNullFrame)
+            if (!InventoryUtil.FlashIsIdle(Player))
                 flashFrame = true;
-            if (weapon.FrameState.Frame.ActionFunction != null && weapon.FrameState.Frame.ActionFunction.Method.Name.Equals("A_FirePistol", StringComparison.Ordinal))
+            if (InventoryUtil.WeaponFrame(Player)?.ActionFunction?.Method.Name == "A_FirePistol")
                 fireFunction = true;
         });
 
         flashFrame.Should().BeTrue();
         fireFunction.Should().BeTrue();
         weapon.ReadyToFire.Should().BeTrue();
-        weapon.FrameState.Frame.ActionFunction.Should().NotBeNull();
-        weapon.FrameState.Frame.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction.Should().NotBeNull();
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
         Player.Inventory.Amount("Clip").Should().Be(49);
     }
 
@@ -398,9 +398,9 @@ public partial class Inventory
 
         RunWeaponUntilRefire(Player, () =>
         {
-            if (!weapon.FlashState.Frame.IsNullFrame)
+            if (!InventoryUtil.FlashIsIdle(Player))
                 flash = true;
-            if (weapon.FrameState.Frame.ActionFunction != null && weapon.FrameState.Frame.ActionFunction.Method.Name.Equals("A_FirePistol", StringComparison.Ordinal))
+            if (InventoryUtil.WeaponFrame(Player)?.ActionFunction?.Method.Name == "A_FirePistol")
                 fire = true;
         });
 
@@ -418,9 +418,9 @@ public partial class Inventory
 
         RunWeaponUntilRefire(Player, () =>
         {
-            if (!weapon.FlashState.Frame.IsNullFrame)
+            if (!InventoryUtil.FlashIsIdle(Player))
                 flash = true;
-            if (weapon.FrameState.Frame.ActionFunction != null && weapon.FrameState.Frame.ActionFunction.Method.Name.Equals("A_FirePistol", StringComparison.Ordinal))
+            if (InventoryUtil.WeaponFrame(Player)?.ActionFunction?.Method.Name == "A_FirePistol")
                 fire = true;
         });
 
@@ -433,8 +433,8 @@ public partial class Inventory
 
         Player.Refire.Should().BeFalse();
         weapon.ReadyToFire.Should().BeTrue();
-        weapon.FrameState.Frame.ActionFunction.Should().NotBeNull();
-        weapon.FrameState.Frame.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction.Should().NotBeNull();
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
     }
 
     [Fact(DisplayName = "Refire pistol until out of ammo")]
@@ -457,8 +457,8 @@ public partial class Inventory
         {
             if (Player.Refire)
                 hitRefire = true;
-            if (weapon.FrameState.Frame.ActionFunction != null && weapon.FrameState.Frame.ActionFunction.Method.Name.Equals("A_FirePistol", StringComparison.Ordinal) &&
-                weapon.FrameState.CurrentTick == 6)
+            if (InventoryUtil.WeaponFrame(Player)?.ActionFunction?.Method.Name == "A_FirePistol" &&
+                InventoryUtil.WeaponTics(Player) == 6)
                 fireCount++;
         }, preTick: () => { 
             Player.TickCommand.Add(TickCommands.Attack);
@@ -676,8 +676,8 @@ public partial class Inventory
         GameActions.TickWorld(World, () => Player.WeaponOffset.Y < 122, () => { });
         GameActions.TickWorld(World, () => Player.WeaponOffset.Y > Constants.WeaponTop, () => { });
 
-        Player.Weapon!.FrameState.Frame.ActionFunction.Should().NotBeNull();
-        Player.Weapon!.FrameState.Frame.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction.Should().NotBeNull();
+        InventoryUtil.WeaponFrame(Player)!.ActionFunction!.Method.Name.Should().Be("A_WeaponReady");
     }
 
     private Entity CreateEntity(string name, Vec3D pos)
@@ -690,24 +690,14 @@ public partial class Inventory
     private void RunWeaponUntilRefire(Player player, Action onTick, Action? preTick = null)
     {
         player.Weapon.Should().NotBeNull();
-        var weapon = Player.Weapon!;
-        GameActions.TickWorld(World, () =>
-        {
-            return weapon.FrameState.Frame.ActionFunction == null || !weapon.FrameState.Frame.ActionFunction.Method.Name.Equals("A_ReFire", StringComparison.Ordinal);
-        }, onTick, preTick: preTick);
+        GameActions.TickWorld(World,
+            () => InventoryUtil.WeaponFrame(Player)?.ActionFunction?.Method.Name != "A_ReFire", onTick, preTick: preTick);
     }
 
     private void RunWeaponUntilNotRefire(Player player, Action onTick)
     {
         player.Weapon.Should().NotBeNull();
-        var weapon = Player.Weapon!;
-        GameActions.TickWorld(World, () =>
-        {
-            if (weapon.FrameState.Frame.ActionFunction == null)
-                return false;
-            if (!weapon.FrameState.Frame.ActionFunction.Method.Name.Equals("A_ReFire", StringComparison.Ordinal))
-                return false;
-            return true;
-        }, onTick);
+        GameActions.TickWorld(World,
+            () => InventoryUtil.WeaponFrame(Player)?.ActionFunction?.Method.Name == "A_ReFire", onTick);
     }
 }

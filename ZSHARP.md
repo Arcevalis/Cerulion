@@ -51,7 +51,7 @@ ZSCRIPT lump -> lexer -> parser -> semantic binder (typed tree)
 | `class Name replaces Other` | Later definitions win, matching DECORATE. |
 | `default { ... }` | Properties, `+FLAG` / `-FLAG`, and bare flags. Values are constant folded. |
 | `states { ... }` | Labels, frames, durations (`4`, `-1`, `random(a, b)`), frame keywords (`Bright`, `Fast`, `Slow`, `NoDelay`, `CanRaise`, `Light`, `Offset`), numeric sprite names such as `0000`, and `A_*` actions. A trailing `;` is allowed after frames, branches and `goto`. |
-| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. The block runs when the frame is entered, sees `self` and `invoker` (the object that owns the state, which for an actor frame is `self`; an overlay frame in M3d passes the weapon instead), and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. |
+| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. It runs when the frame is entered and sees `self` and `invoker`, the object that owns the state (the actor itself for an actor frame), and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. The block's id is unique to the compilation unit, so a frame that runs under a different class's behavior cannot match another class's block. A weapon class has no behavior (see the gaps), so its blocks do not run. |
 | `Stop`, `Loop`, `Wait`, `Fail`, `Goto Label+offset` | As their DECORATE equivalents. `Goto Super::Label` is rewritten to the declared parent class. |
 | `const` | `const NAME = expr;`, `const TYPE NAME = expr;`, and comma separated lists. |
 | `enum` | `enum Name { A, B = 4, C }`. Members are reachable as `Name.Member` and, when unambiguous, bare `Member`. |
@@ -82,6 +82,8 @@ is available to ZScript as well.
 | an actor class | `ZEntityRef` | A handle, not a reference. See "Handles". |
 | `ThinkerIterator` | `ZThinkerIterator` | `Create("Actor")` and `Next()`, a snapshot of the thinkers at creation. |
 | `WorldEvent` | `ZWorldEvent` | The `thing` member of an event. |
+| `PlayerInfo` | `ZPlayerInfo` | The player a status bar draws for, and `FindPSprite(layer)`. |
+| `PSprite` | `ZPSprite` | One player sprite layer. A reference, so `PSprite psp = null` and `if (psp)` work. |
 | `T name[]` | `ZArray<T>` | Fixed size, built from an initializer list. |
 
 A `Color`, a `TextureID` and a `Font` are value types with no identity and no `null`: nothing a script can do
@@ -119,7 +121,9 @@ downcast, or a cast between classes that are not related, emits the check.
 | `void Destroy()` | Removes the actor and runs its `OnDestroy` hook. |
 | `void Tick()`, `void PostBeginPlay()`, `void DoEffect()`, `void OnDestroy()` | Virtual hooks the engine calls. Use `override`; `Super.Tick()` and `Super.OnDestroy()` call the engine base. |
 | `void Initialize()` | Runs field initializers. Overriding it is not supported. |
-| zero argument `A_*` actions | `A_Look`, `A_Chase`, `A_ClosetLook`, `A_ClosetChase`, `A_FaceTarget`, `A_Tracer`, `A_SargAttack`, `A_TroopAttack`, `A_SkelMissile`, `A_SkullAttack`, `A_VileChase`, `A_HealChase`, `A_SeekTracer`, `A_SpawnFly`, `A_KeenDie`, `A_LineEffect`, `A_WeaponReady`. Actions that read frame arguments are deliberately absent. |
+| zero argument `A_*` actions | `A_Look`, `A_Chase`, `A_ClosetLook`, `A_ClosetChase`, `A_FaceTarget`, `A_Tracer`, `A_SargAttack`, `A_TroopAttack`, `A_SkelMissile`, `A_SkullAttack`, `A_VileChase`, `A_HealChase`, `A_SeekTracer`, `A_SpawnFly`, `A_KeenDie`, `A_LineEffect`, `A_WeaponReady`. Actions that read frame arguments are not in this table; the psprites ones are listed under "Player sprites". |
+| `PlayerInfo player` | The player whose body this is, or an invalid handle for a non player. `player.FindPSprite(PSP_WEAPON)` is how a script reaches its sprite layers. |
+| `A_Overlay(...)` and the rest of the psprites family | See "Player sprites". |
 | `ThinkerIterator` | `ThinkerIterator.Create("Actor")`, then `Actor(it.Next())` in a loop. |
 
 ### Globals and engine values
@@ -153,6 +157,9 @@ the same name wins, so these can be shadowed.
 | `Font.CR_*` | The `Font` colour ranges, plus `Font.NUM_TEXT_COLORS`. |
 | `TexMan.Type_*` / `TexMan.TYPE_*`, `TexMan.TryAny` and the other `TexMan` flags | Texture lookup types and flags. |
 | `PSprite.WEAPON`, `PSprite.FLASH`, `PSprite.STRIFEHANDS`, `PSprite.TARGET*` | The psprite layer ids. `WEAPON` is 1 and `FLASH` is 1000. |
+| `PSP_WEAPON`, `PSP_FLASH`, `PSP_STRIFEHANDS`, `PSP_TARGET*` | The same layer ids under the names the actions use. |
+| `WOF_*` | `A_OverlayOffset` / `A_OverlayScale` flags: `KEEPX`, `KEEPY`, `ADD`, `INTERPOLATE`, `RELATIVE`, `ZEROY`. |
+| `PSPF_*` | The psprite flags `A_OverlayFlags` sets. `ADDWEAPON`, `ADDBOB` and the alpha are the ones this engine draws. |
 
 ### Vararg native calls
 
@@ -265,6 +272,72 @@ The HUD grid factors `CleanXFac`, `CleanYFac`, `CleanWidth` and `CleanHeight` ar
 factor is the reference's: one value for both axes from a 400x240 grid, at least 1 and stepped down from 4, so
 1920x1080 gives 3. `CleanWidth` and `CleanHeight` are the surface in those clean units (`width / factor`), not
 in real pixels. Outside a frame hook the factor is 1 and the widths are the 320x200 grid.
+
+### Player sprites
+
+A player's weapon, its flash and anything a mod adds are layers of one table, ordered by id. The engine's
+weapon code advances layer 1 and layer 1000 the same way it always did, so a mod that only adds an overlay
+cannot disturb a vanilla weapon.
+
+| Layer | Meaning |
+|---|---|
+| `PSP_WEAPON` (1) | The weapon sprite. Its offset is the player's weapon offset, which is what raise, lower and bob already move. |
+| `PSP_FLASH` (1000) | The weapon's flash, drawn over the weapon and at the weapon's offset. |
+| any other id | An overlay a mod created. Layers are drawn in id order, so a higher id is drawn later (on top). |
+
+| Member | Notes |
+|---|---|
+| `PSprite PlayerInfo.FindPSprite(int layer)` | The layer, or an invalid handle a script tests with `if (psp)`. |
+| `int ID`, `PlayerInfo Owner`, `Actor Caller` | Read only. A weapon is an inventory item with no entity, so `Caller` is the player. |
+| `double X`, `Y` | Read and write, in the 320x200 units the HUD draws in: 32 is the top of the weapon area and 128 the bottom. |
+| `double Alpha`, `Vector2 Scale`, `int Tics` | Read and write. `Alpha` is clamped to 0..1, and `Tics` is the frame's remaining time. `Scale` is assigned as a whole vector; a component write (`psp.Scale.X = 1`) is rejected. |
+| `Name Sprite`, `int Frame` | Read only: the sprite lump and the frame letter index the layer is on. |
+
+| Action | Notes |
+|---|---|
+| `bool A_Overlay(int layer, statelabel start, bool nooverride = false)` | Points a layer at a state label, creating it when it does not exist. False when the label is missing or `nooverride` is set and the layer already exists. `A_Overlay(layer)` with no state allocates an empty layer, so a later offset or alpha call has something to act on. The label is a string here, with the reference's `"Label+2"` offset syntax. |
+| `A_OverlayOffset(int layer = PSP_WEAPON, double wx = 0, double wy = 32, int flags = 0)` | Sets or adds the offset. `WOF_KEEPX`, `WOF_KEEPY`, `WOF_ADD` and `WOF_INTERPOLATE` are honoured; `WOF_RELATIVE` is accepted and ignored. |
+| `A_WeaponOffset(double wx = 0, double wy = 32, int flags = 0)` | `A_OverlayOffset` for layer 1. |
+| `A_OverlayAlpha(int layer, double alph)`, `A_OverlayScale(int layer, double wx = 1, double wy = 0, int flags = 0)` | Alpha and scale. A zero `wy` copies `wx` unless `WOF_ZEROY` is set. |
+| `A_OverlayFlags(int layer, int flags, bool set)` | Sets or clears `PSPF_*` bits. Layer 1 always adds the weapon bob, so clearing `PSPF_ADDBOB` on the weapon layer stores the flag but does not change the draw. |
+| `int A_ClearOverlays(int start = 0, int stop = 0, bool safety = true)` | Removes the layers in the range and returns how many went. The defaults mean everything, and `safety` keeps the weapon, its flash, the Strife hands and the targeter range. |
+
+A DECORATE weapon state can call the same actions, as in `A_Overlay(1001, "Glow")`. A frame action reads the
+arguments of the frame that triggered it, so a weapon's own arguments are used even though the entity that
+runs the frame is the player.
+
+A layer other than 1 and 1000 resolves its label against the player class first and the animated weapon
+second, so an `A_Overlay(1001, "Spawn")` in a player class is the player's `Spawn`, not the weapon's pickup
+state. The reference resolves the label against the class the call is written in and falls back to the class
+that owns the state; this engine does not track that, so a label both classes define means the player's.
+
+A layer that reaches a `Stop` frame stops drawing. A `Stop` frame with positive tics clears the layer when
+they run out, so its action does not run again; a `-1` tic frame is held and keeps drawing.
+
+An overlay always draws rotation 0 of its frame, as a first person sprite does. A state taken from an actor
+that has rotations therefore shows the front view (`PLAYA1`), and the HUD finds it through the sprite table
+instead of building a lump name, which would ask for a `PLAYA0` that does not exist.
+
+### Randomness
+
+`Random`, `FRandom`, `Random2`, `RandomPick`, `FRandomPick` and `SetRandomSeed` are the reference's
+intrinsics, including the `[Name]` suffix that picks a stream. A stream is seeded from the world seed and the
+stream's name, so asking for a new stream never shifts an existing one and two names give two sequences.
+
+| Call | Result |
+|---|---|
+| `int Random(int min, int max)`, `Random()` | An integer in the range, inclusive. No arguments means 0..255. |
+| `double FRandom(double min, double max)` | A real in the range. |
+| `int Random2(int mask = 255)` | `(rand & mask & 255) - (rand & mask & 255)`, the reference's spread helper. |
+| `int RandomPick(int a, int b, ...)`, `double FRandomPick(...)` | One of the given values, chosen with the stream. Only numbers are accepted. |
+| `void SetRandomSeed(int seed)` | Resets one stream. Without a suffix it resets the default stream, which is not the stream `Random[Loot]` draws from; write `SetRandomSeed[Loot](42)` for that. |
+| `CRandom`, `CFRandom`, `CRandom2`, `CRandomPick`, `CFRandomPick`, `CSetRandomSeed` | The same calls on a separate client side stream, so a HUD cannot move the simulation's sequence. |
+
+The streams belong to the world, not to the engine: a script's `Random` calls never move the Doom generator
+that drives monster behaviour and demo playback. The seed is a fixed constant rather than a per game time
+seed, so a demo replays a scripted mod's randomness; the trade is that a new game starts the same sequence.
+A stream name is hashed as written, so `Random[Loot]` and `Random[loot]` are two streams, as they are in the
+reference. Stream state is part of the save, so a load continues where the save was.
 
 ## Not supported
 
@@ -427,19 +500,30 @@ doomednums
 | M3a (done) | `Screen`, `Font` and `TexMan` drawing, the `DTA_*` tag subset this engine honours, `ZS0021` for a draw outside a frame hook. |
 | M3b (done) | `BaseStatusBar` with its lifecycle, `PlayerInfo`, and one scripted bar per world that can replace the native bar. |
 | M3c (done) | `RenderUnderlay` / `RenderOverlay` on an `EventHandler`, with the `RenderEvent` camera state. |
-| M3d | Psprites as a layer table with `FindPSprite`, `A_Overlay` and friends, and randomness (`random()` as an expression, `RandomPick`, `FRandom`). |
-| M3e (done) | HudLab acceptance mod, documentation, in-client verification. `M3d` is still open, so this covers M3a to M3c and is extended once psprites land. |
+| M3d (done) | Psprites as a layer table with `FindPSprite`, `PSprite` and the `A_Overlay` family, the weapon and its flash moved onto that table, and randomness (`Random`, `FRandom`, `RandomPick`, named streams). Acceptance: `psprites.zip` replaces the player class, adds an overlay, clears it, and replays a seeded stream across a save. |
+| M3e (done) | HudLab acceptance mod, documentation, in-client verification. Covers M3a to M3d. |
+| M3f | Behaviours for inventory items and weapons: a ZScript weapon gets its own script fields, functions and inline state code, and `invoker` becomes the weapon for its psprite frames. |
 | M4 | `LevelLocals`, geometry mutation through the existing sector and line APIs, `LineTrace`, menus, serializers. |
 
 ### Known gaps worth knowing
 
-- No randomness: `random()` outside a state duration, and any RNG function, is M3d. Scripts are deterministic for demos.
+- The engine names the random stream, not the mod: `random()` and `Random()` are the same call, and the default
+  stream is the one without a `[Name]` suffix. State durations written `random(a, b)` are still averaged at
+  definition load rather than rolled, because the tic count is baked into the frame; a rolled duration needs a
+  ranged tick on `EntityFrame`. There is no `-seed` or `rngseed` command, and the world seed is a fixed
+  constant so a demo replays a scripted mod's randomness.
+- A weapon class has no behaviour. `class MyWeapon : Pistol` is lowered to a weapon definition, but the engine's
+  weapon is an inventory item with no entity, so the class's fields, functions and inline state code blocks do
+  not run. Its DECORATE actions do, and `A_Overlay` works from them; a scripted player class, a status bar or
+  an event handler can also drive sprites directly. A behaviour for inventory items is the next milestone.
+- A psprite layer is identified by id. Layer 0 means the weapon layer, because the reference's "the layer the
+  running frame belongs to" needs frame state information this engine does not carry. `PSprite.CurState`,
+  `SetPSprite`, `baseScale`, rotation, pivot, the vertex offsets, translations, render styles and flip/mirror are
+  not modelled; `PSPF_FLIP`, `PSPF_MIRROR` and `PSPF_RENDERSTYLE` are stored but not drawn.
 - No array fields, `new`, `foreach` or `try` / `catch`. An array local can be read and written element by
   element (`values[i] = 1`); an out of range index faults the behavior.
 - A static function is reachable through its class name (`RadiusDebug.Enable(mo)`). A static field is only
   reached by its bare name from the class that declares it or a subclass; `Class.Field` is not bound.
-- No psprites yet: `FindPSprite`, `PSprite` and the `A_Overlay` family are M3d, so a weapon is still drawn from the
-  engine's own `AnimationWeapon` / `FlashState` pair.
 - `Screen.DrawText` scales text uniformly by the smaller of `DTA_ScaleX` and `DTA_ScaleY`; a non-uniform stretch is
   not supported. A tint multiplies the glyph, so a pre-tinted font such as Doom's `SmallFont` reads as a darker
   version of the tint rather than the tint itself; use a grayscale font when a script picks colours.
