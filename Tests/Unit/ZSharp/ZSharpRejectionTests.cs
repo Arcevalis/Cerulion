@@ -297,6 +297,21 @@ public class ZSharpRejectionTests
             string.Join(" | ", diagnostics.Diagnostics.Select(x => x.Message)));
     }
 
+    [Fact(DisplayName = "ZScript rejects a world hook override without the event argument")]
+    public void RejectsWorldLoadedWithoutEvent()
+    {
+        // The hook takes a WorldEvent. Matching it loosely would accept an override
+        // that the reference port rejects, so the arity is part of the signature.
+        ShouldReject("""
+            class ZsHandler : EventHandler
+            {
+                int loads;
+
+                override void WorldLoaded() { loads = loads + 1; }
+            }
+            """, "does not match the signature it overrides");
+    }
+
     [Fact(DisplayName = "ZScript reads a hex case value on a uint switch")]
     public void AcceptsWrappedUintCase()    {
         var diagnostics = Bind("""

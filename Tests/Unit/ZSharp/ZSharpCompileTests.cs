@@ -609,6 +609,38 @@ public class ZSharpCompileTests
         result.GeneratedSource.Should().Contain("protected override void OnWorldThingSpawned(ZWorldEvent P0)");
     }
 
+    [Fact(DisplayName = "ZSharp compiles the world load hooks with their event argument")]
+    public void CompilesWorldLoadHooks()
+    {
+        // WorldLoaded and WorldUnloaded take the event struct, like every level
+        // scoped hook except WorldTick. A mod that overrides them as the reference
+        // port declares them has to match, and the event fields have to be
+        // reachable through it.
+        ZSharpCompilationResult result = Compile("""
+            class ZsHandler : EventHandler
+            {
+                int loads;
+                int unloads;
+                bool fromSave;
+
+                override void WorldLoaded(WorldEvent e)
+                {
+                    if (e.IsSaveGame) { fromSave = true; }
+                    if (e.IsReopen) { loads = loads + 100; }
+                    loads = loads + 1;
+                }
+
+                override void WorldUnloaded(WorldEvent e) { unloads = unloads + 1; }
+            }
+            """);
+
+        result.Success.Should().BeTrue(string.Join("\n", result.Diagnostics));
+        result.GeneratedSource.Should().Contain("protected override void OnWorldLoaded(ZWorldEvent P0)");
+        result.GeneratedSource.Should().Contain("protected override void OnWorldUnloaded(ZWorldEvent P0)");
+        result.GeneratedSource.Should().Contain("P0.IsSaveGame");
+        result.GeneratedSource.Should().Contain("P0.IsReopen");
+    }
+
     [Fact(DisplayName = "ZSharp reads a field through an explicit object in a static function")]
     public void StaticFunctionReadsExplicitField()
     {

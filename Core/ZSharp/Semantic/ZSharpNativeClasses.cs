@@ -88,19 +88,29 @@ public static class ZSharpNativeClasses
         // implementation, so it cannot drift from the engine.
         ZSharpActionLibrary.AddTo(Actor);
 
-        AddEventHandlerMethod("WorldLoaded", [], ZSharpNativeMethod.None);
-        AddEventHandlerMethod("WorldUnloading", [], ZSharpNativeMethod.None);
+        // Every level-scoped hook except WorldTick takes the event struct. The
+        // names and arities follow the reference port's events.zs, so a mod that
+        // overrides them matches without adjustments.
+        List<ZSharpParameterInfo> worldEvent = [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)];
+
+        AddEventHandlerMethod("WorldLoaded", worldEvent, ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldUnloaded", worldEvent, ZSharpNativeMethod.None);
         AddEventHandlerMethod("WorldTick", [], ZSharpNativeMethod.None);
-        AddEventHandlerMethod("WorldThingSpawned", [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)],
-            ZSharpNativeMethod.None);
-        AddEventHandlerMethod("WorldThingDestroyed", [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)],
-            ZSharpNativeMethod.None);
-        AddEventHandlerMethod("WorldThingDied", [new ZSharpParameterInfo("e", WorldEvent.Type, ZSharpSpan.None)],
-            ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldThingSpawned", worldEvent, ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldThingDestroyed", worldEvent, ZSharpNativeMethod.None);
+        AddEventHandlerMethod("WorldThingDied", worldEvent, ZSharpNativeMethod.None);
 
         WorldEvent.TryAddField(new ZSharpFieldInfo("thing", WorldEvent, Actor.Type, isStatic: false,
             isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
             ZSharpNativeField.WorldEventThing, ZSharpSpan.None));
+
+        WorldEvent.TryAddField(new ZSharpFieldInfo("issavegame", WorldEvent, ZSharpTypeInfo.Bool, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.WorldEventIsSaveGame, ZSharpSpan.None));
+
+        WorldEvent.TryAddField(new ZSharpFieldInfo("isreopen", WorldEvent, ZSharpTypeInfo.Bool, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.WorldEventIsReopen, ZSharpSpan.None));
     }
 
     private static void AddEventHandlerMethod(string name, List<ZSharpParameterInfo> parameters,

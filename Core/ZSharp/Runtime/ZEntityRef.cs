@@ -162,19 +162,25 @@ public readonly struct ZEntityRef : IEquatable<ZEntityRef>
         }
     }
 
-    /// <summary>Per entity render scale. Models multiply it with their own scale.</summary>
+    /// <summary>
+    /// Per entity render scale. A script's <c>Scale</c> is two dimensional, the
+    /// way the reference engine declares it: X stretches horizontally and Y
+    /// stretches vertically. The entity itself keeps a three dimensional scale
+    /// on the world axes (Z is up), so the vertical component is exchanged here
+    /// and the unused third script component reads back as 1.
+    /// </summary>
     public ZVec3 Scale
     {
         get
         {
             Entity? entity = Resolve();
-            return entity == null ? new ZVec3(1, 1, 1) : new ZVec3(entity.Scale.X, entity.Scale.Y, entity.Scale.Z);
+            return entity == null ? new ZVec3(1, 1, 1) : new ZVec3(entity.Scale.X, entity.Scale.Z, 1);
         }
         set
         {
             Entity? entity = Resolve();
             if (entity != null)
-                entity.Scale = new Vec3D(value.X, value.Y, value.Z);
+                entity.Scale = new Vec3D(value.X, entity.Scale.Y, value.Y);
         }
     }
 

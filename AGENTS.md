@@ -18,10 +18,11 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2047 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2050 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
+| Reference | `/mnt/blue/GZDoom/UZDoom` | A reference port's C++ source tree, checked out beside this repo (read only, not part of it). It is the authority for script semantics: `wadsrc/static/zscript/` declares the native classes and their virtual signatures (`events.zs` for `EventHandler`, `WorldEvent`, `StaticEventHandler`), and `src/` has the engine side. When a ZScript construct is in doubt, read it there instead of guessing, and keep `Core/ZSharp/Semantic/ZSharpNativeClasses.cs` in step with it. |
 
 ## Build
 
@@ -30,6 +31,9 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 - `Core`/`Client` Release builds set `WarningLevel=0`; use Debug to see warnings. Nullable enabled, unsafe allowed.
 - Root path property is `$(CerulionRootDir)` (`Directory.Build.targets`); use it instead of `..\` in csproj paths.
 - RID-only defines: `LINUX`/`WINDOWS`/`MACOS` exist only with `-r <rid>`; `AOT` only with `-p:AOT=true`. A plain build defines none.
+  `Directory.Build.targets` **appends** them to `$(DefineConstants)` and is imported after the project body, so a project that
+  assigns `DefineConstants` instead of appending would silently drop `AOT` (and vice versa). Verify with
+  `dotnet msbuild Client/Client.csproj -p:Configuration=Release -p:RuntimeIdentifier=linux-x64 -p:AOT=true -getProperty:DefineConstants`.
 - Publishing goes to `Publish/<rid>_SelfContained` or `Publish/<rid>_AOT` (gitignored):
 
 ```sh
@@ -39,8 +43,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 ```
 
 - Native deps are declared in `Client/Client.csproj` (`DirectPInvoke`, `LinkerArg`). Add a new P/Invoke there too or AOT linking breaks.
-- Linux packaging scripts consume the AOT publish: `Scripts/buildAndPackageAppImage.sh` → `Cerulion.AppImage`;
-  `Scripts/buildAndPackageDeb.sh <version>` → `Cerulion-<version>.deb`. `Justfile` wraps build + installs.
+- Linux packaging scripts consume the self-contained publish, because the AOT publish cannot run ZScript:
+  `Scripts/buildAndPackageAppImage.sh` → `Cerulion.AppImage`; `Scripts/buildAndPackageDeb.sh <version>` →
+  `Cerulion-<version>.deb`. `Scripts/buildAndPrepareAppDir.sh` takes `PUBLISH_PROFILE=AOT` for the smaller artifact.
+  `Justfile` wraps build (`build` self-contained, `build-aot` AOT) and the installs.
 - If Core fails on missing `HelionACS`/`ThreadHandle`, the restore is stale: `dotnet restore`.
 
 ## Verify
@@ -48,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2047 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2050 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld}.zip`. |
@@ -120,10 +126,13 @@ public class MyTests
 - ZScript support and its limits are documented in `ZSHARP.md`; diagnostics there are part of the mod-facing contract.
 - `Core/ZSharp` is the frontend plus runtime and stays compiler agnostic. Roslyn appears only in `Compiler/`, behind
   `IZSharpCompilerBackend`; importing a Roslyn type into `Core` breaks both the seam and the AOT story.
-- **Edit files with the `edit` tool, not with `python -c`, `sed -i` or `perl -pi`.** Scripted in place rewrites bypass the
-  diff a reviewer sees and have already damaged this repo twice: a Perl placeholder collision collapsed markers in 1,554
-  files, and a Python paren scan appended C# after the end of a file. Use `write` only when replacing a whole file on
-  purpose, and read the file back after any bulk change.
+- **Edit files with the `edit` tool. Never with Python, `sed -i` or `perl -pi`.** No exceptions, not even for a quick
+  one line fix, a "mechanical" rename, or a string replacement you have already done by hand: run one `edit` per change
+  instead. Scripted in place rewrites bypass the diff a reviewer sees and have already damaged this repo twice: a Perl
+  placeholder collision collapsed markers in 1,554 files, and a Python paren scan appended C# after the end of a file.
+  A `python3 -c` that only *reads* files or inspects data (`struct.unpack`, image pixel counts, parsing an MD3) is fine;
+  anything that writes a tracked file is not. Use `write` only when replacing a whole file on purpose, and read the file
+  back after any bulk change.
 - **Never commit.** Do not run `git commit`, `git tag` or `git push`; leave the changes in the working tree. Writing the
   commit message is fine and expected: propose it in the response (or in a `COMMIT_MESSAGE.md` snippet) so the user can
   review and commit. Staging is also the user's call unless they ask for it.
@@ -137,7 +146,13 @@ public class MyTests
   block stay together. A class that fails to type check keeps its actor definition but gets no behavior.
 - **AOT and ZScript.** A NativeAOT publish cannot generate code, so `Client` does not reference `Compiler/` there and
   installs no backend. ZScript declarations keep loading; executable script code reports `ZS0018` and does not run. Trimmed
-  (non-AOT) publishes root the `Core` assembly, because script code calls its members by name at run time.
+  (non-AOT) publishes root the `Core` assembly, because script code calls its members by name at run time. A trimmed single
+  file publish also drops framework facades nothing links against (`netstandard` among them), so
+  `MetadataReferenceProvider` resolves references from the assemblies already loaded and treats a missing facade as normal:
+  it may only fail when no framework assembly at all can be read.
+- **The AppImage and the DEB are self-contained, not AOT**, because a packaged build has to run ZScript. An AOT artifact still
+  exists for size and startup (CI zips one, `just build-aot` makes one) and loads ZScript declarations only; a user who runs a
+  scripted mod on it gets one `ZS0018` warning and no behaviour.
 - **Script behaviors are per entity and per world.** One `ZBehavior` is created after the entity is linked and registered,
   ticks from `Entity.Tick` after the frame state machine, and is dropped in `Entity.Dispose`. A save load recreates it without
   replaying `PostBeginPlay`, and does so after every restored entity is linked and registered. For a map-placed actor the
@@ -169,6 +184,23 @@ public class MyTests
 - **Models are MODELDEF plus MD3.** `EntityDefinition.Model` is attached during composition; `ModelRenderer` queues an entity
   whose current frame maps to a `FrameIndex`, multiplies the MODELDEF scale by the entity's `Scale`, and draws after sprites.
   `MODELDEF` supports `#include`, expanded in `DefinitionEntries.ParseModelDef`. An MD3 vertex layout is detected, not assumed.
+  An MD3 surface names its texture by archive path, so `ModelRenderer.LoadTexture` resolves it with
+  `ImageRetriever.GetByFullPath`, not by texture or sprite name, and `CreateTexture` uploads it as a one layer texture array,
+  so the shader samples `sampler2DArray` at layer 0 exactly like a sprite. The suite cannot render, so any change here has to
+  be checked in-client against a MODELDEF mod (RadiusDebug is the one in `Tests/Resources`).
+- **The model pass has to match three global conventions or it silently draws nothing.** Its depth test must follow reversed
+  Z (`ShaderVars.ReversedZ` → `DepthFunc(Greater)`, otherwise nearer fragments lose and models only show through walls). `MD3`
+  triangles are wound clockwise as seen from the outside, so the pass declares `FrontFace(Cw)` with `CullFace(Back)`; a camera
+  inside a model (RadiusDebug puts a box round the player) then costs nothing instead of filling the screen. And its queue
+  belongs to the world traversal: `EntityRenderer.Clear` drops it once per tick and `RenderOpaque` must not clear it, or every
+  intermediate frame draws no models and they flicker at the 35 Hz tick rate.
+- **A script's `Scale` is two dimensional** (`vector2` in the reference): X stretches horizontally, Y vertically. `Entity.Scale`
+  keeps world axes with Z up, so `ZEntityRef.Scale` exchanges Y and Z and `ModelRenderer` uses the horizontal component for both
+  model axes that lie in the floor plane.
+- **Bind a buffer before uploading it.** `BufferObject.Upload()` calls `glBufferData`, which writes into the buffer that is
+  bound at that moment. Uploading unbound silently fills whatever was bound last and leaves this buffer without storage; the
+  VAO built from it then points its attributes at nothing, and the driver reads vertices from address 0 and segfaults (that
+  is exactly how `ModelRenderer` crashed). `ArrayBufferObject.PerformUpload` now asserts the buffer is bound.
 - **Cvars are per archive collection.** `CVARINFO` declarations become `CVar` values in `ArchiveCollection.CVars`; engine
   values such as `compat_nopassover` are computed providers. Scripts read and write them through `ZNative.CVar*`, which falls
   back to a default when the name is absent.

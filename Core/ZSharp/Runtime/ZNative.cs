@@ -115,7 +115,9 @@ public static class ZNative
     /// <summary>
     /// Writes one component of the entity scale. ZScript allows
     /// <c>Scale.X = v</c>, and the vector is a value type, so the component has
-    /// to be written back through the mid level actor accessor.
+    /// to be written back through the mid level actor accessor. Axis 0 is the
+    /// horizontal scale and axis 1 the vertical one; axis 2 has no meaning
+    /// because the script scale is two dimensional.
     /// </summary>
     public static double SetScaleComponent(ZEntityRef self, int axis, double value)
     {

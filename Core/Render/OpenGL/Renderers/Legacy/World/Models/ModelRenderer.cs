@@ -5,6 +5,7 @@ using Cerulion.Geometry.Vectors;
 using Cerulion.Graphics;
 using Cerulion.Render.OpenGL.Buffer.Array.Vertex;
 using Cerulion.Render.OpenGL.Renderers.Legacy.World.Entities;
+using Cerulion.Render.OpenGL.Renderers.Legacy.World.Shader;
 using Cerulion.Render.OpenGL.Shader;
 using Cerulion.Render.OpenGL.Shared;
 using Cerulion.Render.OpenGL.Texture.Legacy;
@@ -89,7 +90,11 @@ public sealed class ModelRenderer : IDisposable
         return true;
     }
 
-    /// <summary>Draws everything queued since the last flush.</summary>
+    /// <summary>
+    /// Draws the queued models. The queue is kept until the next world traversal
+    /// replaces it, so a frame that lands between two ticks still draws the models
+    /// of the last tick instead of blinking them off.
+    /// </summary>
     public void RenderOpaque(RenderInfo renderInfo)
     {
         if (m_opaque.Count == 0 && m_translucent.Count == 0)
@@ -99,36 +104,126 @@ public sealed class ModelRenderer : IDisposable
         shader.Bind();
         shader.Texture(TextureUnit.Texture0);
 
-        GL.Enable(EnableCap.DepthTest);
-        GL.DepthMask(true);
-        GL.DepthFunc(DepthFunction.Lequal);
-        GL.Disable(EnableCap.Blend);
-        GL.Disable(EnableCap.CullFace);
-        GL.ActiveTexture(TextureUnit.Texture0);
+        // The world runs with reversed Z when clip control is available: the
+        // projection writes near = 1, so a nearer fragment has a larger depth and
+        // the test has to be Greater, exactly like the engine's own passes (and Less
+        // when reversed Z is off). Testing with Less here kept the fragments of
+        // models behind walls and dropped the ones in front of them.
+        //
+        // Everything this pass changes is restored afterwards. The passes that follow
+        // (the transparent entity pass, the screen flashes and the HUD) set up none of
+        // it themselves: the renderer enables depth, culling and blending once and
+        // expects them to still be on. Leaving blending off drew an opaque black box
+        // behind every transparent sprite, the first person weapon among them, and
+        // leaving the blend function swapped made the hurt and pickup flashes blend as
+        // if they were translucent instead of additive.
+        ModelGlState state = ModelGlState.Capture();
 
-        mat4 baseMvp = renderInfo.Uniforms.Mvp;
-        float tickFraction = renderInfo.TickFraction;
-
-        foreach (ModelDraw draw in m_opaque)
-            Draw(draw, baseMvp, tickFraction);
-
-        if (m_translucent.Count > 0)
+        try
         {
-            GL.Enable(EnableCap.Blend);
-            GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-            GL.DepthMask(false);
+            GL.Enable(EnableCap.DepthTest);
+            GL.DepthMask(true);
+            GL.DepthFunc(ShaderVars.ReversedZ ? DepthFunction.Greater : DepthFunction.Less);
+            GL.Disable(EnableCap.Blend);
+            // A model is closed geometry, so its back faces are always hidden. Culling
+            // them is also what stops a camera that sits inside one (RadiusDebug puts a
+            // box around every actor, the player included) from drawing the inside of
+            // the box across the screen. MD3 triangles are wound clockwise as seen from
+            // the outside, which is why clockwise is declared as the front face.
+            GL.Enable(EnableCap.CullFace);
+            GL.FrontFace(FrontFaceDirection.Cw);
+            GL.CullFace(TriangleFace.Back);
+            GL.ActiveTexture(TextureUnit.Texture0);
 
-            foreach (ModelDraw draw in m_translucent)
+            mat4 baseMvp = renderInfo.Uniforms.Mvp;
+            float tickFraction = renderInfo.TickFraction;
+
+            foreach (ModelDraw draw in m_opaque)
                 Draw(draw, baseMvp, tickFraction);
+
+            if (m_translucent.Count > 0)
+            {
+                GL.Enable(EnableCap.Blend);
+                GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+                GL.DepthMask(false);
+
+                foreach (ModelDraw draw in m_translucent)
+                    Draw(draw, baseMvp, tickFraction);
+            }
+        }
+        finally
+        {
+            // Always, including when a draw throws: this state belongs to the passes
+            // that come after (transparent entities, flashes, HUD), and none of them
+            // set it up themselves.
+            state.Restore();
+            shader.Unbind();
+        }
+    }
+
+    /// <summary>
+    /// The fixed function state the model pass touches, saved so the pass can put
+    /// the pipeline back as it found it. Everything here is global state that later
+    /// passes assume they inherited from the renderer setup.
+    /// </summary>
+    private readonly struct ModelGlState
+    {
+        private readonly bool m_depthTest;
+        private readonly bool m_depthMask;
+        private readonly bool m_cull;
+        private readonly DepthFunction m_depthFunc;
+        private readonly FrontFaceDirection m_frontFace;
+        private readonly TriangleFace m_cullMode;
+        private readonly TextureUnit m_activeTexture;
+
+        private ModelGlState(bool depthTest, bool depthMask, bool cull, DepthFunction depthFunc,
+            FrontFaceDirection frontFace, TriangleFace cullMode, TextureUnit activeTexture)
+        {
+            m_depthTest = depthTest;
+            m_depthMask = depthMask;
+            m_cull = cull;
+            m_depthFunc = depthFunc;
+            m_frontFace = frontFace;
+            m_cullMode = cullMode;
+            m_activeTexture = activeTexture;
         }
 
-        GL.DepthMask(true);
-        GL.Disable(EnableCap.Blend);
-        GL.DepthFunc(DepthFunction.Less);
+        public static ModelGlState Capture()
+        {
+            return new ModelGlState(
+                GL.IsEnabled(EnableCap.DepthTest),
+                GL.GetBoolean(GetPName.DepthWritemask),
+                GL.IsEnabled(EnableCap.CullFace),
+                (DepthFunction)GL.GetInteger(GetPName.DepthFunc),
+                (FrontFaceDirection)GL.GetInteger(GetPName.FrontFace),
+                (TriangleFace)GL.GetInteger(GetPName.CullFaceMode),
+                (TextureUnit)GL.GetInteger(GetPName.ActiveTexture));
+        }
 
-        shader.Unbind();
-        m_opaque.Clear();
-        m_translucent.Clear();
+        public void Restore()
+        {
+            GL.DepthFunc(m_depthFunc);
+            GL.DepthMask(m_depthMask);
+            GL.FrontFace(m_frontFace);
+            GL.CullFace(m_cullMode);
+            GL.ActiveTexture(m_activeTexture);
+            SetEnabled(EnableCap.DepthTest, m_depthTest);
+            SetEnabled(EnableCap.CullFace, m_cull);
+            // Blending goes back to the renderer's setup rather than to its captured
+            // value: the opaque sprite pass that runs before this one switches it off,
+            // and the screen flashes and the HUD leave their own blend function
+            // behind, which would otherwise leak into the next frame's sprites.
+            GL.Enable(EnableCap.Blend);
+            GL.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+        }
+    }
+
+    private static void SetEnabled(EnableCap cap, bool enabled)
+    {
+        if (enabled)
+            GL.Enable(cap);
+        else
+            GL.Disable(cap);
     }
 
     public void Clear()
@@ -145,7 +240,12 @@ public sealed class ModelRenderer : IDisposable
 
         Entity entity = draw.Entity;
         Vec3D position = entity.PrevPosition + ((entity.Position - entity.PrevPosition) * tickFraction);
-        Vec3D scale = new(draw.Definition.Scale.X * entity.Scale.X, draw.Definition.Scale.Y * entity.Scale.Y,
+
+        // A script's Scale is two dimensional like the reference engine's: X is the
+        // horizontal stretch and Y the vertical one, which Entity keeps on its Z
+        // axis. Both model axes that lie in the floor plane take the horizontal
+        // scale, the way a model treats the actor's 2D sprite scale.
+        Vec3D scale = new(draw.Definition.Scale.X * entity.Scale.X, draw.Definition.Scale.Y * entity.Scale.X,
             draw.Definition.Scale.Z * entity.Scale.Z);
 
         mat4 model = CreateTransform(position, entity.AngleRadians, scale, draw.Definition.AngleOffset,
@@ -237,7 +337,9 @@ public sealed class ModelRenderer : IDisposable
         if (string.IsNullOrEmpty(path))
             return m_textureManager.NullTexture;
 
-        Image? image = m_archiveCollection.ImageRetriever.Get(path, ResourceNamespace.Global);
+        // An MD3 surface names its texture by archive path ("models/.../x.png"), so
+        // it is looked up by path rather than as a texture or sprite name.
+        Image? image = m_archiveCollection.ImageRetriever.GetByFullPath(path, ResourceNamespace.Undefined);
         if (image == null)
         {
             NLog.LogManager.GetCurrentClassLogger()
@@ -245,7 +347,7 @@ public sealed class ModelRenderer : IDisposable
             return m_textureManager.NullTexture;
         }
 
-        return m_textureManager.CreateTexture(image, path, ResourceNamespace.Global);
+        return m_textureManager.CreateTexture(image, path, ResourceNamespace.Undefined);
     }
 
     private void Dispose(bool disposing)
@@ -351,7 +453,15 @@ public sealed class ModelRenderer : IDisposable
                 });
             }
 
+            // The upload goes through glBufferData on the buffer that is bound
+            // right now, and the pipeline is what would bind this one. Uploading
+            // unbound sent the data to whatever buffer was last bound and left this
+            // one without storage, so the VAO pointed its attributes at a buffer
+            // that never existed and the driver read vertices from address 0.
+            buffer.Bind();
             buffer.Upload();
+            buffer.Unbind();
+
             return new VertexPipeline<ModelVertex>(m_program, buffer, $"Model VAO {m_surface.Name} {frame}");
         }
 

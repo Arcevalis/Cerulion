@@ -110,6 +110,13 @@ printgame                       | Prints the current game/WAD name
 3. We recommend the AOT version.  On our M1 Air test device, we found the music subsystem slow to start in non-AOT builds.  Additionally, per (2), our AOT builds are statically linked single files and thus you'll only need to bypass security for the single executable, not for the executable and five or so loose `.dylib` files.
 4. Overall, our ability to test on this platform is severely constrained compared to Windows and Linux.
 
+# ZScript mods
+
+Cerulion runs a mod's ZScript by compiling it when the mod loads, which needs a runtime that can generate code at run time.
+`_AOT` builds cannot: they load a mod's ZScript classes as definitions only and log one `ZS0018` warning explaining that
+script execution is unavailable. If a mod's behaviour comes from its script, use a build without `_AOT` in the name. The
+`Cerulion-<version>.AppImage` and `.deb` packages are built without AOT for this reason.
+
 # Contact Us
 
 If you encounter issues using Cerulion and would like to report bugs you've encountered, you can:

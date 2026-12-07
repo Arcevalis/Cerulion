@@ -463,8 +463,8 @@ public sealed class CSharpCodeGenerator
         if (name.Equals("WorldLoaded", StringComparison.OrdinalIgnoreCase))
             return "OnWorldLoaded";
 
-        if (name.Equals("WorldUnloading", StringComparison.OrdinalIgnoreCase))
-            return "OnWorldUnloading";
+        if (name.Equals("WorldUnloaded", StringComparison.OrdinalIgnoreCase))
+            return "OnWorldUnloaded";
 
         if (name.Equals("WorldTick", StringComparison.OrdinalIgnoreCase))
             return "OnWorldTick";
@@ -960,6 +960,9 @@ public sealed class CSharpCodeGenerator
         ZSharpNativeField.Dropped => "Dropped",
         ZSharpNativeField.Special => "Special",
         ZSharpNativeField.IsMonster => "IsMonster",
+        ZSharpNativeField.WorldEventThing => "Thing",
+        ZSharpNativeField.WorldEventIsSaveGame => "IsSaveGame",
+        ZSharpNativeField.WorldEventIsReopen => "IsReopen",
         _ => "Health"
     };
 
@@ -988,9 +991,6 @@ public sealed class CSharpCodeGenerator
 
     private string FieldAccess(ZSharpBoundFieldAccess field)
     {
-        if (field.Field.Native == ZSharpNativeField.WorldEventThing)
-            return $"{FieldTarget(field)}.Thing";
-
         if (field.Field.Native != ZSharpNativeField.None)
             return $"{FieldTarget(field)}.{NativeMemberName(field.Field.Native)}";
 

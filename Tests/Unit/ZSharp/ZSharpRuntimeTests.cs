@@ -322,9 +322,51 @@ public class ZSharpRuntimeTests
         restored.IsFaulted.Should().BeFalse();
     }
 
-    [Fact(DisplayName = "ZSharp faults a behavior that reads past the end of an array")]
-    public void ArrayIndexOutOfRangeFaults()
+    [Fact(DisplayName = "ZSharp gives the world hooks their event")]
+    public void WorldHooksReceiveTheEvent()
     {
+        var (tree, diagnostics) = Bind("""
+            class ZsHandler : EventHandler
+            {
+                int loads;
+                int saves;
+                int unloads;
+
+                override void WorldLoaded(WorldEvent e)
+                {
+                    loads = loads + 1;
+                    if (e.IsSaveGame) { saves = saves + 1; }
+                }
+
+                override void WorldUnloaded(WorldEvent e) { unloads = unloads + 1; }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        List<ZEventHandler> handlers = runtime.CreateEventHandlers();
+        handlers.Should().HaveCount(1);
+
+        ZEventHandler handler = handlers[0];
+        handler.Initialize();
+
+        handler.WorldLoaded(new ZWorldEvent());
+        handler.WorldLoaded(new ZWorldEvent { IsSaveGame = true });
+        handler.WorldUnloaded(new ZWorldEvent());
+
+        // Two loads, one of them from a save, and one unload. The handler is the
+        // only class in the unit, so its fields are the F0_ ones in order.
+        int Field(string name) => (int)handler.GetType()
+            .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
+            .GetValue(handler)!;
+
+        Field("F0_0").Should().Be(2);
+        Field("F0_1").Should().Be(1);
+        Field("F0_2").Should().Be(1);
+        handler.IsFaulted.Should().BeFalse();
+    }
+
+    [Fact(DisplayName = "ZSharp faults a behavior that reads past the end of an array")]
+    public void ArrayIndexOutOfRangeFaults()    {
         var (tree, diagnostics) = Bind("""
             class ZsIndexer : Actor
             {

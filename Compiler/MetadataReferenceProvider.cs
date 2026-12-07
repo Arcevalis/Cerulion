@@ -20,6 +20,11 @@ namespace Cerulion.ZSharp.Compiler;
 /// </remarks>
 internal static class MetadataReferenceProvider
 {
+    /// <summary>
+    /// Assemblies a script compilation references by name. The engine assembly is
+    /// not in this list because it is the one reference the compilation cannot do
+    /// without and it is always loaded.
+    /// </summary>
     private static readonly string[] FrameworkAssemblies =
     [
         "System.Private.CoreLib",
@@ -47,14 +52,35 @@ internal static class MetadataReferenceProvider
         List<MetadataReference> references = [];
         List<string> failures = [];
 
-        foreach (string name in EnumerateNames())
+        // The generated code calls the engine's runtime types by name, so this is
+        // the reference the compilation cannot survive without.
+        PortableExecutableReference? engine = TryCreate(typeof(Runtime.ZBehavior).Assembly, failures);
+        if (engine == null)
         {
-            PortableExecutableReference? reference = TryCreate(name, failures);
-            if (reference != null)
-                references.Add(reference);
+            throw new ZSharpCompilerException(
+                $"Cannot create metadata references for the script compilation: {string.Join("; ", failures)}");
         }
 
-        if (failures.Count > 0)
+        references.Add(engine);
+
+        int frameworkReferences = 0;
+        foreach (string name in FrameworkAssemblies)
+        {
+            PortableExecutableReference? reference = TryCreate(name, failures);
+            if (reference == null)
+                continue;
+
+            references.Add(reference);
+            frameworkReferences++;
+        }
+
+        // A trimmed single file publish drops framework facades that nothing links
+        // against, `netstandard` among them, so their absence is not an error: every
+        // type the generated code names also lives in the core library, which is
+        // always present. Only a run where no framework assembly at all could be
+        // read is reported, because then the compiler has no base types to work
+        // with and every script would fail with a confusing C# error instead.
+        if (frameworkReferences == 0)
         {
             throw new ZSharpCompilerException(
                 $"Cannot create metadata references for the script compilation: {string.Join("; ", failures)}");
@@ -63,29 +89,41 @@ internal static class MetadataReferenceProvider
         return references;
     }
 
-    private static IEnumerable<string> EnumerateNames()
+    private static PortableExecutableReference? TryCreate(string name, List<string> failures)
     {
-        foreach (string name in FrameworkAssemblies)
-            yield return name;
-
-        // The runtime bridge lives in the engine assembly, which the generated
-        // code references by name.
-        yield return typeof(Runtime.ZBehavior).Assembly.GetName().Name ?? "Cerulion";
-    }
-
-    private static unsafe PortableExecutableReference? TryCreate(string name, List<string> failures)
-    {
-        Assembly assembly;
+        // A name that is already loaded is the common case and cannot fail. Asking
+        // the load context first also keeps a publish that trimmed the assembly from
+        // being treated as broken.
+        Assembly? loaded = FindLoaded(name);
+        if (loaded != null)
+            return TryCreate(loaded, failures);
 
         try
         {
-            assembly = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName(name));
+            Assembly assembly = AssemblyLoadContext.Default.LoadFromAssemblyName(new AssemblyName(name));
+            return TryCreate(assembly, failures);
         }
         catch (Exception e)
         {
             failures.Add($"'{name}' cannot be loaded ({e.GetType().Name})");
             return null;
         }
+    }
+
+    private static Assembly? FindLoaded(string name)
+    {
+        foreach (Assembly assembly in AssemblyLoadContext.Default.Assemblies)
+        {
+            if (string.Equals(assembly.GetName().Name, name, StringComparison.OrdinalIgnoreCase))
+                return assembly;
+        }
+
+        return null;
+    }
+
+    private static unsafe PortableExecutableReference? TryCreate(Assembly assembly, List<string> failures)
+    {
+        string? name = assembly.GetName().Name;
 
         if (System.Reflection.Metadata.AssemblyExtensions.TryGetRawMetadata(assembly, out byte* metadata,
                 out int length))
@@ -94,7 +132,7 @@ internal static class MetadataReferenceProvider
             // otherwise Roslyn treats it as a netmodule and refuses it (CS1542).
             ModuleMetadata module = ModuleMetadata.CreateFromMetadata((IntPtr)metadata, length);
             AssemblyMetadata assemblyMetadata = AssemblyMetadata.Create(module);
-            return assemblyMetadata.GetReference(null, default, false, null, name);
+            return assemblyMetadata.GetReference(null, default, false, null, name ?? string.Empty);
         }
 
         string location = assembly.Location;

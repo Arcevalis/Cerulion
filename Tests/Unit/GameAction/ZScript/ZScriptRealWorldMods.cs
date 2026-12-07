@@ -107,10 +107,11 @@ public class ZScriptRealWorldMods
 
         // RadiusDebug.Tick scales the model from the attached actor's radius and
         // height, which only works if DoEffect attached it through the cross object
-        // script field write.
+        // script field write. A script's Scale is two dimensional, so its X is the
+        // horizontal stretch and its Y is the vertical one, which Entity keeps on Z.
         Entity player = world.Player;
         cube!.Scale.X.Should().BeApproximately(player.Radius * 2, 0.001);
-        cube.Scale.Y.Should().BeApproximately(player.Height * 1.2, 0.001);
+        cube.Scale.Z.Should().BeApproximately(player.Height * 1.2, 0.001);
 
         // A_SetSize copied the attached actor's size and SetOrigin moved the cube
         // onto it.

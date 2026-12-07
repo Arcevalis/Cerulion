@@ -64,7 +64,7 @@ is available to ZScript as well.
 | `int`, `uint`, `float`, `double`, `bool` | same | |
 | `string` | `string` | |
 | `name` | `string` | Compared case insensitively. |
-| `Vector3` | `ZVec3` | A plain value type; scripts cannot reach engine memory through it. `X`, `Y`, `Z`, `Length` and `LengthSquared` are readable. `Scale.X`, `Scale.Y` and `Scale.Z` are also writable. |
+| `Vector3` | `ZVec3` | A plain value type; scripts cannot reach engine memory through it. `X`, `Y`, `Z`, `Length` and `LengthSquared` are readable. The components of `Scale` are also writable. |
 | an actor class | `ZEntityRef` | A handle, not a reference. See "Handles". |
 | `ThinkerIterator` | `ZThinkerIterator` | `Create("Actor")` and `Next()`, a snapshot of the thinkers at creation. |
 | `WorldEvent` | `ZWorldEvent` | The `thing` member of an event. |
@@ -84,7 +84,7 @@ cast.
 | `Vector3 vel` | Read and write. `vel.X`, `vel.Length` and the other members are readable. |
 | `Actor target`, `Actor owner` | Read and write. Assigning `null` clears. |
 | `double radius`, `double height` | Read and write. |
-| `Vector3 scale` | Read and write; `Scale.X = double(radius) * 2` works. |
+| `Vector3 scale` | Read and write; `Scale.X = double(radius) * 2` works. The reference declares `scale` as a `vector2`: `X` is the horizontal stretch and `Y` the vertical one. `Entity` keeps a scale per world axis, so `Y` is exchanged with `Z` at the boundary and a script's `Scale.Z` reads back as 1 and writes nothing. |
 | `double floorz`, `double ceilingz` | Read only. |
 | `bool bSolid`, `bShootable`, `bInvisible`, `bDropped`, `bSpecial`, `bIsMonster` | Read and write. |
 | `bool IsDead()` | `health <= 0`. |
@@ -105,7 +105,7 @@ cast.
 |---|---|
 | `CVARINFO` names | `server int radiusdebugmode = 0;` declares a cvar a script can read and write as a global. `compat_nopassover` is always declared and reads the compatibility setting. |
 | `Level.pixelstretch` | `1.2`, the Doom pixel aspect. |
-| `Level.totaltime`, `Level.time` | Tics, from the game clock and the map clock, as in UZDoom. Divide by 35 for seconds. |
+| `Level.totaltime`, `Level.time` | Tics, from the game clock and the map clock. Divide by 35 for seconds. |
 | `Level.mapname` | The current map name. |
 | `Console.Printf(format, ...)` | A `printf` subset (`%s`, `%d`, `%f`, `%x`) with `\c[NAME]` colour codes. The line goes to the console. |
 
@@ -116,9 +116,13 @@ the engine calls these hooks:
 
 | Hook | When |
 |---|---|
-| `WorldLoaded()`, `WorldUnloading()` | After the world is populated and before it is disposed. |
+| `WorldLoaded(WorldEvent e)`, `WorldUnloaded(WorldEvent e)` | After the world is populated and before it is disposed. `e.IsSaveGame` is true when the world was rebuilt from a serialized model (a save game or a state preserving map restart), which is the usual guard against redoing setup the restored world already has. |
 | `WorldTick()` | Once per tic, after entity ticking. |
 | `WorldThingSpawned(WorldEvent e)`, `WorldThingDestroyed(WorldEvent e)`, `WorldThingDied(WorldEvent e)` | When an entity is created, destroyed or killed. `e.Thing` is the handle. |
+
+The names and signatures follow the reference port's `events.zs`, so an override is written exactly as a mod
+already writes it. `WorldEvent` exposes `Thing`, `IsSaveGame` and `IsReopen`; `IsReopen` is always false
+because this engine has no hubs, and the damage fields are not modelled.
 
 `WorldLoaded`, `WorldTick` and the entity events are available; a handler has no `self` and cannot use actor
 instance members. `AddEventHandlers` in `ZMAPINFO` is not read yet: every `EventHandler` class in the unit is
@@ -304,7 +308,8 @@ doomednums
   object; only `self` and `Super` may run one.
 - A class cast (`RadiusDebug(wrong)`) is checked when the cast is used, not when it is written, so a wrong
   handle faults at the next member access instead of yielding null.
-- `WorldThingDied` carries the thing handle only: there is no damage or damage type on `WorldEvent` yet.
+- `WorldEvent` carries `Thing`, `IsSaveGame` and `IsReopen`. The damage fields a `WorldThingDied` or
+  `WorldThingDamaged` handler would read are not modelled.
 - Models are drawn without interpolation between MD3 tags, without skin files, and without per surface
   translation or the `FrameIndex ... frame2` interpolation actually blending.
 

@@ -29,7 +29,13 @@ public enum ZSharpNativeField
     IsMonster,
 
     /// <summary>The <c>Thing</c> of a <c>WorldEvent</c>, which is not an entity field.</summary>
-    WorldEventThing
+    WorldEventThing,
+
+    /// <summary>True when the world was loaded from a save, for <c>WorldLoaded</c>.</summary>
+    WorldEventIsSaveGame,
+
+    /// <summary>True when a hub level is re-entered. Always false in this engine.</summary>
+    WorldEventIsReopen
 }
 
 /// <summary>

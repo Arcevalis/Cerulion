@@ -8,8 +8,19 @@ namespace Cerulion.ZSharp.Runtime;
 /// </summary>
 public sealed class ZWorldEvent
 {
-    /// <summary>The entity the event is about.</summary>
+    /// <summary>The entity the event is about, or an invalid handle when it has none.</summary>
     public ZEntityRef Thing;
+
+    /// <summary>
+    /// True when the world was rebuilt from a serialized model rather than loaded
+    /// fresh, for <c>WorldLoaded</c>. That covers a save game and a state
+    /// preserving map restart, which are the two cases a handler wants to skip its
+    /// setup for.
+    /// </summary>
+    public bool IsSaveGame;
+
+    /// <summary>True when a hub level is re-entered. This engine has no hubs, so it is always false.</summary>
+    public bool IsReopen;
 }
 
 /// <summary>
@@ -35,7 +46,7 @@ public abstract class ZEventHandler : ZScriptHost
         }
     }
 
-    public void WorldLoaded()
+    public void WorldLoaded(ZWorldEvent e)
     {
         if (IsFaulted)
             return;
@@ -43,15 +54,15 @@ public abstract class ZEventHandler : ZScriptHost
         BeginStep();
         try
         {
-            OnWorldLoaded();
+            OnWorldLoaded(e);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            Fault(e);
+            Fault(exception);
         }
     }
 
-    public void WorldUnloading()
+    public void WorldUnloaded(ZWorldEvent e)
     {
         if (IsFaulted)
             return;
@@ -59,11 +70,11 @@ public abstract class ZEventHandler : ZScriptHost
         BeginStep();
         try
         {
-            OnWorldUnloading();
+            OnWorldUnloaded(e);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            Fault(e);
+            Fault(exception);
         }
     }
 
@@ -135,11 +146,11 @@ public abstract class ZEventHandler : ZScriptHost
     {
     }
 
-    protected virtual void OnWorldLoaded()
+    protected virtual void OnWorldLoaded(ZWorldEvent e)
     {
     }
 
-    protected virtual void OnWorldUnloading()
+    protected virtual void OnWorldUnloaded(ZWorldEvent e)
     {
     }
 

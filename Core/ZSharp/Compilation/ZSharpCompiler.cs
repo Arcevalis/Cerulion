@@ -110,6 +110,11 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
     /// and script execution is absent from AOT publishes, which cannot generate
     /// code at all.
     /// </remarks>
+    // The pragma covers the compile time AOT analyzer; the attribute covers the
+    // trim analysis that runs after the assembly is built, which pragmas cannot
+    // silence. Rooting the engine assembly is what makes the loaded code safe.
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026",
+        Justification = "Script assemblies are loaded from memory and their types resolved by name. A trimmed publish roots the engine assembly; an AOT publish never reaches this method because it installs no compiler backend.")]
 #pragma warning disable IL2026
     private static ZSharpRuntime? TryLoad(ZSharpBoundTree tree, byte[] assemblyBytes)
     {

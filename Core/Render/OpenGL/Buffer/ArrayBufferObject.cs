@@ -23,13 +23,32 @@ public abstract class ArrayBufferObject<T> : BufferObject<T> where T : struct
 
     protected override void PerformUpload()
     {
+        AssertBound();
         m_initialized = true;
         m_uploadedSize = BytesPerElement * Data.Length;
         GL.BufferData(Target, m_uploadedSize, Data.Data, Hint);
     }
 
+    /// <summary>
+    /// An upload writes into the buffer that is bound at that moment, so uploading
+    /// an unbound buffer silently fills a different one and leaves this one without
+    /// storage. The VAO built from it then points its attributes at nothing, which
+    /// a driver either draws as garbage or crashes on, so the mistake is reported
+    /// here instead.
+    /// </summary>
+    private protected void AssertBound()
+    {
+        GetPName binding = Target == BufferTarget.ArrayBuffer
+            ? GetPName.ArrayBufferBinding
+            : GetPName.ElementArrayBufferBinding;
+
+        Assert.Precondition(GL.GetInteger(binding) == BufferId,
+            $"Buffer '{Label}' has to be bound before it is uploaded");
+    }
+
     protected override void PerformUploadCapacity()
     {
+        AssertBound();
         m_initialized = true;
         m_uploadedSize = BytesPerElement * Data.Capacity;
         GL.BufferData(Target, m_uploadedSize, Data.Data, Hint);

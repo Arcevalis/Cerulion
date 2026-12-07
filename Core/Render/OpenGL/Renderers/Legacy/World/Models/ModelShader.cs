@@ -59,7 +59,12 @@ public sealed class ModelShader : RenderProgram
         in vec2 uvFrag;
         in vec3 normalFrag;
 
-        uniform sampler2D boundTexture;
+        // A model surface names its texture by archive path, and the legacy
+        // texture manager uploads every texture it creates as a one layer texture
+        // array, so a model surface is sampled the same way a sprite is: layer 0 of
+        // the bound array. A plain sampler2D would read whatever 2D texture
+        // happened to be bound before.
+        uniform sampler2DArray boundTexture;
         uniform float lightLevel;
         uniform float alpha;
 
@@ -67,7 +72,7 @@ public sealed class ModelShader : RenderProgram
 
         void main()
         {
-            vec4 tex = texture(boundTexture, uvFrag);
+            vec4 tex = texture(boundTexture, vec3(uvFrag, 0.0));
             if (tex.a * alpha < 0.01)
                 discard;
 

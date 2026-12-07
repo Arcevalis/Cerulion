@@ -47,8 +47,13 @@ public abstract partial class WorldBase
             m_scriptEventHandlers.Add(handler);
         }
 
+        // A world rebuilt from a serialized model (a save game, or a map restart
+        // that carries state) is not a fresh map, and the event says so: the usual
+        // `if (e.IsSaveGame) return;` guard skips setup the restored world has.
+        ZWorldEvent loaded = new() { IsSaveGame = states != null };
+
         foreach (ZEventHandler handler in m_scriptEventHandlers)
-            handler.WorldLoaded();
+            handler.WorldLoaded(loaded);
     }
 
     /// <summary>The handler fields a save carries. Empty when the mod has no handlers.</summary>
@@ -67,7 +72,7 @@ public abstract partial class WorldBase
             return;
 
         foreach (ZEventHandler handler in m_scriptEventHandlers)
-            handler.WorldUnloading();
+            handler.WorldUnloaded(new ZWorldEvent());
 
         m_scriptEventHandlers.Clear();
     }

@@ -73,6 +73,14 @@ public sealed class ZSharpRuntime : IDisposable
     /// cannot be created is logged once and skipped, so one broken class never
     /// stops the world from loading.
     /// </summary>
+    /// <remarks>
+    /// A handler type only exists after a compiler generated and loaded it, so the
+    /// reflective constructor call is unreachable when no backend is installed. The
+    /// attribute covers the trim analysis that runs after the assembly is built,
+    /// which a pragma cannot silence.
+    /// </remarks>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2077",
+        Justification = "Generated types are created by a compiler at run time. A trimmed publish roots the engine assembly, and an AOT publish installs no backend, so no handler type is ever registered there.")]
     public List<ZEventHandler> CreateEventHandlers()
     {
         List<ZEventHandler> handlers = [];
@@ -112,6 +120,8 @@ public sealed class ZSharpRuntime : IDisposable
         return Instantiate(info, self);
     }
 
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2077",
+        Justification = "Generated types are created by a compiler at run time. A trimmed publish roots the engine assembly, and an AOT publish installs no backend, so no behavior type is ever registered there.")]
     private ZBehavior? Instantiate(ZSharpBehaviorInfo info, ZEntityRef self)
     {
         try

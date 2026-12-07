@@ -13,9 +13,15 @@
     <IsTrimmable>true</IsTrimmable>
     <IsAotCompatible>true</IsAotCompatible>
 
-    <DefineConstants Condition="'$(RuntimeIdentifier)' == 'linux-x64'">LINUX</DefineConstants>
-    <DefineConstants Condition="'$(RuntimeIdentifier)' == 'win-x64'">WINDOWS</DefineConstants>
-    <DefineConstants Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">MACOS</DefineConstants>
+    <!--
+      Appended, not assigned: this file is imported after the project body, so an
+      assignment would drop any constant the project set there (Client sets AOT for
+      a NativeAOT publish), and the SDK appends the configuration constant after
+      this point either way.
+    -->
+    <DefineConstants Condition="'$(RuntimeIdentifier)' == 'linux-x64'">$(DefineConstants);LINUX</DefineConstants>
+    <DefineConstants Condition="'$(RuntimeIdentifier)' == 'win-x64'">$(DefineConstants);WINDOWS</DefineConstants>
+    <DefineConstants Condition="'$(RuntimeIdentifier)' == 'osx-arm64'">$(DefineConstants);MACOS</DefineConstants>
   </PropertyGroup>
 
   <!-- Configure code analysis (debug builds only) -->
