@@ -20,6 +20,14 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
 {
     public readonly ProfilerStopwatch FlushPipeline = new();
     public readonly ProfilerStopwatch Hud = new();
+
+    /// <summary>
+    /// The part of the HUD pass spent inside script drawing hooks
+    /// (<c>BaseStatusBar.Draw</c>, <c>RenderOverlay</c>, <c>RenderUnderlay</c>).
+    /// Kept separate from <see cref="Hud"/> so a mod's bar can be told apart from
+    /// the engine's own status bar and crosshair.
+    /// </summary>
+    public readonly ProfilerStopwatch ScriptHud = new();
     public readonly ProfilerStopwatch MiscLayers = new();
     public readonly ProfilerStopwatch SwapBuffers = new();
     public readonly ProfilerStopwatch Total = new();
@@ -44,6 +52,7 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
     {
         Profilers.Add(new(this, "Render.FlushPipeline", FlushPipeline));
         Profilers.Add(new(this, "Render.Hud", Hud));
+        Profilers.Add(new(this, "Render.ScriptHud", ScriptHud));
         Profilers.Add(new(this, "Render.MiscLayers", MiscLayers));
         Profilers.Add(new(this, "Render.SwapBuffers", SwapBuffers));
         Profilers.Add(new(this, "Render.Total", Total));
@@ -59,6 +68,7 @@ public class RenderProfiler : ProfileComponent<RenderProfiler>
     {
         FlushPipeline.Reset();
         Hud.Reset();
+        ScriptHud.Reset();
         MiscLayers.Reset();
         SwapBuffers.Reset();
         Total.Reset();

@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2050 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2193 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2050 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2193 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld}.zip`. |
@@ -222,6 +222,57 @@ public class MyTests
 - **Save files record the engine version** (`SaveGameModel.AppVersion`); format changes are not backward compatible.
 - **Benchmark resource** `BenchmarkSuite/Resources/cerulion-castle.zip` must keep its inner `cerulion-castle.wad` name, because the code
   passes both names to `WorldAllocator.LoadMap`.
+- **A world level script class is not an actor and must not be lowered.** `EventHandler` and `BaseStatusBar` subclasses are
+  skipped by `ZScriptClassBinder` (and by the inheritance walk that marks them) because they have no actor definition: the world
+  instantiates them. Missing that skip lowers a class whose parent DECORATE does not know, which reports `ZS0008` and loses the
+  class. Add a new world level base to `IsWorldObjectParent` there and to `ZSharpClassKind`.
+- **A scripted status bar replaces the native bar only when it overrides `Draw`.** `ZSharpStatusBarInfo.HasCustomDraw` is decided
+  at compile time by walking the class's script ancestors, because a generated subclass inherits its base's generated `Draw`
+  override, and `World.ScriptStatusBarReplacesNative` gates the engine's own bar. A bar that only wants the other hooks still gets
+  the JSON bar. Several *unrelated* bar classes resolve to the most derived one with one warning; a normal base/derived pair is not
+  warned about. A bar is never saved, because everything it shows comes from the live world.
+- **A status bar is initialized, attached and re-attached explicitly.** `RegisterScriptStatusBar` calls `Initialize()` (which runs
+  the generated `OnInitialize`, i.e. the class's field and `static` initializers) before `Init()`; skipping it silently leaves
+  every field at its CLR default, and a `Font` field at `null` throws on the first text call and faults the whole bar. A respawn
+  creates a new `Player` object, so `RespawnPlayer` calls `NotifyScriptStatusBarPlayerRespawned()` or the bar keeps drawing the
+  dead player for the rest of the map. `ScreenSizeChanged` fires from the HUD pass when the surface size changes (including the
+  first frame), `DrawCrosshair` replaces the engine crosshair when overridden, and `GetTopOfStatusBar` offsets the weapon.
+- **A script draws in truecolor.** `WorldLayer` turns palette drawing off around the status bar and the frame hooks: with it on,
+  a mod's `Font.CR_*` tint would be translated through the palette. A tint also multiplies the glyph, so Doom's `SmallFont` is
+  already red and cannot be recoloured; HudLab uses `SmallFontGrayscale` for that reason.
+- **Scripts draw only through the captured screen target.** `ZScreen` holds an ambient `[ThreadStatic]` `IZScreenTarget` and the
+  frame's `ZRenderFrame`, captured with `Begin`/`End` (a pair is never nested) around a frame hook and released in a `finally`.
+  A drawing native reads `ZScreen.Current` and, when it is null, drops the draw and logs `ZS0021` once per class instead of
+  painting nothing or faulting the script; the measurement natives (`Screen.GetWidth` and friends) return 0 / 1.0 silently,
+  because measuring from `Init` is legal. `HudScreenTarget` is the only implementation and adapts `IHudRenderContext`, so a
+  scripted HUD shares the engine's draw queue and painter order; do not give scripts their own command list.
+- **A HUD clip is applied to the quads, not to the GL scissor.** `IHudRenderContext.ClipRect` translates the rectangle through
+  `RenderCommands.TranslateHudRect` (the same offset/virtual-space transform every draw uses, or the clip would be displaced by
+  `SetOffset`) and queues a `HudClip` command; `LegacyHudRenderer` clamps each quad (image crop, shape, glyph) while rescaling its
+  texture coordinates. The HUD draws in a virtual coordinate space projected onto the viewport, so a scissor would have to
+  reproduce that projection, while a quad already carries the UVs a clamp needs. An empty rectangle clips everything away rather
+  than clearing the clip. `WorldLayer` clears the clip and restores palette drawing after each script hook, and
+  `LegacyHudRenderer.Clear()` drops it at the end of the pass, so a mod that forgets to clear it cannot crop the rest of the frame.
+- **`Color`, `TextureID` and `Font` are an `int` and a `string` at run time.** They are value types with no identity and no null
+  (`ZSharpTypeKind.Color` maps to `int`, `TextureID` and `Font` to `string`), which is why `Color(...)` packs through
+  `ZColors.Pack` (alpha first, and the three argument form leaves alpha at 0 exactly as the reference does) and why a `TextureID`
+  field defaults to `string.Empty`. `TextureID` and `Font` are different ZScript types even though both are strings, so a conversion
+  between them is rejected.
+- **Engine constants and globals are a fallback, not a declaration.** `ZSharpNativeConstants` and `ZSharpNativeGlobals` are consulted
+  after locals, script constants and class members, so a mod may shadow `DTA_Alpha` or `gametic`, and nothing there is assignable.
+  The values are copied verbatim from the reference (`TAG_USER = 1<<30`, `DTA_Base = TAG_USER + 5000`, `PSprite.WEAPON = 1`); change
+  them only from the reference, never to make a mod work.
+- **A frame action has two dispatch forms.** `EntityFrame.ActionFunction` is the zero argument delegate every existing action uses;
+  `EntityFrame.FrameActionFunction` is set from `EntityActionFunctions.FindWithArguments` whenever `ActionFunction` is assigned
+  (it is a property, so a DEHACKED patch cannot desync the two) and receives that frame's `FrameArgs`, because an action may
+  change the entity's state before it reads them. The argument table is still empty: `A_Overlay` remains a zero argument action
+  until M3d registers the first argument taking one. Register an argument taking action in the second table only, never in both.
+- **`ZWorldScriptObject` is the base for world level script objects** (event handlers and status bars). It owns
+  `Initialize`, which is idempotent and is the only thing that runs the generated `OnInitialize` (the class's field and `static`
+  initializers), so every world that owns one has to call it once. The budget and fault policy come from `ZScriptHost`.
+  `ZSharpClassInfo.Kind` decides which runtime base a generated class derives from and is resolved from the nearest ancestor
+  that has a kind (`EventHandler` or `BaseStatusBar`), not from the immediate parent, so it does not depend on declaration
+  order; set the kind on the root native class and let subclasses inherit it.
 
 ## Rebranding
 

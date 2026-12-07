@@ -209,7 +209,13 @@ public struct FrameState
                 return;
             }
 
-            Frame.ActionFunction?.Invoke(entity);
+            // An argument taking action sees the arguments of the frame that
+            // triggered it, even if it moved the entity to another frame; anything
+            // else reads them from the frame state as it always has.
+            if (Frame.FrameActionFunction is { } withArguments)
+                withArguments(entity, in Frame.Args);
+            else
+                Frame.ActionFunction?.Invoke(entity);
             if (entity == null || FrameIndex == Constants.NullFrameIndex)
                 return;
 

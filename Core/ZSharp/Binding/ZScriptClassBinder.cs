@@ -27,6 +27,14 @@ public sealed class ZScriptClassBinder
     public bool TryBind(ZSharpClassDecl declaration, IDefinitionSink sink) =>
         TryBind(declaration, sink, null);
 
+    /// <summary>
+    /// True when a declared parent means "world level object" rather than an actor.
+    /// Those classes are not lowered to DECORATE definitions: the world instantiates
+    /// them and calls their hooks.
+    /// </summary>
+    private static bool IsWorldObjectParent(string? parent) =>
+        ZSharpNativeClasses.IsEventHandlerParent(parent) || ZSharpNativeClasses.IsStatusBarParent(parent);
+
     private bool TryBind(ZSharpClassDecl declaration, IDefinitionSink sink, HashSet<string>? handlerClasses)
     {
         if (declaration.HasErrors)
@@ -34,8 +42,9 @@ public sealed class ZScriptClassBinder
 
         // A world event handler is not an actor: it has no definition to lower, it
         // is instantiated by the world and subscribed to engine events instead. A
-        // subclass of a handler is one too, wherever it is declared.
-        if (ZSharpNativeClasses.IsEventHandlerParent(declaration.ParentName) ||
+        // subclass of a handler is one too, wherever it is declared. A status bar is
+        // the same kind of class: a world level object that owns part of the HUD.
+        if (IsWorldObjectParent(declaration.ParentName) ||
             (handlerClasses != null && handlerClasses.Contains(declaration.Name)))
         {
             return false;
@@ -135,7 +144,7 @@ public sealed class ZScriptClassBinder
             // a valid tree then, but the walk still has to end.
             for (int guard = 0; current != null && guard < 256; guard++)
             {
-                if (ZSharpNativeClasses.IsEventHandlerParent(current))
+                if (IsWorldObjectParent(current))
                 {
                     derived.Add(declaration.Name);
                     break;

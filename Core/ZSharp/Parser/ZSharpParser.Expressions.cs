@@ -436,7 +436,36 @@ public sealed partial class ZSharpParser
                     m_reader.Advance();
                     m_expressionDepth++;
                     ZSharpExpression? inner = ParseAssignment(ref error);
+
+                    // A comma after the first value makes this a vector literal rather
+                    // than a parenthesized expression: (x, y) is a Vector2 and (x, y, z)
+                    // a Vector3. ZScript has no comma operator, so this cannot be
+                    // anything else.
+                    List<ZSharpExpression>? elements = null;
+                    if (inner != null && m_reader.Current.IsSymbol(","))
+                    {
+                        elements = [inner];
+                        while (m_reader.TryConsumeSymbol(","))
+                        {
+                            ZSharpExpression? element = ParseAssignment(ref error);
+                            if (element == null)
+                            {
+                                m_expressionDepth--;
+                                if (!error.IsValid)
+                                {
+                                    error = new ZSharpParseError("Expected a vector component",
+                                        m_reader.Current.Span);
+                                }
+
+                                return null;
+                            }
+
+                            elements.Add(element);
+                        }
+                    }
+
                     m_expressionDepth--;
+
                     if (inner == null)
                         return null;
 
@@ -446,7 +475,17 @@ public sealed partial class ZSharpParser
                         return null;
                     }
 
-                    return inner;
+                    if (elements == null)
+                        return inner;
+
+                    if (elements.Count is not (2 or 3))
+                    {
+                        error = new ZSharpParseError(
+                            $"A vector literal needs 2 or 3 components, not {elements.Count}", token.Span);
+                        return null;
+                    }
+
+                    return new ZSharpVectorExpression(elements, token.Span);
                 }
         }
 

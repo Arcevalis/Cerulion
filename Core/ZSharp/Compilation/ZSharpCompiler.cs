@@ -101,6 +101,49 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
     private static string AssemblyNameFor(string key) => $"Cerulion.ZSharp.Scripts.{key[..16]}";
 
     /// <summary>
+    /// How many base classes a script class has. "Most derived" is decided with it
+    /// when a mod declares more than one status bar, because only one can own the HUD.
+    /// </summary>
+    private static int DepthOf(ZSharpClassInfo info)
+    {
+        int depth = 0;
+        ZSharpClassInfo? current = info.BaseClass;
+        while (current != null && depth < 256)
+        {
+            depth++;
+            current = current.BaseClass;
+        }
+
+        return depth;
+    }
+
+    /// <summary>
+    /// True when the class or one of its script ancestors declares
+    /// <paramref name="hook"/>.
+    /// </summary>
+    /// <remarks>
+    /// The check walks the script chain rather than looking at the class alone: a
+    /// generated class inherits its base's generated override, so a bar built on a
+    /// script base that declares <c>Draw</c> still draws and must still own the HUD.
+    /// The walk stops at the native class, whose <c>Draw</c> is the runtime's own hook
+    /// rather than an override a mod wrote.
+    /// </remarks>
+    private static bool OverridesHook(ZSharpClassInfo info, string hook)
+    {
+        ZSharpClassInfo? current = info;
+
+        for (int depth = 0; current != null && !current.IsNative && depth < 256; depth++)
+        {
+            if (current.FindOwnMethod(hook) != null)
+                return true;
+
+            current = current.BaseClass;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Loads the generated assembly and resolves one type per behavior slot.
     /// </summary>
     /// <remarks>
@@ -129,6 +172,7 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
 
             Dictionary<string, ZSharpBehaviorInfo> behaviors = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, ZSharpEventHandlerInfo> eventHandlers = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, ZSharpStatusBarInfo> statusBars = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<int, Type> typesBySlot = [];
 
             foreach (var boundClass in tree.Classes)
@@ -164,10 +208,25 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
                     continue;
                 }
 
+                // A status bar is a world level object too, but only one of them owns
+                // the HUD, so the runtime picks the most derived class. Whether it
+                // declares Draw decides if the engine's own bar is drawn.
+                if (ZSharpNativeClasses.IsStatusBarClass(boundClass.Info))
+                {
+                    if (!ReferenceEquals(boundClass.BehaviorOwner, boundClass))
+                        continue;
+
+                    bool hasCustomDraw = OverridesHook(boundClass.Info, "Draw");
+                    bool hasCustomCrosshair = OverridesHook(boundClass.Info, "DrawCrosshair");
+                    statusBars[boundClass.Name] = new ZSharpStatusBarInfo(boundClass.Name, behaviorType,
+                        DepthOf(boundClass.Info), hasCustomDraw, hasCustomCrosshair);
+                    continue;
+                }
+
                 behaviors[boundClass.Name] = new ZSharpBehaviorInfo(boundClass.Name, behaviorType);
             }
 
-            return new ZSharpRuntime(context, behaviors, eventHandlers, typesBySlot.Count);
+            return new ZSharpRuntime(context, behaviors, eventHandlers, statusBars, typesBySlot.Count);
         }
         catch (Exception e)
         {

@@ -35,7 +35,27 @@ public enum ZSharpNativeField
     WorldEventIsSaveGame,
 
     /// <summary>True when a hub level is re-entered. Always false in this engine.</summary>
-    WorldEventIsReopen
+    WorldEventIsReopen,
+
+    // ── PlayerInfo ──────────────────────────────────────────────────────────
+
+    /// <summary>The player's body, as a handle.</summary>
+    PlayerInfoMo,
+
+    PlayerInfoHealth,
+    PlayerInfoArmor,
+
+    // ── RenderEvent ─────────────────────────────────────────────────────────
+
+    RenderEventViewPos,
+    RenderEventViewAngle,
+    RenderEventViewPitch,
+    RenderEventViewRoll,
+    RenderEventFracTic,
+    RenderEventCamera,
+
+    /// <summary>The player a status bar draws for, which the engine attaches.</summary>
+    StatusBarCPlayer
 }
 
 /// <summary>
@@ -63,7 +83,24 @@ public enum ZSharpNativeMethod
     DoEffect,
 
     /// <summary>The teardown hook, dispatched before the entity id is invalidated.</summary>
-    OnDestroy
+    OnDestroy,
+
+    // ── Status bar hooks ────────────────────────────────────────────────────
+    // A status bar is a world level object, so its hooks are dispatched by the
+    // world's HUD pass rather than by an entity.
+
+    StatusBarInit,
+    StatusBarTick,
+    StatusBarDraw,
+    StatusBarScreenSizeChanged,
+    StatusBarAttachToPlayer,
+    StatusBarGetTop,
+    StatusBarDrawCrosshair,
+
+    // ── Frame hooks ─────────────────────────────────────────────────────────
+
+    EventHandlerRenderUnderlay,
+    EventHandlerRenderOverlay
 }
 
 public abstract class ZSharpMemberInfo
@@ -208,12 +245,16 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
     public override bool IsProtectedMember => IsProtected;
 
     /// <summary>
-    /// True for the three native virtuals the engine dispatches into a script
-    /// class. These are emitted with the fixed override names rather than a
-    /// generated method name.
+    /// True for the native virtuals the engine dispatches into a script class.
+    /// These are emitted with the fixed override names rather than a generated
+    /// method name.
     /// </summary>
     public bool IsEngineHook => Native is ZSharpNativeMethod.Tick or ZSharpNativeMethod.PostBeginPlay or
-        ZSharpNativeMethod.Initialize or ZSharpNativeMethod.DoEffect or ZSharpNativeMethod.OnDestroy;
+        ZSharpNativeMethod.Initialize or ZSharpNativeMethod.DoEffect or ZSharpNativeMethod.OnDestroy or
+        ZSharpNativeMethod.EventHandlerRenderUnderlay or ZSharpNativeMethod.EventHandlerRenderOverlay or
+        ZSharpNativeMethod.StatusBarInit or ZSharpNativeMethod.StatusBarTick or ZSharpNativeMethod.StatusBarDraw or
+        ZSharpNativeMethod.StatusBarScreenSizeChanged or ZSharpNativeMethod.StatusBarAttachToPlayer or
+        ZSharpNativeMethod.StatusBarGetTop or ZSharpNativeMethod.StatusBarDrawCrosshair;
 
     public bool MatchesSignature(ZSharpMethodInfo other)
     {
@@ -228,6 +269,23 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
 
         return true;
     }
+}
+
+/// <summary>
+/// What a script class is for. It decides which runtime base class the generated
+/// type derives from and how the engine instantiates it, and it is inherited, so a
+/// class that extends an event handler is an event handler.
+/// </summary>
+public enum ZSharpClassKind
+{
+    /// <summary>A DECORATE actor with a per entity behavior.</summary>
+    Actor,
+
+    /// <summary>A world level <c>EventHandler</c>: one instance per world, no entity.</summary>
+    EventHandler,
+
+    /// <summary>A <c>BaseStatusBar</c>: one instance per world, owns part of the HUD.</summary>
+    StatusBar
 }
 
 /// <summary>
@@ -255,6 +313,13 @@ public sealed class ZSharpClassInfo
     public readonly string? ClrName;
 
     public ZSharpClassInfo? BaseClass;
+
+    /// <summary>
+    /// What the class is for. A script class inherits its base class's kind, so a
+    /// class extending an event handler is an event handler without any special
+    /// case in the binder, the generator or the runtime registration.
+    /// </summary>
+    public ZSharpClassKind Kind = ZSharpClassKind.Actor;
 
     /// <summary>
     /// False when the class cannot execute, for example because it declared a

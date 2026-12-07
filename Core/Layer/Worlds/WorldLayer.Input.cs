@@ -120,6 +120,7 @@ public partial class WorldLayer
         else if (IsCommandPressed(Input.Automap, input))
         {
             DrawAutomap = !DrawAutomap;
+            World.ScriptAutomapActive = DrawAutomap;
             m_autoMapOffset = (0, 0);
             m_autoMapScale = m_config.Hud.AutoMap.Scale;
         }

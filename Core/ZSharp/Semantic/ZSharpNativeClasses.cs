@@ -21,7 +21,11 @@ public static class ZSharpNativeClasses
         ["double"] = ZSharpTypeInfo.Double,
         ["string"] = ZSharpTypeInfo.String,
         ["name"] = ZSharpTypeInfo.Name,
-        ["vector3"] = ZSharpTypeInfo.Vector3
+        ["vector3"] = ZSharpTypeInfo.Vector3,
+        ["vector2"] = ZSharpTypeInfo.Vector2,
+        ["color"] = ZSharpTypeInfo.Color,
+        ["textureid"] = ZSharpTypeInfo.TextureId,
+        ["font"] = ZSharpTypeInfo.Font
     };
 
     public static ZSharpClassInfo Object { get; }
@@ -30,6 +34,9 @@ public static class ZSharpNativeClasses
     public static ZSharpClassInfo ThinkerIterator { get; }
     public static ZSharpClassInfo EventHandler { get; }
     public static ZSharpClassInfo WorldEvent { get; }
+    public static ZSharpClassInfo BaseStatusBar { get; }
+    public static ZSharpClassInfo PlayerInfo { get; }
+    public static ZSharpClassInfo RenderEvent { get; }
 
     /// <summary>The type of <c>self</c> inside a script class.</summary>
     public static ZSharpTypeInfo ActorType => Actor.Type;
@@ -42,8 +49,16 @@ public static class ZSharpNativeClasses
         ThinkerIterator = new ZSharpClassInfo("ThinkerIterator", ZSharpSpan.None, Object, isNative: true,
             classIndex: 3, clrName: "ZThinkerIterator");
         EventHandler = new ZSharpClassInfo("EventHandler", ZSharpSpan.None, Object, isNative: true, classIndex: 4);
+        EventHandler.Kind = ZSharpClassKind.EventHandler;
         WorldEvent = new ZSharpClassInfo("WorldEvent", ZSharpSpan.None, Object, isNative: true, classIndex: 5,
             clrName: "ZWorldEvent");
+        BaseStatusBar = new ZSharpClassInfo("BaseStatusBar", ZSharpSpan.None, Object, isNative: true,
+            classIndex: 6, clrName: "ZStatusBar");
+        BaseStatusBar.Kind = ZSharpClassKind.StatusBar;
+        PlayerInfo = new ZSharpClassInfo("PlayerInfo", ZSharpSpan.None, Object, isNative: true, classIndex: 7,
+            clrName: "ZPlayerInfo");
+        RenderEvent = new ZSharpClassInfo("RenderEvent", ZSharpSpan.None, Object, isNative: true, classIndex: 8,
+            clrName: "ZRenderEvent");
 
         ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
             [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
@@ -100,6 +115,20 @@ public static class ZSharpNativeClasses
         AddEventHandlerMethod("WorldThingDestroyed", worldEvent, ZSharpNativeMethod.None);
         AddEventHandlerMethod("WorldThingDied", worldEvent, ZSharpNativeMethod.None);
 
+        // The two frame hooks get the camera state, so an overlay can place
+        // something in the view's direction.
+        List<ZSharpParameterInfo> renderEvent = [new ZSharpParameterInfo("e", RenderEvent.Type, ZSharpSpan.None)];
+
+        EventHandler.TryAddMethod(new ZSharpMethodInfo("RenderUnderlay", EventHandler, ZSharpTypeInfo.Void,
+            renderEvent, isStatic: false, isVirtual: true, isOverride: false, isFinal: false, isPrivate: false,
+            isProtected: false, body: null, slot: -1, ZSharpNativeMethod.EventHandlerRenderUnderlay,
+            ZSharpSpan.None));
+
+        EventHandler.TryAddMethod(new ZSharpMethodInfo("RenderOverlay", EventHandler, ZSharpTypeInfo.Void,
+            renderEvent, isStatic: false, isVirtual: true, isOverride: false, isFinal: false, isPrivate: false,
+            isProtected: false, body: null, slot: -1, ZSharpNativeMethod.EventHandlerRenderOverlay,
+            ZSharpSpan.None));
+
         WorldEvent.TryAddField(new ZSharpFieldInfo("thing", WorldEvent, Actor.Type, isStatic: false,
             isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
             ZSharpNativeField.WorldEventThing, ZSharpSpan.None));
@@ -111,6 +140,78 @@ public static class ZSharpNativeClasses
         WorldEvent.TryAddField(new ZSharpFieldInfo("isreopen", WorldEvent, ZSharpTypeInfo.Bool, isStatic: false,
             isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
             ZSharpNativeField.WorldEventIsReopen, ZSharpSpan.None));
+
+        AddStatusBarHooks();
+        AddPlayerInfoMembers();
+        AddRenderEventMembers();
+    }
+
+    /// <summary>
+    /// The <c>BaseStatusBar</c> hooks a script overrides, with the reference's
+    /// signatures. The state values are <c>EHudState</c>: 0 is the normal bar and 1
+    /// the fullscreen HUD.
+    /// </summary>
+    private static void AddStatusBarHooks()
+    {
+        AddStatusBarHook("Init", [], ZSharpTypeInfo.Void, ZSharpNativeMethod.StatusBarInit);
+        AddStatusBarHook("Tick", [], ZSharpTypeInfo.Void, ZSharpNativeMethod.StatusBarTick);
+        AddStatusBarHook("ScreenSizeChanged", [], ZSharpTypeInfo.Void, ZSharpNativeMethod.StatusBarScreenSizeChanged);
+        AddStatusBarHook("Draw", [new ZSharpParameterInfo("state", ZSharpTypeInfo.Int, ZSharpSpan.None),
+            new ZSharpParameterInfo("TicFrac", ZSharpTypeInfo.Double, ZSharpSpan.None)], ZSharpTypeInfo.Void,
+            ZSharpNativeMethod.StatusBarDraw);
+        AddStatusBarHook("AttachToPlayer", [new ZSharpParameterInfo("player", PlayerInfo.Type, ZSharpSpan.None)],
+            ZSharpTypeInfo.Void, ZSharpNativeMethod.StatusBarAttachToPlayer);
+        AddStatusBarHook("GetTopOfStatusBar", [], ZSharpTypeInfo.Int, ZSharpNativeMethod.StatusBarGetTop);
+        AddStatusBarHook("DrawCrosshair", [new ZSharpParameterInfo("TicFrac", ZSharpTypeInfo.Double, ZSharpSpan.None)],
+            ZSharpTypeInfo.Void, ZSharpNativeMethod.StatusBarDrawCrosshair);
+
+        // The player the bar draws for. The engine assigns it in AttachToPlayer, so a
+        // script may read it but not write it.
+        BaseStatusBar.TryAddField(new ZSharpFieldInfo("CPlayer", BaseStatusBar, PlayerInfo.Type, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.StatusBarCPlayer, ZSharpSpan.None));
+    }
+
+    private static void AddStatusBarHook(string name, List<ZSharpParameterInfo> parameters, ZSharpTypeInfo returnType,
+        ZSharpNativeMethod native)
+    {
+        BaseStatusBar.TryAddMethod(new ZSharpMethodInfo(name, BaseStatusBar, returnType, parameters,
+            isStatic: false, isVirtual: true, isOverride: false, isFinal: false, isPrivate: false,
+            isProtected: false, body: null, slot: -1, native, ZSharpSpan.None));
+    }
+
+    private static void AddPlayerInfoMembers()
+    {        PlayerInfo.TryAddField(new ZSharpFieldInfo("mo", PlayerInfo, Actor.Type, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.PlayerInfoMo, ZSharpSpan.None));
+
+        PlayerInfo.TryAddField(new ZSharpFieldInfo("health", PlayerInfo, ZSharpTypeInfo.Int, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.PlayerInfoHealth, ZSharpSpan.None));
+
+        PlayerInfo.TryAddField(new ZSharpFieldInfo("armor", PlayerInfo, ZSharpTypeInfo.Int, isStatic: false,
+            isReadOnly: true, isPrivate: false, isProtected: false, initializer: null, slot: -1,
+            ZSharpNativeField.PlayerInfoArmor, ZSharpSpan.None));
+    }
+
+    /// <summary>
+    /// The <c>RenderEvent</c> a <c>RenderOverlay</c> hook receives: where the view
+    /// is and how far the frame is between two tics.
+    /// </summary>
+    private static void AddRenderEventMembers()
+    {
+        AddRenderEventField("ViewPos", ZSharpTypeInfo.Vector3, ZSharpNativeField.RenderEventViewPos);
+        AddRenderEventField("ViewAngle", ZSharpTypeInfo.Double, ZSharpNativeField.RenderEventViewAngle);
+        AddRenderEventField("ViewPitch", ZSharpTypeInfo.Double, ZSharpNativeField.RenderEventViewPitch);
+        AddRenderEventField("ViewRoll", ZSharpTypeInfo.Double, ZSharpNativeField.RenderEventViewRoll);
+        AddRenderEventField("FracTic", ZSharpTypeInfo.Double, ZSharpNativeField.RenderEventFracTic);
+        AddRenderEventField("Camera", Actor.Type, ZSharpNativeField.RenderEventCamera);
+    }
+
+    private static void AddRenderEventField(string name, ZSharpTypeInfo type, ZSharpNativeField native)
+    {
+        RenderEvent.TryAddField(new ZSharpFieldInfo(name, RenderEvent, type, isStatic: false, isReadOnly: true,
+            isPrivate: false, isProtected: false, initializer: null, slot: -1, native, ZSharpSpan.None));
     }
 
     private static void AddEventHandlerMethod(string name, List<ZSharpParameterInfo> parameters,
@@ -161,6 +262,15 @@ public static class ZSharpNativeClasses
         if (name.Equals("WorldEvent", StringComparison.OrdinalIgnoreCase))
             return WorldEvent.Type;
 
+        if (name.Equals("BaseStatusBar", StringComparison.OrdinalIgnoreCase))
+            return BaseStatusBar.Type;
+
+        if (name.Equals("PlayerInfo", StringComparison.OrdinalIgnoreCase))
+            return PlayerInfo.Type;
+
+        if (name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase))
+            return RenderEvent.Type;
+
         return null;
     }
 
@@ -171,27 +281,26 @@ public static class ZSharpNativeClasses
         name.Equals("Actor", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("ThinkerIterator", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("EventHandler", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("WorldEvent", StringComparison.OrdinalIgnoreCase);
+        name.Equals("WorldEvent", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("BaseStatusBar", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("PlayerInfo", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// True when <paramref name="info"/> owns the HUD rather than an entity. A
+    /// status bar has no entity, one instance per world, and no save state.
+    /// </summary>
+    public static bool IsStatusBarClass(ZSharpClassInfo info) => info.Kind == ZSharpClassKind.StatusBar;
+
+    /// <summary>True when a declared parent name means "status bar".</summary>
+    public static bool IsStatusBarParent(string? parent) =>
+        parent != null && parent.Equals("BaseStatusBar", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when <paramref name="info"/> is a world event handler rather than an
-    /// actor: it derives from <c>EventHandler</c> and has no actor definition.
+    /// actor. The kind is inherited, so this is a field read, not a walk.
     /// </summary>
-    public static bool IsEventHandlerClass(ZSharpClassInfo info)
-    {
-        ZSharpClassInfo? current = info;
-        int guard = 0;
-
-        while (current != null && guard++ < 256)
-        {
-            if (ReferenceEquals(current, EventHandler))
-                return true;
-
-            current = current.BaseClass;
-        }
-
-        return false;
-    }
+    public static bool IsEventHandlerClass(ZSharpClassInfo info) => info.Kind == ZSharpClassKind.EventHandler;
 
     /// <summary>True when a declared parent name means "world event handler".</summary>
     public static bool IsEventHandlerParent(string? parent) =>

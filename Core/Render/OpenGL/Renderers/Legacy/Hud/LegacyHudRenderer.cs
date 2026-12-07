@@ -29,6 +29,44 @@ public class LegacyHudRenderer : HudRenderer
     private readonly RenderProfiler m_renderProfiler;
     private float DrawDepth = 1.0f;
 
+    /// <summary>
+    /// The active HUD clip rectangle, in HUD coordinates, or null for no clip.
+    /// </summary>
+    private ImageBox2I? m_clip;
+
+    public override void SetClip(ImageBox2I? clip) => m_clip = clip;
+
+    /// <summary>
+    /// Clamps a quad against the active clip rectangle, adjusting its texture
+    /// coordinates by the same proportion so the image stays aligned. Returns false
+    /// when nothing of the quad would be visible, which is the common case for a
+    /// scrolled list.
+    /// </summary>
+    private bool ClipQuad(ref ImageBox2I area, ref float u0, ref float v0, ref float u1, ref float v1)
+    {
+        if (m_clip is not { } clip)
+            return true;
+
+        int left = Math.Max(area.Left, clip.Left);
+        int top = Math.Max(area.Top, clip.Top);
+        int right = Math.Min(area.Right, clip.Right);
+        int bottom = Math.Min(area.Bottom, clip.Bottom);
+
+        if (right <= left || bottom <= top || area.Width <= 0 || area.Height <= 0)
+            return false;
+
+        float stepU = (u1 - u0) / area.Width;
+        float stepV = (v1 - v0) / area.Height;
+
+        u0 += (left - area.Left) * stepU;
+        v0 += (top - area.Top) * stepV;
+        u1 = u0 + ((right - left) * stepU);
+        v1 = v0 + ((bottom - top) * stepV);
+
+        area = new ImageBox2I(left, top, right, bottom);
+        return true;
+    }
+
     public LegacyHudRenderer(IConfig config, LegacyGLTextureManager textureManager, RenderProgramHandle<LegacyHudShader> program, RenderProfiler renderProfiler)
     {
         m_config = config;
@@ -47,6 +85,7 @@ public class LegacyHudRenderer : HudRenderer
     public override void Clear()
     {
         DrawDepth = 1.0f;
+        m_clip = null;
         m_pipeline.Clear();
         m_drawBuffer.Clear();
     }
@@ -116,6 +155,20 @@ public class LegacyHudRenderer : HudRenderer
                 float uvTop = glyph.UV.Min.Y;
                 float uvRight = glyph.UV.Max.X;
                 float uvBottom = glyph.UV.Max.Y;
+
+                // A glyph is a quad like any other, so the same clamp keeps text
+                // inside the clip rectangle instead of spilling out of it.
+                if (m_clip != null)
+                {
+                    var glyphBox = new ImageBox2I((int)left, (int)top, (int)right, (int)bottom);
+                    if (!ClipQuad(ref glyphBox, ref uvLeft, ref uvTop, ref uvRight, ref uvBottom))
+                        continue;
+
+                    left = glyphBox.Left;
+                    top = glyphBox.Top;
+                    right = glyphBox.Right;
+                    bottom = glyphBox.Bottom;
+                }
 
                 var topLeft = MakeVertex(left, top, uvLeft, uvTop, glyph, alpha, drawPalette);
                 var topRight = MakeVertex(right, top, uvRight, uvTop, glyph, alpha, drawPalette);
@@ -264,6 +317,12 @@ public class LegacyHudRenderer : HudRenderer
 
         if (texture.Height <= 4 && drawArea.Height > texture.Height)
             v1 = 1.0f - (1.0f / drawArea.Height / 2);
+
+        // The clip is applied to the quad rather than to the GL state, so the
+        // texture coordinates are rescaled with it and the visible part stays
+        // aligned. A fully clipped image queues nothing at all.
+        if (!ClipQuad(ref drawArea, ref u0, ref v0, ref u1, ref v1))
+            return;
 
         // Remember that we are drawing along the Z for visual depth now.
         var topLeft = new HudVertex(

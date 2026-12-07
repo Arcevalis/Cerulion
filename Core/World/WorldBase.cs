@@ -142,6 +142,13 @@ public abstract partial class WorldBase : IWorld
     public int Gametick { get; private set; }
     public int GameTicker { get; private set; }
     public int LevelTime { get; private set; }
+
+    /// <summary>
+    /// True while the automap is shown instead of the 3D view. The world layer owns
+    /// the toggle and mirrors it here, because a script reads <c>automapactive</c>
+    /// through the world rather than through a layer.
+    /// </summary>
+    public bool ScriptAutomapActive { get; set; }
     public double Gravity { get; private set; } = 1.0;
     public bool Paused { get; protected set; }
     public bool DrawPause { get; protected set; }
@@ -1097,6 +1104,7 @@ public abstract partial class WorldBase : IWorld
             TickPlayers();
             TickEntities();
             TickScriptEventHandlers();
+            TickScriptStatusBar();
             AcsExecutor.Exec();
             SpecialManager.Tick();
             TickScrollers();
@@ -4815,6 +4823,10 @@ public abstract partial class WorldBase : IWorld
         player = EntityManager.RespawnPlayer(0, spawn);
         player.PlayerStats = stats;
         player.SetDefaultInventory();
+
+        // A respawn creates a new player object, so a scripted status bar has to be
+        // pointed at it or it keeps drawing the dead one.
+        NotifyScriptStatusBarPlayerRespawned();
 
         CreateTeleportFog(player);
         StartScript(HelionACS.ScriptType.Respawn, [], player, null, false);

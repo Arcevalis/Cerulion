@@ -122,6 +122,21 @@ public sealed class ZSharpIndexExpression : ZSharpExpression
 }
 
 /// <summary>
+/// A vector literal: <c>(x, y)</c> or <c>(x, y, z)</c>. Two elements make a
+/// <c>Vector2</c> and three a <c>Vector3</c>; the semantic layer decides which
+/// type it is and rejects a pair where a <c>Vector3</c> is expected.
+/// </summary>
+public sealed class ZSharpVectorExpression : ZSharpExpression
+{
+    public readonly List<ZSharpExpression> Elements;
+
+    public ZSharpVectorExpression(List<ZSharpExpression> elements, ZSharpSpan span) : base(span)
+    {
+        Elements = elements;
+    }
+}
+
+/// <summary>
 /// The <c>{ a, b, c }</c> initializer of an array local. Only valid as the
 /// initializer of a declaration that also has the <c>[]</c> form.
 /// </summary>

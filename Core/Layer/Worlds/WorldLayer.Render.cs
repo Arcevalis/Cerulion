@@ -61,6 +61,11 @@ public partial class WorldLayer
         m_renderHudOptions = options;
         m_profiler.Render.Hud.Start();
 
+        // `automapactive` is a per frame fact, not a toggle: the layer outlives a map,
+        // so reading it only where the player toggles the map left it false on the next
+        // level while the automap was still being drawn.
+        World.ScriptAutomapActive = DrawAutomap;
+
         m_hudContext.Set(ctx.Surface.Dimension);
         m_renderableHudContext = ctx;
         ctx.Hud(m_hudContext, m_drawHudAction);

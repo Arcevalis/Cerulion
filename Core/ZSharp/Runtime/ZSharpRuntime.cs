@@ -23,6 +23,7 @@ public sealed class ZSharpRuntime : IDisposable
 
     private readonly Dictionary<string, ZSharpBehaviorInfo> m_behaviors;
     private readonly Dictionary<string, ZSharpEventHandlerInfo> m_eventHandlers;
+    private readonly Dictionary<string, ZSharpStatusBarInfo> m_statusBars;
     private readonly HashSet<Type> m_failedTypes = [];
     private AssemblyLoadContext? m_context;
     private bool m_disposed;
@@ -35,6 +36,7 @@ public sealed class ZSharpRuntime : IDisposable
     {
         m_behaviors = new Dictionary<string, ZSharpBehaviorInfo>(StringComparer.OrdinalIgnoreCase);
         m_eventHandlers = new Dictionary<string, ZSharpEventHandlerInfo>(StringComparer.OrdinalIgnoreCase);
+        m_statusBars = new Dictionary<string, ZSharpStatusBarInfo>(StringComparer.OrdinalIgnoreCase);
         m_isNone = true;
     }
 
@@ -44,16 +46,25 @@ public sealed class ZSharpRuntime : IDisposable
     /// </summary>
     internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
         int behaviorClassCount) : this(context, behaviors,
-        new Dictionary<string, ZSharpEventHandlerInfo>(StringComparer.OrdinalIgnoreCase), behaviorClassCount)
+        new Dictionary<string, ZSharpEventHandlerInfo>(StringComparer.OrdinalIgnoreCase),
+        new Dictionary<string, ZSharpStatusBarInfo>(StringComparer.OrdinalIgnoreCase), behaviorClassCount)
     {
     }
 
     internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
-        Dictionary<string, ZSharpEventHandlerInfo> eventHandlers, int behaviorClassCount)
+        Dictionary<string, ZSharpEventHandlerInfo> eventHandlers, int behaviorClassCount) : this(context, behaviors,
+        eventHandlers, new Dictionary<string, ZSharpStatusBarInfo>(StringComparer.OrdinalIgnoreCase), behaviorClassCount)
+    {
+    }
+
+    internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
+        Dictionary<string, ZSharpEventHandlerInfo> eventHandlers,
+        Dictionary<string, ZSharpStatusBarInfo> statusBars, int behaviorClassCount)
     {
         m_context = context;
         m_behaviors = behaviors;
         m_eventHandlers = eventHandlers;
+        m_statusBars = statusBars;
         BehaviorClassCount = behaviorClassCount;
     }
 
@@ -67,6 +78,71 @@ public sealed class ZSharpRuntime : IDisposable
 
     /// <summary>Script classes that are world event handlers rather than actors.</summary>
     public IReadOnlyDictionary<string, ZSharpEventHandlerInfo> EventHandlers => m_eventHandlers;
+
+    /// <summary>Script classes that are status bars rather than actors.</summary>
+    public IReadOnlyDictionary<string, ZSharpStatusBarInfo> StatusBars => m_statusBars;
+
+    /// <summary>
+    /// Creates the status bar the world should use, or null when the mod declares
+    /// none. Several classes are resolved to the most derived one with a warning,
+    /// because only one bar can own the HUD.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2077",
+        Justification = "Generated types are created by a compiler at run time. A trimmed publish roots the engine assembly, and an AOT publish installs no backend, so no bar type is ever registered there.")]
+    public ZStatusBar? CreateStatusBar()
+    {
+        if (m_disposed || m_statusBars.Count == 0)
+            return null;
+
+        ZSharpStatusBarInfo? chosen = null;
+        foreach (var info in m_statusBars.Values)
+        {
+            if (chosen == null || info.Depth > chosen.Depth)
+                chosen = info;
+        }
+
+        if (chosen == null)
+            return null;
+
+        // A base and its derived bar are one bar, not two: the generated types mirror
+        // the script inheritance, so the base is assignable from the chosen type and
+        // only unrelated classes are worth a warning.
+        int unrelated = 0;
+        foreach (var info in m_statusBars.Values)
+        {
+            if (!chosen.BarType.IsAssignableFrom(info.BarType) && !info.BarType.IsAssignableFrom(chosen.BarType))
+                unrelated++;
+        }
+
+        if (unrelated > 0)
+        {
+            Log.Warn("ZScript: {0} unrelated status bar classes were declared; using the most derived one, '{1}'",
+                unrelated + 1, chosen.ClassName);
+        }
+
+        try
+        {
+#pragma warning disable IL2026, IL2072, IL2077, IL3050
+            object? instance = Activator.CreateInstance(chosen.BarType);
+#pragma warning restore IL2026, IL2072, IL2077, IL3050
+
+            if (instance is ZStatusBar bar)
+            {
+                bar.HasCustomDraw = chosen.HasCustomDraw;
+                bar.HasCustomCrosshair = chosen.HasCustomCrosshair;
+                return bar;
+            }
+
+            Log.Error("ZScript: the status bar type for class '{0}' is not a status bar", chosen.ClassName);
+        }
+        catch (Exception e)
+        {
+            if (m_failedTypes.Add(chosen.BarType))
+                Log.Error(e, "ZScript: cannot create the status bar for class '{0}'", chosen.ClassName);
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Creates one instance of every scripted world event handler. A handler that
@@ -153,6 +229,7 @@ public sealed class ZSharpRuntime : IDisposable
         m_disposed = true;
         m_behaviors.Clear();
         m_eventHandlers.Clear();
+        m_statusBars.Clear();
 
         AssemblyLoadContext? context = m_context;
         m_context = null;

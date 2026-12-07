@@ -33,6 +33,15 @@ public static class EntityActionFunctions
 {
     public delegate void ActionFunction(Entity entity);
 
+    /// <summary>
+    /// An action that is handed the frame's argument list instead of reading it from
+    /// <see cref="Entity.FrameState"/>. A frame's arguments belong to the frame that
+    /// triggered the action, which is not necessarily the frame the action leaves
+    /// the entity in: <c>A_Overlay</c> changes another layer's state and still has
+    /// to see its own arguments.
+    /// </summary>
+    public delegate void FrameActionFunction(Entity entity, in FrameArgs args);
+
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
 
     private static readonly Dictionary<string, ActionFunction> ActionFunctions = new(StringComparer.OrdinalIgnoreCase)
@@ -399,6 +408,17 @@ public static class EntityActionFunctions
         ["A_FireRailGun"] = A_FireRailGun
     };
 
+    /// <summary>
+    /// Actions that take their frame arguments as a parameter. A name listed here is
+    /// dispatched through <see cref="FrameActionFunction"/> instead of
+    /// <see cref="ActionFunction"/>, so the action sees the arguments of the frame
+    /// that triggered it even after it changes the entity's state.
+    /// </summary>
+    private static readonly Dictionary<string, FrameActionFunction> FrameActionFunctions =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+        };
+
     public static ActionFunction? Find(string? actionFuncName)
     {
         if (actionFuncName != null)
@@ -407,6 +427,20 @@ public static class EntityActionFunctions
                 return func;
             Log.Warn("Unable to find action function: {0}", actionFuncName);
         }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The argument taking implementation of an action, or null when the action has
+    /// none. A caller prefers this over <see cref="Find"/> so an action can read the
+    /// arguments of the frame that triggered it rather than of the frame the entity
+    /// is in now.
+    /// </summary>
+    public static FrameActionFunction? FindWithArguments(string? actionFuncName)
+    {
+        if (actionFuncName != null && FrameActionFunctions.TryGetValue(actionFuncName, out FrameActionFunction? func))
+            return func;
 
         return null;
     }

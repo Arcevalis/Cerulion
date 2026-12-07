@@ -22,6 +22,7 @@ using Cerulion.Util.Configs.Components;
 using Cerulion.Util.Configs.Extensions;
 using Cerulion.Util.Consoles;
 using Cerulion.Util.Extensions;
+using Cerulion.Util.Profiling;
 using Cerulion.Util.Profiling.Timers;
 using Cerulion.Util.Timing;
 using Cerulion.World;
@@ -32,6 +33,7 @@ using Cerulion.World.Entities.Inventories.Powerups;
 using Cerulion.World.Entities.Players;
 using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.StatusBar;
+using Cerulion.ZSharp.Runtime;
 using System;
 using System.Collections.Generic;
 using static Cerulion.Render.Common.RenderDimensions;
@@ -96,6 +98,11 @@ public partial class WorldLayer
 
     private readonly List<StringSlice> m_lineWrapStrings = [];
 
+    /// <summary>The surface size the scripted status bar was last told about.</summary>
+    private int m_scriptHudWidth = -1;
+
+    private int m_scriptHudHeight = -1;
+
     private void DrawHud(HudRenderContext hudContext, IHudRenderContext hud, bool automapVisible)
     {
         m_scale = (float)m_config.Hud.Scale.Value;
@@ -114,6 +121,10 @@ public partial class WorldLayer
         {
             sbarCoverage = StatusBarRenderer.GetCoverage(activeSbarLayout);
         }
+
+        // The underlay is drawn first, over the 3D view and under everything the HUD
+        // pass adds, which is where a mod's tracking reticle belongs.
+        DrawScriptUnderlay(hud);
 
         if ((m_renderHudOptions & RenderHudOptions.Weapon) != 0)
             DrawWeapon(hud, hudContext);
@@ -137,6 +148,7 @@ public partial class WorldLayer
                 suppressTime: (sbarCoverage & StatusBarCoverage.Time) != 0);
 
             DrawBottomHud(hud, automapVisible, activeSbarLayout);
+            DrawScriptStatusBar(hud, activeSbarLayout);
 
             DrawProfilerStats(hud);
 
@@ -182,6 +194,9 @@ public partial class WorldLayer
             var alpha = 1 - (float)m_config.Hud.AutoMap.OverlayBackdropTransparency;
             hud.FillBox((0, 0, hud.Width, hud.Height), color, alpha: alpha);
         }
+
+        // The overlay is last, so it covers the HUD as well as the 3D view.
+        DrawScriptOverlay(hud);
     }
 
     private void DrawProfilerStats(IHudRenderContext hud)
@@ -331,6 +346,172 @@ public partial class WorldLayer
         return sbarDef.StatusBars[0];
     }
     
+    /// <summary>
+    /// Runs the scripted status bar's <c>Draw</c> with a screen target captured, at
+    /// the point in the pass where the native bar would have been drawn.
+    /// </summary>
+    /// <remarks>
+    /// The drawing time is charged to <c>Render.ScriptHud</c> rather than to the
+    /// whole HUD pass, so a heavy bar can be told apart from the engine's own HUD.
+    /// The target is created per frame because the render context only exists for the
+    /// duration of the pass; the bar itself lives on the world.
+    /// </remarks>
+    private void DrawScriptStatusBar(IHudRenderContext hud, StatusBarLayoutDef? activeLayout)
+    {
+        if (!WorldStatic.World.DrawHud || !World.HasScriptStatusBar)
+            return;
+
+        ProfilerStopwatch scriptHud = m_profiler.Render.ScriptHud;
+        scriptHud.Start();
+
+        try
+        {
+            // A script picks its own colours, so it draws in truecolor: with palette
+            // drawing on, a tint would be translated through the palette and a mod's
+            // Font.CR_* would come out as whatever colour the palette maps to.
+            hud.DrawPalette(false);
+
+            // The bar lays itself out against the surface, so it is told when that
+            // surface changes size. The first frame counts: the bar has never seen a
+            // size before this one.
+            if (hud.Width != m_scriptHudWidth || hud.Height != m_scriptHudHeight)
+            {
+                m_scriptHudWidth = hud.Width;
+                m_scriptHudHeight = hud.Height;
+                World.NotifyScriptStatusBarScreenSizeChanged();
+            }
+
+            HudScreenTarget target = new(hud);
+            int state = HudStateOf(activeLayout);
+            ZRenderFrame frame = BuildRenderFrame();
+            World.DrawScriptStatusBar(target, in frame, state, m_lastTickInfo.Fraction);
+        }
+        finally
+        {
+            EndScriptHud(hud, scriptHud);
+        }
+    }
+
+    /// <summary>
+    /// Runs the <c>RenderUnderlay</c> hooks at the start of the pass that owns the 3D
+    /// view, so they land over the world and under the engine's own HUD.
+    /// </summary>
+    /// <remarks>
+    /// The automap overlay mode renders the HUD twice per frame, once around the weapon
+    /// and once around the HUD itself. Gating on the weapon bit keeps the hook in the
+    /// first of those two passes: running it in both would draw it twice, and the second
+    /// copy would land on top of the automap rather than under it.
+    /// </remarks>
+    private void DrawScriptUnderlay(IHudRenderContext hud)
+    {
+        if (!WorldStatic.World.DrawHud || !World.HasScriptHud ||
+            (m_renderHudOptions & RenderHudOptions.Weapon) == 0)
+        {
+            return;
+        }
+
+        ProfilerStopwatch scriptHud = m_profiler.Render.ScriptHud;
+        scriptHud.Start();
+
+        try
+        {
+            hud.DrawPalette(false);
+
+            HudScreenTarget target = new(hud);
+            ZRenderFrame frame = BuildRenderFrame();
+            World.DrawScriptUnderlay(target, in frame);
+        }
+        finally
+        {
+            EndScriptHud(hud, scriptHud);
+        }
+    }
+
+    /// <summary>
+    /// Runs the <c>RenderOverlay</c> hooks at the end of the HUD pass, over everything.
+    /// </summary>
+    private void DrawScriptOverlay(IHudRenderContext hud)
+    {
+        if (!WorldStatic.World.DrawHud || !World.HasScriptHud ||
+            (m_renderHudOptions & RenderHudOptions.Hud) == 0)
+        {
+            return;
+        }
+
+        ProfilerStopwatch scriptHud = m_profiler.Render.ScriptHud;
+        scriptHud.Start();
+
+        try
+        {
+            hud.DrawPalette(false);
+
+            HudScreenTarget target = new(hud);
+            ZRenderFrame frame = BuildRenderFrame();
+            World.DrawScriptOverlay(target, in frame);
+        }
+        finally
+        {
+            EndScriptHud(hud, scriptHud);
+        }
+    }
+
+    /// <summary>
+    /// Runs the bar's <c>DrawCrosshair</c> instead of the engine's crosshair.
+    /// </summary>
+    private void DrawScriptCrosshair(IHudRenderContext hud)
+    {
+        ProfilerStopwatch scriptHud = m_profiler.Render.ScriptHud;
+        scriptHud.Start();
+
+        try
+        {
+            hud.DrawPalette(false);
+
+            HudScreenTarget target = new(hud);
+            ZRenderFrame frame = BuildRenderFrame();
+            World.DrawScriptCrosshair(target, in frame, m_lastTickInfo.Fraction);
+        }
+        finally
+        {
+            EndScriptHud(hud, scriptHud);
+        }
+    }
+
+    /// <summary>
+    /// Releases everything a frame hook was allowed to change. A script that sets a
+    /// clip and forgets to clear it would otherwise crop the rest of the pass, and a
+    /// script that throws would leave palette drawing off for it.
+    /// </summary>
+    private static void EndScriptHud(IHudRenderContext hud, ProfilerStopwatch scriptHud)
+    {
+        hud.ClearClipRect();
+        hud.DrawPalette(true);
+        scriptHud.Stop();
+    }
+
+    /// <summary>
+    /// The reference's <c>EHudState</c> for the active layout: 1 for the fullscreen
+    /// HUD, 0 for the normal bar, and 0 when the engine has no bar at all.
+    /// </summary>
+    private static int HudStateOf(StatusBarLayoutDef? activeLayout) =>
+        activeLayout is { FullscreenRender: true } ? 1 : 0;
+
+    /// <summary>The camera state a frame hook sees, interpolated like the frame it is drawn on.</summary>
+    private ZRenderFrame BuildRenderFrame()
+    {
+        Player camera = World.GetCameraPlayer();
+        var oldCamera = camera.GetCamera(m_lastTickInfo.Fraction);
+
+        return new ZRenderFrame(
+            new ZVec3(oldCamera.PositionInterpolated.X, oldCamera.PositionInterpolated.Y,
+                oldCamera.PositionInterpolated.Z),
+            oldCamera.YawRadians * 180.0 / Math.PI,
+            oldCamera.PitchRadians * 180.0 / Math.PI,
+            0,
+            m_lastTickInfo.Fraction,
+            ZEntityRef.From(camera));
+    }
+
     private void SetHudPadding(IHudRenderContext hud)
     {
         var box = GetNativeDrawBox();
@@ -580,6 +761,11 @@ public partial class WorldLayer
         if (!WorldStatic.World.DrawHud)
             return;
 
+        // A scripted bar that overrides Draw owns the bar, so the engine's own bar is
+        // skipped rather than drawn underneath it.
+        if (World.ScriptStatusBarReplacesNative)
+            return;
+
         if (activeLayout == null) 
             return;
 
@@ -626,8 +812,15 @@ public partial class WorldLayer
             if (powerup is { DrawPowerupEffect: true })
                 hudContext.DrawFuzz = true;
 
-            // Push the gun sprite up based on the status bar height
+            // Push the gun sprite up based on the status bar height. A scripted bar
+            // that owns the HUD reports its own height, so the weapon clears it instead
+            // of clearing the native layout it is no longer drawing.
             int yOffset = HudView.GetWeaponOffset(GetActiveStatusBarLayout());
+            if (World.ScriptStatusBarReplacesNative)
+            {
+                ZRenderFrame scriptFrame = BuildRenderFrame();
+                yOffset = World.ScriptStatusBarWeaponOffset(new HudScreenTarget(hud), in scriptFrame, hud.Height);
+            }
             DrawHudWeapon(hud, Player.AnimationWeapon.FrameState, yOffset, flash: false);
             if (Player.AnimationWeapon.FlashState.Frame.BranchType != ActorStateBranch.Stop)
                 DrawHudWeapon(hud, Player.AnimationWeapon.FlashState, yOffset, flash: true);
@@ -787,6 +980,14 @@ public partial class WorldLayer
     {
         if (Player.IsChaseCamera())
             return;
+
+        // A bar that draws its own crosshair owns it, the same way overriding Draw
+        // takes over the bar itself.
+        if (World.ScriptStatusBarReplacesNative && World.ScriptStatusBarHasCustomCrosshair)
+        {
+            DrawScriptCrosshair(hud);
+            return;
+        }
 
         int Width = Math.Max((int)(1 * m_scale), 1);
         int HalfWidth = Math.Max(Width / 2, 1);

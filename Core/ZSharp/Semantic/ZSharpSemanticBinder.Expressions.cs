@@ -23,9 +23,11 @@ public sealed partial class ZSharpSemanticBinder
                     return ErrorExpression(self.Span);
                 }
 
-                if (ZSharpNativeClasses.IsEventHandlerClass(selfClass))
+                if (selfClass.Kind != ZSharpClassKind.Actor)
                 {
-                    SemanticError("'self' has no meaning in an event handler class", self.Span);
+                    SemanticError(selfClass.Kind == ZSharpClassKind.StatusBar
+                        ? "'self' has no meaning in a status bar class"
+                        : "'self' has no meaning in an event handler class", self.Span);
                     return ErrorExpression(self.Span);
                 }
 
@@ -53,10 +55,37 @@ public sealed partial class ZSharpSemanticBinder
                 return BindCast(cast, scope, selfClass, inStatic);
             case ZSharpIsExpression isExpression:
                 return BindIs(isExpression, scope, selfClass, inStatic);
+            case ZSharpVectorExpression vector:
+                return BindVectorLiteral(vector, scope, selfClass, inStatic);
         }
 
         SemanticError("Unsupported expression", expression.Span);
         return ErrorExpression(expression.Span);
+    }
+
+    private ZSharpBoundExpression BindVectorLiteral(ZSharpVectorExpression vector, ZSharpScope scope,
+        ZSharpClassInfo selfClass, bool inStatic)
+    {
+        ZSharpTypeInfo type = vector.Elements.Count == 2 ? ZSharpTypeInfo.Vector2 : ZSharpTypeInfo.Vector3;
+        List<ZSharpBoundExpression> elements = [];
+
+        for (int i = 0; i < vector.Elements.Count; i++)
+        {
+            ZSharpBoundExpression element = BindExpression(vector.Elements[i], scope, selfClass, inStatic);
+            if (element.Type.IsError)
+                return element;
+
+            if (!element.Type.IsNumeric)
+            {
+                SemanticError($"A vector component must be a number, not '{element.Type.DisplayName}'",
+                    vector.Elements[i].Span);
+                return ErrorExpression(vector.Span);
+            }
+
+            elements.Add(Coerce(element, ZSharpTypeInfo.Double, vector.Elements[i].Span));
+        }
+
+        return new ZSharpBoundVectorLiteral(type, elements, vector.Span);
     }
 
     private ZSharpBoundExpression BindIndex(ZSharpIndexExpression index, ZSharpScope scope,
@@ -131,6 +160,15 @@ public sealed partial class ZSharpSemanticBinder
         if (m_cvars != null && m_cvars.TryGetValue(name.Name, out CVarInfo? cvar))
             return new ZSharpBoundCVar(cvar.Name, CVarType(cvar.Type), name.Span);
 
+        // The engine constants and globals come last, so everything a script
+        // declares itself shadows them.
+        ZSharpConstantValue? nativeConstant = ZSharpNativeConstants.Resolve(name.Name);
+        if (nativeConstant != null)
+            return LiteralFromConstant(nativeConstant, name.Span);
+
+        if (ZSharpNativeGlobals.TryResolve(name.Name, out string property, out ZSharpTypeInfo globalType))
+            return new ZSharpBoundGlobal(property, globalType, name.Span);
+
         SemanticError($"Unknown name '{name.Name}'", name.Span);
         return ErrorExpression(name.Span);
     }
@@ -186,6 +224,16 @@ public sealed partial class ZSharpSemanticBinder
             return LiteralFromConstant(enumValue, member.Span);
         }
 
+        // Font.CR_RED, TexMan.Type_MiscPatch and PSprite.WEAPON are constants that
+        // belong to a native type, so they resolve without the host being a value.
+        // A script class of the same name keeps its own members.
+        if (member.Target is ZSharpNameExpression nativeTarget &&
+            !m_classes.ContainsKey(nativeTarget.Name) &&
+            ZSharpNativeConstants.Resolve($"{nativeTarget.Name}.{member.Member}") is { } nativeValue)
+        {
+            return LiteralFromConstant(nativeValue, member.Span);
+        }
+
         // Level is a global object in ZScript, not a type or a local.
         if (member.Target is ZSharpNameExpression { Name: var levelName } &&
             levelName.Equals("Level", System.StringComparison.OrdinalIgnoreCase))
@@ -197,7 +245,7 @@ public sealed partial class ZSharpSemanticBinder
         if (target.Type.IsError)
             return target;
 
-        if (target.Type.Kind == ZSharpTypeKind.Vector3)
+        if (target.Type.IsVector)
             return BindVectorMember(target, member.Member, member.Span);
 
         if (!target.Type.IsClass)
@@ -222,19 +270,23 @@ public sealed partial class ZSharpSemanticBinder
 
     /// <summary>
     /// A read only member of a vector. A component cannot be assigned to, because
-    /// the vector is a value type and the write would be lost.
+    /// the vector is a value type and the write would be lost. <c>Vector2</c> has
+    /// no Z, because a script's 2D vector is a size, not a world coordinate.
     /// </summary>
     private ZSharpBoundExpression BindVectorMember(ZSharpBoundExpression target, string member, ZSharpSpan span)
     {
+        bool isVector3 = target.Type.Kind == ZSharpTypeKind.Vector3;
+
         ZSharpTypeInfo? type = member switch
         {
-            "X" or "Y" or "Z" or "Length" or "LengthSquared" => ZSharpTypeInfo.Double,
+            "X" or "Y" or "Length" or "LengthSquared" => ZSharpTypeInfo.Double,
+            "Z" when isVector3 => ZSharpTypeInfo.Double,
             _ => null
         };
 
         if (type == null)
         {
-            SemanticError($"Vector3 has no member '{member}'", span);
+            SemanticError($"{target.Type.DisplayName} has no member '{member}'", span);
             return ErrorExpression(span);
         }
 
@@ -295,12 +347,24 @@ public sealed partial class ZSharpSemanticBinder
     private ZSharpBoundExpression BindMemberCall(ZSharpMemberExpression member, ZSharpCallExpression call,
         ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
     {
-        // Console is a static engine class, and Printf is its only member.
-        if (member.Target is ZSharpNameExpression { Name: var consoleName } &&
-            consoleName.Equals("Console", System.StringComparison.OrdinalIgnoreCase) &&
-            member.Member.Equals("Printf", System.StringComparison.OrdinalIgnoreCase))
+        // A static function on a native host that is not a value: Screen, TexMan,
+        // Console. The host name is not an expression, so this runs before the
+        // target is bound. A script class of the same name keeps its own methods.
+        if (member.Target is ZSharpNameExpression hostName &&
+            !m_classes.ContainsKey(hostName.Name) &&
+            ZSharpNativeStatics.FindStatic(hostName.Name, member.Member) is { } staticFunction)
         {
-            return BindConsolePrintf(call, scope, selfClass, inStatic);
+            return BindNativeCall(staticFunction, null, call, scope, selfClass, inStatic);
+        }
+
+        // A host that only carries statics is never a value, so a missing member is
+        // reported as a missing function rather than as an unknown name.
+        if (member.Target is ZSharpNameExpression staticHost &&
+            !m_classes.ContainsKey(staticHost.Name) &&
+            ZSharpNativeStatics.IsStaticHost(staticHost.Name))
+        {
+            SemanticError($"Class '{staticHost.Name}' has no function '{member.Member}'", member.Span);
+            return ErrorExpression(call.Span);
         }
 
         // A static function called through a class name: RadiusDebug.Enable(mo)
@@ -316,6 +380,11 @@ public sealed partial class ZSharpSemanticBinder
         ZSharpBoundExpression target = BindExpression(member.Target, scope, selfClass, inStatic);
         if (target.Type.IsError)
             return target;
+
+        // A method on a value type, such as Font.StringWidth. A value type has no
+        // class to search, so it is looked up in the native table instead.
+        if (ZSharpNativeStatics.FindInstance(target.Type, member.Member) is { } instanceFunction)
+            return BindNativeCall(instanceFunction, target, call, scope, selfClass, inStatic);
 
         if (!target.Type.IsClass)
         {
@@ -372,9 +441,17 @@ public sealed partial class ZSharpSemanticBinder
             return BindClassCallCast(ZSharpNativeClasses.Resolve(name.Name)!, name, call, scope, selfClass, inStatic);
 
         // A primitive type in call position is a numeric cast: double(Radius).
+        // Vector2, Vector3 and Color are value types with a construction form, so
+        // those are built rather than cast.
         ZSharpTypeInfo? primitive = ZSharpNativeClasses.Resolve(name.Name);
         if (primitive != null)
         {
+            if (primitive.IsVector)
+                return BindVectorConstruction(primitive, name, call, scope, selfClass, inStatic);
+
+            if (primitive.Kind == ZSharpTypeKind.Color)
+                return BindColorConstruction(name, call, scope, selfClass, inStatic);
+
             if (call.Arguments.Count != 1)
             {
                 SemanticError($"'{name.Name}(...)' takes exactly one value", call.Span);
@@ -510,12 +587,16 @@ public sealed partial class ZSharpSemanticBinder
         arguments.Count > 0 ? arguments[0].Span : method.Span;
 
     /// <summary>
-    /// The natives that are engine hooks driven per entity rather than actions a
+    /// The natives that are engine hooks driven by the engine rather than actions a
     /// script may run on a handle. <c>IsDead</c> is a property read and excluded.
     /// </summary>
     private static bool IsEngineHook(ZSharpNativeMethod native) => native is
         ZSharpNativeMethod.Tick or ZSharpNativeMethod.PostBeginPlay or ZSharpNativeMethod.Initialize or
-        ZSharpNativeMethod.DoEffect or ZSharpNativeMethod.OnDestroy;
+        ZSharpNativeMethod.DoEffect or ZSharpNativeMethod.OnDestroy or ZSharpNativeMethod.StatusBarInit or
+        ZSharpNativeMethod.EventHandlerRenderUnderlay or ZSharpNativeMethod.EventHandlerRenderOverlay or
+        ZSharpNativeMethod.StatusBarTick or ZSharpNativeMethod.StatusBarDraw or
+        ZSharpNativeMethod.StatusBarScreenSizeChanged or ZSharpNativeMethod.StatusBarAttachToPlayer or
+        ZSharpNativeMethod.StatusBarGetTop or ZSharpNativeMethod.StatusBarDrawCrosshair;
 
     private ZSharpBoundExpression BindUnary(ZSharpUnaryExpression unary, ZSharpScope scope, ZSharpClassInfo selfClass,
         bool inStatic)
@@ -636,6 +717,17 @@ public sealed partial class ZSharpSemanticBinder
         return new ZSharpBoundBinary(binary.Operator, leftOperand, rightOperand, operandType, resultType, binary.Span);
     }
 
+    /// <summary>Text that compares with <c>==</c>, including the string-backed aliases.</summary>
+    private static bool IsTextish(ZSharpTypeInfo type) =>
+        type.IsTextAlias || type.Kind is ZSharpTypeKind.String or ZSharpTypeKind.Name;
+
+    /// <summary>
+    /// <c>Color</c> is an <c>int</c> at run time, so it compares with another colour or
+    /// with a number, the way the reference's packed <c>Color</c> does.
+    /// </summary>
+    private static bool IsColorComparable(ZSharpTypeInfo type) =>
+        type.Kind == ZSharpTypeKind.Color || type.IsNumeric;
+
     private ZSharpBoundExpression BindEquality(ZSharpBinaryExpression binary, ZSharpBoundExpression left,
         ZSharpBoundExpression right)
     {
@@ -666,11 +758,29 @@ public sealed partial class ZSharpSemanticBinder
             return new ZSharpBoundBinary(binary.Operator, left, right, left.Type, ZSharpTypeInfo.Bool, binary.Span);
         }
 
-        if (left.Type.Kind is ZSharpTypeKind.String or ZSharpTypeKind.Name ||
-            right.Type.Kind is ZSharpTypeKind.String or ZSharpTypeKind.Name)
+        if (left.Type.IsVector || right.Type.IsVector)
         {
-            bool leftIsText = left.Type.Kind is ZSharpTypeKind.String or ZSharpTypeKind.Name;
-            bool rightIsText = right.Type.Kind is ZSharpTypeKind.String or ZSharpTypeKind.Name;
+            // Vectors compare component by component. A Vector2 and a Vector3 never
+            // compare equal, so mixing them is an error rather than a silent false.
+            if (left.Type.Kind != right.Type.Kind)
+            {
+                SemanticError($"Cannot compare '{left.Type.DisplayName}' with '{right.Type.DisplayName}'",
+                    binary.Span);
+                return ErrorExpression(binary.Span);
+            }
+
+            return new ZSharpBoundBinary(binary.Operator, left, right, left.Type, ZSharpTypeInfo.Bool, binary.Span);
+        }
+
+        // TextureID and Font are strings at run time and Color is an int, so they
+        // compare the way those do. Without this a mod's `if (tex == "STBAR")` or
+        // `if (col == 0)` is rejected even though the binder stores them as a string
+        // and an int.
+        bool leftIsText = IsTextish(left.Type);
+        bool rightIsText = IsTextish(right.Type);
+
+        if (leftIsText || rightIsText)
+        {
             if (!leftIsText || !rightIsText)
             {
                 SemanticError(
@@ -685,6 +795,19 @@ public sealed partial class ZSharpSemanticBinder
                 : ZSharpTypeInfo.String;
 
             return new ZSharpBoundBinary(binary.Operator, left, right, operandType, ZSharpTypeInfo.Bool, binary.Span);
+        }
+
+        if (left.Type.Kind == ZSharpTypeKind.Color || right.Type.Kind == ZSharpTypeKind.Color)
+        {
+            if (!IsColorComparable(left.Type) || !IsColorComparable(right.Type))
+            {
+                SemanticError(
+                    $"Cannot compare '{left.Type.DisplayName}' with '{right.Type.DisplayName}'", binary.Span);
+                return ErrorExpression(binary.Span);
+            }
+
+            return new ZSharpBoundBinary(binary.Operator, left, right, ZSharpTypeInfo.Int, ZSharpTypeInfo.Bool,
+                binary.Span);
         }
 
         if (left.Type.Kind == ZSharpTypeKind.Bool || right.Type.Kind == ZSharpTypeKind.Bool)
@@ -894,6 +1017,15 @@ public sealed partial class ZSharpSemanticBinder
         if (!ZSharpConversions.CanImplicitlyConvert(expression.Type, target))
             return expression;
 
+        // A whole number used where a real is expected becomes a real literal, so
+        // the generated code reads `4.0d` instead of `((double)(4))`. The widening
+        // is lossless for every value an int literal can hold.
+        if (target.Kind == ZSharpTypeKind.Double && expression is ZSharpBoundLiteral literal &&
+            !literal.IsFloatingPoint && !literal.IsString && !literal.IsBoolean && !literal.IsNull)
+        {
+            return ZSharpBoundLiteral.FromDouble(literal.Integer, span);
+        }
+
         return target.IsNumeric ? new ZSharpBoundCast(expression, target, span) : expression;
     }
 
@@ -933,39 +1065,184 @@ public sealed partial class ZSharpSemanticBinder
         return new ZSharpBoundMethodCall(method, null, arguments, isSuperCall: false, call.Span);
     }
 
-    private ZSharpBoundExpression BindConsolePrintf(ZSharpCallExpression call, ZSharpScope scope,
-        ZSharpClassInfo selfClass, bool inStatic)
+    /// <summary>
+    /// Binds a call to a native function. A <c>vararg</c> function takes its extra
+    /// arguments as a flat boxed list, so each one is only checked for being
+    /// boxable; the callee reads and validates them as its own tag list.
+    /// </summary>
+    private ZSharpBoundExpression BindNativeCall(ZSharpNativeFunctionInfo function, ZSharpBoundExpression? receiver,
+        ZSharpCallExpression call, ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
     {
-        if (call.Arguments.Count == 0)
+        string name = $"{function.Host}.{function.Member}";
+        int fixedCount = function.Parameters.Count;
+        int given = call.Arguments.Count;
+
+        if (function.IsVarArg)
         {
-            SemanticError("Console.Printf needs a format string", call.Span);
-            return ErrorExpression(call.Span);
+            // A vararg call's trailing slots are the untyped list, so its fixed
+            // arguments are all required: a default and a tag list would be
+            // indistinguishable.
+            if (given < fixedCount)
+            {
+                SemanticError(
+                    $"Function '{name}' expects at least {fixedCount} argument(s) but was given {given}", call.Span);
+                return ErrorExpression(call.Span);
+            }
         }
-
-        ZSharpBoundExpression format = BindExpression(call.Arguments[0], scope, selfClass, inStatic);
-        if (format.Type.IsError)
-            return format;
-
-        if (!ZSharpConversions.CanImplicitlyConvert(format.Type, ZSharpTypeInfo.String))
+        else
         {
-            SemanticError(
-                $"Console.Printf expects a string format but got '{format.Type.DisplayName}'", call.Arguments[0].Span);
-            return ErrorExpression(call.Span);
-        }
+            if (given > fixedCount)
+            {
+                SemanticError($"Function '{name}' expects {fixedCount} argument(s) but was given {given}", call.Span);
+                return ErrorExpression(call.Span);
+            }
 
-        format = Coerce(format, ZSharpTypeInfo.String, call.Arguments[0].Span);
+            // Every parameter a call leaves out has to have a compile time default,
+            // exactly like a script function's.
+            for (int i = given; i < fixedCount; i++)
+            {
+                if (function.Parameters[i].Default == null)
+                {
+                    SemanticError(
+                        $"Function '{name}' expects {fixedCount} argument(s) but was given {given}", call.Span);
+                    return ErrorExpression(call.Span);
+                }
+            }
+        }
 
         List<ZSharpBoundExpression> arguments = [];
-        for (int i = 1; i < call.Arguments.Count; i++)
+        for (int i = 0; i < given; i++)
         {
             ZSharpBoundExpression argument = BindExpression(call.Arguments[i], scope, selfClass, inStatic);
             if (argument.Type.IsError)
                 return argument;
 
+            if (i >= fixedCount)
+            {
+                // A vararg argument is boxed, so anything that has a boxed form is
+                // accepted. An array and a void value have none.
+                if (argument.Type.IsArray || argument.Type.IsVoid)
+                {
+                    SemanticError(
+                        $"Argument {i + 1} of '{name}' cannot be passed to a vararg parameter; '{argument.Type.DisplayName}' has no boxed form",
+                        call.Arguments[i].Span);
+                    return ErrorExpression(call.Span);
+                }
+
+                arguments.Add(argument);
+                continue;
+            }
+
+            ZSharpParameterInfo parameter = function.Parameters[i];
+            if (!ZSharpConversions.CanImplicitlyConvert(argument.Type, parameter.Type))
+            {
+                SemanticError(
+                    $"Argument {i + 1} of '{name}' is '{parameter.Type.DisplayName}' but got '{argument.Type.DisplayName}'",
+                    call.Arguments[i].Span);
+            }
+            else
+            {
+                argument = Coerce(argument, parameter.Type, call.Arguments[i].Span);
+            }
+
             arguments.Add(argument);
         }
 
-        return new ZSharpBoundPrintf(format, arguments, call.Span);
+        // Omitted arguments come from the declaration's default, which is already a
+        // constant.
+        if (!function.IsVarArg)
+        {
+            for (int i = given; i < fixedCount; i++)
+            {
+                ZSharpParameterInfo parameter = function.Parameters[i];
+                ZSharpBoundExpression argument = LiteralFromConstant(parameter.Default!, parameter.Span);
+
+                if (!ZSharpConversions.CanImplicitlyConvert(argument.Type, parameter.Type))
+                {
+                    SemanticError(
+                        $"The default value of parameter '{parameter.Name}' of '{name}' is '{argument.Type.DisplayName}' but the parameter is '{parameter.Type.DisplayName}'",
+                        parameter.Span);
+                }
+                else
+                {
+                    argument = Coerce(argument, parameter.Type, parameter.Span);
+                }
+
+                arguments.Add(argument);
+            }
+        }
+
+        return new ZSharpBoundNativeCall(function, receiver, arguments, function.IsVarArg ? fixedCount : -1,
+            call.Span);
+    }
+
+    /// <summary>
+    /// <c>Vector2(x, y)</c> and <c>Vector3(x, y, z)</c>, the construction form the
+    /// reference declares on both structs. It builds the same value as the literal
+    /// syntax, so a mod may use whichever it prefers.
+    /// </summary>
+    private ZSharpBoundExpression BindVectorConstruction(ZSharpTypeInfo type, ZSharpNameExpression name,
+        ZSharpCallExpression call, ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
+    {
+        int expected = type.Kind == ZSharpTypeKind.Vector2 ? 2 : 3;
+        if (call.Arguments.Count != expected)
+        {
+            SemanticError($"'{name.Name}' takes exactly {expected} component(s)", call.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        List<ZSharpBoundExpression> elements = [];
+        for (int i = 0; i < call.Arguments.Count; i++)
+        {
+            ZSharpBoundExpression element = BindExpression(call.Arguments[i], scope, selfClass, inStatic);
+            if (element.Type.IsError)
+                return element;
+
+            if (!element.Type.IsNumeric)
+            {
+                SemanticError($"A vector component must be a number, not '{element.Type.DisplayName}'",
+                    call.Arguments[i].Span);
+                return ErrorExpression(call.Span);
+            }
+
+            elements.Add(Coerce(element, ZSharpTypeInfo.Double, call.Arguments[i].Span));
+        }
+
+        return new ZSharpBoundVectorLiteral(type, elements, call.Span);
+    }
+
+    /// <summary>
+    /// <c>Color(alpha, red, green, blue)</c> and <c>Color(red, green, blue)</c>,
+    /// the two constructors the reference declares. The three argument form leaves
+    /// alpha at 0, which is what the reference does.
+    /// </summary>
+    private ZSharpBoundExpression BindColorConstruction(ZSharpNameExpression name, ZSharpCallExpression call,
+        ZSharpScope scope, ZSharpClassInfo selfClass, bool inStatic)
+    {
+        if (call.Arguments.Count is not (3 or 4))
+        {
+            SemanticError("'Color' takes 3 or 4 components", call.Span);
+            return ErrorExpression(call.Span);
+        }
+
+        List<ZSharpBoundExpression> components = [];
+        for (int i = 0; i < call.Arguments.Count; i++)
+        {
+            ZSharpBoundExpression component = BindExpression(call.Arguments[i], scope, selfClass, inStatic);
+            if (component.Type.IsError)
+                return component;
+
+            if (!component.Type.IsIntegral && component.Type.Kind != ZSharpTypeKind.Color)
+            {
+                SemanticError($"A color component must be an integer, not '{component.Type.DisplayName}'",
+                    call.Arguments[i].Span);
+                return ErrorExpression(call.Span);
+            }
+
+            components.Add(Coerce(component, ZSharpTypeInfo.Int, call.Arguments[i].Span));
+        }
+
+        return new ZSharpBoundColorLiteral(components.Count == 4, components, call.Span);
     }
 
     private ZSharpBoundExpression BindLevelValue(string member, ZSharpSpan span)
@@ -1048,9 +1325,9 @@ public sealed partial class ZSharpSemanticBinder
             return ErrorExpression(span);
         }
 
-        if (target.IsNumeric || target.Kind == ZSharpTypeKind.Bool)
+        if (target.IsNumeric || target.Kind is ZSharpTypeKind.Bool or ZSharpTypeKind.Color)
         {
-            if (operand.Type.IsNumeric || operand.Type.Kind == ZSharpTypeKind.Bool)
+            if (operand.Type.IsNumeric || operand.Type.Kind is ZSharpTypeKind.Bool or ZSharpTypeKind.Color)
                 return new ZSharpBoundCast(operand, target, span);
 
             SemanticError($"Cannot cast '{operand.Type.DisplayName}' to '{target.DisplayName}'", span);

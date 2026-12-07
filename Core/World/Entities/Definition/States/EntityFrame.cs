@@ -17,7 +17,29 @@ public class EntityFrame
     public int Ticks;
     public bool IsInvisible;
     public EntityFrameProperties Properties;
-    public ActionFunction? ActionFunction;
+
+    /// <summary>
+    /// The action this frame runs. Setting it re-resolves
+    /// <see cref="FrameActionFunction"/>, because the two must describe the same
+    /// action: DEHACKED replaces the action on an existing frame, and a stale argument
+    /// taking delegate would otherwise win at dispatch and ignore the patch.
+    /// </summary>
+    public ActionFunction? ActionFunction
+    {
+        get => m_actionFunction;
+        set
+        {
+            m_actionFunction = value;
+            FrameActionFunction = FindWithArguments(value?.Method.Name);
+        }
+    }
+
+    /// <summary>
+    /// The argument taking implementation of the same action, when it has one. It is
+    /// set only by <see cref="EntityActionFunctions.FindWithArguments"/>, so every
+    /// action written before that existed is untouched.
+    /// </summary>
+    public FrameActionFunction? FrameActionFunction;
     public int NextFrameIndex;
     public ActorStateBranch BranchType;
 
@@ -41,6 +63,8 @@ public class EntityFrame
     public readonly bool IsSlowTickTracer;
 
     private readonly EntityFrameTable m_table;
+
+    private ActionFunction? m_actionFunction;
 
     public EntityFrame(EntityFrameTable table, string sprite, int frame, int ticks, in EntityFrameProperties properties,
         ActionFunction? actionFunction, int nextFrameIndex, string vanillaActorName, IList<object>? frameArgs = null)

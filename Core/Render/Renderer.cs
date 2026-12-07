@@ -617,6 +617,12 @@ public partial class Renderer : IProfilerRenderCounts, IDisposable
                 case RenderCommandType.DepthTest:
                     HandleDepthCommand(renderCommands.DepthCommands[cmd.Index]);
                     break;
+                case RenderCommandType.HudClip:
+                    // Flush first: the clip only applies to what comes after it, and
+                    // the queued quads were built against the previous one.
+                    DrawHudImagesIfAnyQueued(m_viewport, m_renderInfo.Uniforms);
+                    m_hudRenderer.SetClip(renderCommands.HudClipCommands[cmd.Index]);
+                    break;
                 default:
                     Fail($"Unsupported render command type: {cmd.Type}");
                     break;

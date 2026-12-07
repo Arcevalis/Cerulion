@@ -129,7 +129,40 @@ public sealed partial class ZSharpSemanticBinder
             info.BaseClass = ResolveBaseClass(declaration, info);
         }
 
+        // The kind belongs to the native root, so it is read from there rather than
+        // copied from the immediate parent. Copying in source order would misclassify
+        // a class whose script parent is declared later in the file, because that
+        // parent still holds the default kind at that point. Walking to the root is
+        // order independent and needs no fixed point iteration.
+        foreach (var declaration in declarations)
+        {
+            ZSharpClassInfo info = m_classes[declaration.Name];
+            info.Kind = ResolveKind(info);
+        }
+
         DetectInheritanceCycles(declarations);
+    }
+
+    /// <summary>
+    /// The kind of a class is the kind of the nearest ancestor that has one: the native
+    /// event handler or status bar root, or <c>Actor</c> when there is none. Reading the
+    /// nearest one rather than the immediate parent keeps the result independent of
+    /// declaration order, because an unresolved script parent still reads as
+    /// <c>Actor</c> but the native root behind it does not.
+    /// </summary>
+    private static ZSharpClassKind ResolveKind(ZSharpClassInfo info)
+    {
+        ZSharpClassInfo? current = info;
+
+        for (int depth = 0; current != null && depth < MaxInheritanceDepth; depth++)
+        {
+            if (current.Kind != ZSharpClassKind.Actor)
+                return current.Kind;
+
+            current = current.BaseClass;
+        }
+
+        return ZSharpClassKind.Actor;
     }
 
     private ZSharpClassInfo ResolveBaseClass(ZSharpClassDecl declaration, ZSharpClassInfo info)
@@ -144,6 +177,11 @@ public sealed partial class ZSharpSemanticBinder
         // with the world instead. It is a valid executable script class.
         if (ZSharpNativeClasses.IsEventHandlerParent(parent))
             return ZSharpNativeClasses.EventHandler;
+
+        // A status bar is a world level object too, but it owns a part of the HUD
+        // rather than reacting to events.
+        if (ZSharpNativeClasses.IsStatusBarParent(parent))
+            return ZSharpNativeClasses.BaseStatusBar;
 
         if (parent.Equals("Object", System.StringComparison.OrdinalIgnoreCase))
         {

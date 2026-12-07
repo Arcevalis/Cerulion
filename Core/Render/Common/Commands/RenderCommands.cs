@@ -31,7 +31,14 @@ public enum RenderCommandType
     Hud,
     Transition,
     Scissor,
-    DepthTest
+    DepthTest,
+
+    /// <summary>
+    /// Restricts the HUD draws queued after this command to a rectangle, or clears
+    /// the restriction. Unlike <see cref="Scissor"/> this is in HUD coordinates, so
+    /// it survives the virtual resolution and the viewport projection.
+    /// </summary>
+    HudClip
 }
 
 [StructLayout(LayoutKind.Sequential)]
@@ -70,6 +77,12 @@ public class RenderCommands
     public DynamicArray<ScissorCommand> ScissorCommands = [];
     public DynamicArray<DepthCommand> DepthCommands = [];
 
+    /// <summary>
+    /// The HUD clip rectangles, in HUD coordinates. A null entry clears the clip,
+    /// which is how a pass returns to drawing unrestricted.
+    /// </summary>
+    public DynamicArray<ImageBox2I?> HudClipCommands = [];
+
     public Dimension RenderDimension => m_renderDimensions;
     public Dimension WindowDimension => m_windowDimensions;
     public Vec2I Offset => m_offset;
@@ -105,6 +118,7 @@ public class RenderCommands
         TransitionCommands.Clear();
         ScissorCommands.Clear();
         DepthCommands.Clear();
+        HudClipCommands.Clear();
 
         ResolutionInfo = new ResolutionInfo { VirtualDimensions = RenderDimension };
         m_scale = Vec2D.One;
@@ -196,6 +210,24 @@ public class RenderCommands
         Commands.Add(new RenderCommand(RenderCommandType.DepthTest, DepthCommands.Count));
         DepthCommands.Add(new DepthCommand(enable));
     }
+
+    /// <summary>
+    /// Restricts the HUD draws queued after this command to <paramref name="clip"/>,
+    /// or removes the restriction when it is null.
+    /// </summary>
+    public void HudClip(ImageBox2I? clip)
+    {
+        Commands.Add(new RenderCommand(RenderCommandType.HudClip, HudClipCommands.Count));
+        HudClipCommands.Add(clip);
+    }
+
+    /// <summary>
+    /// Moves a rectangle from the HUD's coordinate space into the renderer's, the same
+    /// way a draw call does. A clip has to go through this too, or it is the one piece
+    /// of HUD geometry that ignores the offset and the virtual resolution it is meant
+    /// to crop.
+    /// </summary>
+    public ImageBox2I TranslateHudRect(ImageBox2I rect) => TranslateDimensions(rect);
 
     /// <summary>
     /// Sets a virtual resolution to draw with.

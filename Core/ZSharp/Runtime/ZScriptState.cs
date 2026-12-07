@@ -20,6 +20,14 @@ public static class ZScriptState
     public static ZVec3 ReadVector(BinaryReader reader) =>
         new(reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble());
 
+    public static void WriteVector2(BinaryWriter writer, ZVec2 value)
+    {
+        writer.Write(value.X);
+        writer.Write(value.Y);
+    }
+
+    public static ZVec2 ReadVector2(BinaryReader reader) => new(reader.ReadDouble(), reader.ReadDouble());
+
     public static void WriteEntity(BinaryWriter writer, ZEntityRef value) => value.WriteState(writer);
 
     public static ZEntityRef ReadEntity(BinaryReader reader) => ZEntityRef.ReadState(reader);

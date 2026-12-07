@@ -9,11 +9,21 @@ way `ACS.md` and `UDMF.md` are kept current.
 
 ## Status
 
-**Milestone M2.** Declarations still load through DECORATE, and executable script code is compiled to C# and
+**Milestone M3 (in progress).** Declarations still load through DECORATE, and executable script code is compiled to C# and
 run per entity or per world. On top of M1, a class can now use inline state code, the tier 1 `Actor` and
 `EventHandler` surface, `CVARINFO` globals, `ThinkerIterator`, `Level`, local arrays, the `is` operator and
 cross object script field and function access. Script fields are saved. The acceptance target, Nash
 Muhandes' RadiusDebug, loads, runs and renders its MODELDEF model without a single diagnostic.
+
+M2.5 added the foundation the HUD milestone needs and changed no behaviour on its own: the `Vector2`,
+`Color`, `TextureID` and `Font` value types, the engine's `DTA_*` / `FStyle` / text colour / `TexMan`
+constants, the engine globals (`gametic`, `leveltime`, `smallfont`, …), `vararg` native calls, a shared world
+script object base, a render-phase screen seam and a second frame action dispatch that takes arguments.
+
+M3a to M3c turn that into a HUD: `Screen`, `Font` and `TexMan` draw from a frame hook, a `BaseStatusBar`
+subclass can own the status bar, and an `EventHandler` can draw under and over it with `RenderUnderlay` and
+`RenderOverlay`. The acceptance mod, `Tests/Resources/hudlab.zip`, draws its own bar, an underlay rule and a
+moving overlay in-client. Psprites (`FindPSprite`, `A_Overlay`) and randomness are the remaining half of M3.
 
 ## Pipeline
 
@@ -64,13 +74,21 @@ is available to ZScript as well.
 | `int`, `uint`, `float`, `double`, `bool` | same | |
 | `string` | `string` | |
 | `name` | `string` | Compared case insensitively. |
-| `Vector3` | `ZVec3` | A plain value type; scripts cannot reach engine memory through it. `X`, `Y`, `Z`, `Length` and `LengthSquared` are readable. The components of `Scale` are also writable. |
+| `Vector3` | `ZVec3` | A plain value type; scripts cannot reach engine memory through it. `X`, `Y`, `Z`, `Length` and `LengthSquared` are readable. The components of `Scale` are also writable. Built from `(x, y, z)` or `Vector3(x, y, z)`. |
+| `Vector2` | `ZVec2` | The same value type in two dimensions: `X`, `Y`, `Length`, `LengthSquared` and the arithmetic operators. Built from `(x, y)` or `Vector2(x, y)`. Comparing it with a `Vector3` is an error, and so is assigning one to the other, because the reference keeps them distinct. |
+| `Color` | `int` | A packed `0xAARRGGBB` integer, so a script can store one in an `int` and pass one where an int is expected. `Color(alpha, red, green, blue)` and `Color(red, green, blue)` are the reference's two constructors; each component is clamped to 0..255, and the three argument form leaves alpha at 0 exactly as the reference does. |
+| `TextureID` | `string` | A texture name. The empty string means "no texture". A string literal or a `name` converts to one. |
+| `Font` | `string` | A font name, as the archive collection knows it. A string literal or a `name` converts to one. |
 | an actor class | `ZEntityRef` | A handle, not a reference. See "Handles". |
 | `ThinkerIterator` | `ZThinkerIterator` | `Create("Actor")` and `Next()`, a snapshot of the thinkers at creation. |
 | `WorldEvent` | `ZWorldEvent` | The `thing` member of an event. |
 | `T name[]` | `ZArray<T>` | Fixed size, built from an initializer list. |
 
-Implicit conversions are widening numbers (`int` to `float` / `double`, `float` to `double`), `null` to a
+A `Color`, a `TextureID` and a `Font` are value types with no identity and no `null`: nothing a script can do
+to one can reach engine state.
+
+Implicit conversions are widening numbers (`int` to `float` / `double`, `float` to `double`), `int` to
+`Color` and `Color` to `int`, a string literal or a `name` to `TextureID` / `Font` (and back), `null` to a
 class type, a subclass to its base, `string` to `name` and `name` to `string`. Everything else needs a
 cast.
 
@@ -107,7 +125,37 @@ cast.
 | `Level.pixelstretch` | `1.2`, the Doom pixel aspect. |
 | `Level.totaltime`, `Level.time` | Tics, from the game clock and the map clock. Divide by 35 for seconds. |
 | `Level.mapname` | The current map name. |
-| `Console.Printf(format, ...)` | A `printf` subset (`%s`, `%d`, `%f`, `%x`) with `\c[NAME]` colour codes. The line goes to the console. |
+| `Console.Printf(format, ...)` | A `printf` subset (`%s`, `%d`, `%f`, `%x`) with `\c[NAME]` colour codes. The line goes to the console. It is a `vararg` native call, so any number of extra arguments is accepted and each one is boxed. |
+| `consoleplayer` | `0`. This engine is single player. |
+| `gametic`, `leveltime` | Tics, from engine start and from the level clock. |
+| `smallfont` / `SmallFont`, `bigfont` / `BigFont`, `ConFont` | The standard fonts, as `Font` values. |
+| `multiplayer`, `netgame` | `false`. |
+| `viewactive` | `true` while a level view is being drawn. |
+| `automapactive` | `true` while the automap is shown. |
+
+### Engine constants
+
+The constants a mod reads without declaring anything. Their values are copied from the reference port, so a
+mod that compares or passes one gets the number the reference would give it. A declaration of your own with
+the same name wins, so these can be shadowed.
+
+| Constant | Notes |
+|---|---|
+| `DTA_*` | The `DrawTextureTags` values (`DTA_Alpha`, `DTA_320x200`, `DTA_SrcX`, …), starting at `TAG_USER = 1<<30`. |
+| `FSMode_*` | The `EScaleMode` values, including `FSMode_Fit320x200 = 1000`. |
+| `STYLE_*` | The `ERenderStyle` values. Carried so a mod that mentions one parses; render styles are not implemented. |
+| `TEXTCOLOR_*` | The text colour escape sequences (`"\034A"` style), usable as prefixes inside a string. |
+| `Font.CR_*` | The `Font` colour ranges, plus `Font.NUM_TEXT_COLORS`. |
+| `TexMan.Type_*` / `TexMan.TYPE_*`, `TexMan.TryAny` and the other `TexMan` flags | Texture lookup types and flags. |
+| `PSprite.WEAPON`, `PSprite.FLASH`, `PSprite.STRIFEHANDS`, `PSprite.TARGET*` | The psprite layer ids. `WEAPON` is 1 and `FLASH` is 1000. |
+
+### Vararg native calls
+
+A native function declared `vararg` accepts any number of extra arguments after its fixed ones. Each extra
+argument is boxed and passed as one list; the callee reads it with a typed reader, so a missing or mistyped
+value becomes a default rather than an exception. An array has no boxed form and is rejected with `ZS0016`.
+`Console.Printf` and the tag-taking drawing calls (`Screen.DrawTexture`, `DrawText`, `DrawChar`) are the
+`vararg` functions a script can reach.
 
 ### World event handlers
 
@@ -128,6 +176,90 @@ because this engine has no hubs, and the damage fields are not modelled.
 instance members. `AddEventHandlers` in `ZMAPINFO` is not read yet: every `EventHandler` class in the unit is
 instantiated.
 
+### The scripted HUD
+
+Drawing happens inside a frame hook. The engine captures a screen target for the duration of the hook, every
+`Screen` call writes into it immediately, and there is no queued command list and no other thread involved.
+
+| Hook | When |
+|---|---|
+| `RenderUnderlay(RenderEvent e)` on an `EventHandler` | At the start of the HUD pass, over the 3D view and under everything else the HUD draws. |
+| `BaseStatusBar.Draw(int state, double TicFrac)` | Where the engine's own status bar would be drawn. `state` is 0 for the normal bar and 1 for the fullscreen HUD. |
+| `RenderOverlay(RenderEvent e)` on an `EventHandler` | At the end of the HUD pass, over the HUD as well as the view. |
+
+Both frame hooks receive a `RenderEvent` with `ViewPos`, `ViewAngle`, `ViewPitch`, `ViewRoll`, `FracTic` and
+`Camera`. They are called every frame while the HUD is drawn; a menu, the console, the automap-only view and a
+paused game do not call them, so a mod cannot draw over those. A `Screen` call outside a frame hook is dropped
+and reported once per class as `ZS0021`; the class keeps running.
+
+#### `BaseStatusBar`
+
+A class that extends `BaseStatusBar` is not an actor and has no definition. One instance exists per world,
+created after the world is populated, and it is never saved: everything it shows is derived from the live
+world each frame.
+
+| Hook | When |
+|---|---|
+| `Init()` | Once, after the world is populated. Layout constants belong here. |
+| `AttachToPlayer(PlayerInfo player)` | Right after `Init`, and again after a respawn, because a respawn creates a new player object. `CPlayer` holds the result. |
+| `Tick()` | Once per tic, charged to the script event timer. |
+| `ScreenSizeChanged()` | When the HUD's size changes, including the first frame, so the bar can redo its layout. |
+| `Draw(int state, double TicFrac)` | Per frame, with a screen target captured. |
+| `GetTopOfStatusBar()` | Asked for the bar's top edge in screen pixels from the top; the engine raises the weapon by half the space the bar covers. |
+| `DrawCrosshair(double TicFrac)` | When the engine would draw its own crosshair, which it skips when this is overridden. |
+
+`CPlayer` is a `PlayerInfo` with `mo` (an actor handle), `health` and `armor`. A bar that overrides `Draw`
+owns the status bar, and the engine's own JSON bar is not drawn for it; a bar that does not override it only
+gets its other hooks, and the native bar is drawn as usual. Overriding `Draw` on a script base class counts:
+the subclass inherits the generated override. A class that declares no `Draw` of its own therefore still owns
+the bar when a script ancestor declares one.
+
+A mod that declares several bar classes gets the most derived one. That is the normal base/derived shape and is
+not warned about; unrelated bar classes are, with one warning.
+
+The class's field and `static` initializers run once before `Init`, so
+`int panelTop = 12;` is 12 by the time any hook runs.
+
+A bar that owns the HUD also takes over the message line the engine's bar would have drawn: the "picked up a
+shotgun" style text is rendered by the native bar, so a mod that replaces the bar has to draw its own. The
+console log and the centred messages are separate and still draw.
+
+#### `Screen`
+
+Coordinates are real framebuffer pixels from the top left, y down, unless a call asks for a virtual space.
+`Screen.GetWidth()` and `GetHeight()` report the space currently in effect, so a layout and the calls that
+draw it always agree.
+
+| Function | Notes |
+|---|---|
+| `GetWidth()`, `GetHeight()`, `GetTextScreenSize()` | The drawing surface, or 0 / `(0, 0)` outside a frame hook. Measuring never reports a warning: nothing was drawn. |
+| `GetAspectRatio()` | The surface's aspect ratio, or 1.0 outside a frame hook. |
+| `DrawTexture(TextureID tex, bool animate, double x, double y, ...)` | `animate` is accepted and ignored: the texture manager already resolves an animated texture. |
+| `DrawText(Font font, int normalColor, double x, double y, String text, ...)`, `DrawChar(...)` | `normalColor` is a `Font.CR_*` value. A tint multiplies the glyph, so a pre-tinted font such as Doom's `SmallFont` cannot be recoloured; use a grayscale font. |
+| `DrawLine`, `DrawThickLine`, `DrawLineFrame`, `Clear` | Drawn in the current space; they take no tag list, so they are always real pixels unless a virtual dimension is already pushed. |
+| `SetClipRect(x, y, w, h)`, `ClearClipRect()` | The clip applies to the queued quads, not to the GL scissor, so it stays correct under a virtual resolution and under `SetOffset`. A zero width or height clips everything away rather than clearing the clip. The engine clears it after each hook and after the status bar, so a forgotten clip cannot crop the rest of the frame; clear it yourself when only part of your own drawing should be clipped. |
+| `SetOffset(x, y)` | Returns the previous offset so a caller can restore it. |
+| `GetTextureWidth` / `GetTextureHeight` / `GetTextureLeftOffset` / `GetTextureTopOffset` | Read the archive collection, so they work from `Init` as well as from a frame hook. Both offset functions are 0: this engine's texture resources carry no drawing offset. |
+
+Tags honoured: `DTA_Alpha`, `DTA_Color` / `DTA_FillColor`, `DTA_ScaleX` / `DTA_ScaleY` (text scales uniformly
+by the smaller of the two), `DTA_DestWidth` / `DTA_DestHeight`, `DTA_VirtualWidth` / `DTA_VirtualHeight`,
+`DTA_320x200`, `DTA_Clean` / `DTA_CleanNoMove`, `DTA_KeepRatio`, `DTA_SrcX` / `DTA_SrcY` / `DTA_SrcWidth` /
+`DTA_SrcHeight`, `DTA_LeftOffset` / `DTA_TopOffset`, `DTA_CenterOffset`, and the `F` variants of the size and
+offset tags. Any other tag is skipped and reported once per session as `ZS0006`.
+
+#### `Font` and `TexMan`
+
+| Function | Notes |
+|---|---|
+| `Font.StringWidth(String text, bool localize = true)`, `GetHeight()`, `GetCharWidth(int)`, `CanPrint(...)` | Measured from the font's glyphs, so they work outside a frame hook and a bar can lay itself out in `Init`. Colour escapes are skipped. |
+| `Font.FindFont(Name)`, `Font.GetFont(Name)` | A font name, or the empty string / the small font when it is missing. |
+| `TexMan.CheckForTexture(String name, int usetype = Type_Any, int flags = TryAny)` | Resolves a texture name; the empty string means it was not found. This engine has one flat texture namespace, so the use type does not change the answer. |
+| `TexMan.GetScaledSize(TextureID)`, `GetName(TextureID)`, `TextureID.IsValid()` | Size and name of a texture, and whether it resolved. |
+
+The HUD grid factors `CleanXFac`, `CleanYFac`, `CleanWidth` and `CleanHeight` are available as globals. The
+factor is the reference's: one value for both axes from a 400x240 grid, at least 1 and stepped down from 4, so
+1920x1080 gives 3. `CleanWidth` and `CleanHeight` are the surface in those clean units (`width / factor`), not
+in real pixels. Outside a frame hook the factor is 1 and the widths are the 320x200 grid.
 
 ## Not supported
 
@@ -184,6 +316,7 @@ that, so a malformed script cannot flood the log.
 | `ZS0018` | warning | Script execution is not available in this build. Declarations still load. |
 | `ZS0019` | warning | The compilation cache could not be read or written; the build ran without it. |
 | `ZS0020` | error | A script threw or exceeded its execution budget at run time, and that behavior was disabled. |
+| `ZS0021` | warning | A drawing call was made outside a frame hook, so it had nothing to draw into. The draw is dropped and the class keeps running; the message is logged once per class. |
 
 ## Loading order
 
@@ -283,7 +416,12 @@ doomednums
 | M1 (done) | Fields, functions, expressions, statements, semantic and scope checking, `IZSharpCompilerBackend` with a Roslyn backend, disk cache, collectible `AssemblyLoadContext`, `ZBehavior`, `ZEntityRef`. |
 | M1.5 (done) | Engine primitives the standard library needs: actor size and origin, inventory effects, unified action implementations, CVARINFO and the cvar registry, thinker enumeration, `Level`, MODELDEF and MD3 model rendering, per entity scale. |
 | M2 (done) | Inline state code, the tier 1 `Actor` and `A_*` standard library, `EventHandler` hooks, cross object field and function access, local arrays, `is`, script field save data. Acceptance: RadiusDebug loads, runs and renders with zero diagnostics. |
-| M3 | PSprites and `Screen` 2D drawing for `BaseStatusBar` and `RenderOverlay`. |
+| M2.5 (done) | The `Vector2` / `Color` / `TextureID` / `Font` value types, the engine constants and globals, `vararg` native calls, a shared world script object base, the render-phase screen seam with a HUD backed target, and a frame action dispatch that passes arguments. No mod visible behaviour of its own. |
+| M3a (done) | `Screen`, `Font` and `TexMan` drawing, the `DTA_*` tag subset this engine honours, `ZS0021` for a draw outside a frame hook. |
+| M3b (done) | `BaseStatusBar` with its lifecycle, `PlayerInfo`, and one scripted bar per world that can replace the native bar. |
+| M3c (done) | `RenderUnderlay` / `RenderOverlay` on an `EventHandler`, with the `RenderEvent` camera state. |
+| M3d | Psprites as a layer table with `FindPSprite`, `A_Overlay` and friends, and randomness (`random()` as an expression, `RandomPick`, `FRandom`). |
+| M3e (done) | HudLab acceptance mod, documentation, in-client verification. |
 | M4 | `LevelLocals`, geometry mutation through the existing sector and line APIs, `LineTrace`, menus, serializers. |
 
 ### Known gaps worth knowing
@@ -293,6 +431,19 @@ doomednums
   element (`values[i] = 1`); an out of range index faults the behavior.
 - A static function is reachable through its class name (`RadiusDebug.Enable(mo)`). A static field is only
   reached by its bare name from the class that declares it or a subclass; `Class.Field` is not bound.
+- No psprites yet: `FindPSprite`, `PSprite` and the `A_Overlay` family are M3d, so a weapon is still drawn from the
+  engine's own `AnimationWeapon` / `FlashState` pair.
+- `Screen.DrawText` scales text uniformly by the smaller of `DTA_ScaleX` and `DTA_ScaleY`; a non-uniform stretch is
+  not supported. A tint multiplies the glyph, so a pre-tinted font such as Doom's `SmallFont` reads as a darker
+  version of the tint rather than the tint itself; use a grayscale font when a script picks colours.
+- `Screen.DrawLine`, `DrawThickLine`, `DrawLineFrame` and `Clear` take no tag list, so they draw in real pixels
+  unless a virtual dimension is already in effect. They cannot join a `DTA_320x200` layout in one call.
+- `DTA_FlipX`, `DTA_HUDRules`, `DTA_TranslationIndex`, `DTA_RenderStyle` and the stencil, shape and canvas calls
+  are not implemented: a tag is skipped with one `ZS0006` per session, and `Screen.Dim`, `ClearScreen`,
+  `SetScreenFade`, `VirtualToRealCoords`, `GetClipRect` and `GetViewWindow` are not bound at all.
+- `Font.CR_*` colours are representative values, not the reference's per range colour ramps, which come from game
+  data this engine does not read. `Font.StringWidth` sums the glyph widths and skips colour escapes, which is
+  close to what the renderer lays out but not identical for a kerning font.
 - `A_SetSize` treats a negative radius or height as "keep the current value", the same way the DECORATE
   action does.
 - A `user` cvar can be read and set from the console and from a script, but it is not written to

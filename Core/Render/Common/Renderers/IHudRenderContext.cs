@@ -220,5 +220,20 @@ public interface IHudRenderContext : IDisposable
     /// </summary>
     void DrawHud();
 
+    /// <summary>
+    /// Restricts every draw queued from now on to a rectangle, in the same
+    /// coordinates the draws use (the current virtual dimension, top left origin).
+    /// </summary>
+    /// <remarks>
+    /// The clip is applied to the queued quads, not to the GL scissor, so it stays
+    /// correct under a virtual resolution and the renderer's letterboxing. It lasts
+    /// until <see cref="ClearClipRect"/> and is always cleared at the end of the
+    /// pass, so a script that forgets to clear it cannot clip the next frame.
+    /// </remarks>
+    void ClipRect(int x, int y, int width, int height);
+
+    /// <summary>Removes the restriction <see cref="ClipRect"/> set.</summary>
+    void ClearClipRect();
+
     void BorderBox(HudBox box, Color color, int size);
 }

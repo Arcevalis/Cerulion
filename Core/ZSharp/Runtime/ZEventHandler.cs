@@ -28,24 +28,8 @@ public sealed class ZWorldEvent
 /// <see cref="ZBehavior"/> it has no entity: one instance exists per world and the
 /// engine calls its hooks for world level events.
 /// </summary>
-public abstract class ZEventHandler : ZScriptHost
+public abstract class ZEventHandler : ZWorldScriptObject
 {
-    public void Initialize()
-    {
-        if (IsFaulted)
-            return;
-
-        BeginStep();
-        try
-        {
-            OnInitialize();
-        }
-        catch (Exception e)
-        {
-            Fault(e);
-        }
-    }
-
     public void WorldLoaded(ZWorldEvent e)
     {
         if (IsFaulted)
@@ -142,8 +126,42 @@ public abstract class ZEventHandler : ZScriptHost
         }
     }
 
-    protected virtual void OnInitialize()
+    /// <summary>
+    /// Drawn over the 3D view but under the HUD, at the start of the HUD pass.
+    /// </summary>
+    public void RenderUnderlay(ZRenderEvent e)
     {
+        if (IsFaulted || ZScreen.Current == null)
+            return;
+
+        BeginStep();
+        try
+        {
+            OnRenderUnderlay(e);
+        }
+        catch (Exception exception)
+        {
+            Fault(exception);
+        }
+    }
+
+    /// <summary>
+    /// Drawn over everything, at the end of the HUD pass.
+    /// </summary>
+    public void RenderOverlay(ZRenderEvent e)
+    {
+        if (IsFaulted || ZScreen.Current == null)
+            return;
+
+        BeginStep();
+        try
+        {
+            OnRenderOverlay(e);
+        }
+        catch (Exception exception)
+        {
+            Fault(exception);
+        }
     }
 
     protected virtual void OnWorldLoaded(ZWorldEvent e)
@@ -167,6 +185,14 @@ public abstract class ZEventHandler : ZScriptHost
     }
 
     protected virtual void OnWorldThingDied(ZWorldEvent e)
+    {
+    }
+
+    protected virtual void OnRenderUnderlay(ZRenderEvent e)
+    {
+    }
+
+    protected virtual void OnRenderOverlay(ZRenderEvent e)
     {
     }
 }

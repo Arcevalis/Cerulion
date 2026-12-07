@@ -51,4 +51,12 @@ public static class ZSharpDiagnosticCode
     /// the behavior was disabled.
     /// </summary>
     public const string RuntimeFault = "ZS0020";
+
+    /// <summary>
+    /// A drawing call was made while no frame hook was running, so there was
+    /// nothing to draw into. The draw is dropped and reported once per class; the
+    /// class keeps running, because a HUD that draws from the wrong hook is a
+    /// layout bug, not a broken script.
+    /// </summary>
+    public const string ScreenOutsideFrameHook = "ZS0021";
 }

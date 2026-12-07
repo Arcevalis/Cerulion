@@ -385,6 +385,21 @@ public class GLHudRenderContext : IHudRenderContext
         m_commands.DrawHud();
     }
 
+    public void ClipRect(int x, int y, int width, int height)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            // An empty rectangle clips everything away instead of removing the clip:
+            // a caller that computed a zero size meant "draw nothing here".
+            m_commands.HudClip(m_commands.TranslateHudRect(new ImageBox2I(x, y, x, y)));
+            return;
+        }
+
+        m_commands.HudClip(m_commands.TranslateHudRect(new ImageBox2I(x, y, x + width, y + height)));
+    }
+
+    public void ClearClipRect() => m_commands.HudClip(null);
+
     public void BorderBox(HudBox box, Color color, int size)
     {
         HudBox topLine = new((box.TopLeft.X + size, box.TopLeft.Y), (box.TopRight.X - size, box.TopRight.Y + size));

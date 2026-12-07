@@ -117,7 +117,7 @@ public sealed partial class ZSharpSemanticBinder
     {
         ZSharpBoundAssignment => true,
         ZSharpBoundMethodCall => true,
-        ZSharpBoundPrintf => true,
+        ZSharpBoundNativeCall => true,
         ZSharpBoundUnary { Operator: "++" or "--" } => true,
         _ => false
     };

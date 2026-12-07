@@ -165,6 +165,10 @@ public class SinglePlayerWorld : WorldBase
         // Last, because a handler may look at the populated world and must not
         // receive spawn events for the entities map load created.
         RegisterScriptEventHandlers(worldModel?.EventHandlerStates);
+
+        // The scripted status bar is created after the handlers so it sees the same
+        // populated world, and it is never saved: it draws from the live world.
+        RegisterScriptStatusBar();
     }
 
     private void ChaseDistance_OnChanged(object? sender, int value)

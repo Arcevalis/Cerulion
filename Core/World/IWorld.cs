@@ -82,6 +82,12 @@ public interface IWorld : IDisposable
     // Increments every tick, even if the game is paused;
     int GameTicker { get; }
     int LevelTime { get; }
+
+    /// <summary>
+    /// True while the automap is shown. The world layer owns the toggle and mirrors
+    /// it here so a script can read <c>automapactive</c>.
+    /// </summary>
+    bool ScriptAutomapActive { get; set; }
     double Gravity { get; }
     WorldState WorldState { get; }
     List<Line> Lines { get; }

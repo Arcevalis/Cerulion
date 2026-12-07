@@ -151,6 +151,21 @@ public sealed class ZSharpBoundMethodCall : ZSharpBoundExpression
 }
 
 /// <summary>
+/// A vector literal. Every element has already been converted to a number, so the
+/// backend only has to pick the right value type.
+/// </summary>
+public sealed class ZSharpBoundVectorLiteral : ZSharpBoundExpression
+{
+    public readonly IReadOnlyList<ZSharpBoundExpression> Elements;
+
+    public ZSharpBoundVectorLiteral(ZSharpTypeInfo type, IReadOnlyList<ZSharpBoundExpression> elements,
+        ZSharpSpan span) : base(type, span)
+    {
+        Elements = elements;
+    }
+}
+
+/// <summary>
 /// A read only component or measurement of a vector, such as <c>vel.X</c>. M1
 /// exposes these as values; writing one component is not possible because the
 /// vector is a value type, so a write would be silently lost.
@@ -297,17 +312,66 @@ public sealed class ZSharpBoundLevelValue : ZSharpBoundExpression
     }
 }
 
-/// <summary><c>Console.Printf(format, ...)</c>, which prints to the console.</summary>
-public sealed class ZSharpBoundPrintf : ZSharpBoundExpression
+/// <summary>
+/// A <c>Color(...)</c> construction. The components are integers in the order the
+/// reference declares: alpha first when there are four, red first when there are
+/// three (and the alpha of that form is 0).
+/// </summary>
+public sealed class ZSharpBoundColorLiteral : ZSharpBoundExpression
 {
-    public readonly ZSharpBoundExpression Format;
+    public readonly bool HasAlpha;
+    public readonly IReadOnlyList<ZSharpBoundExpression> Components;
+
+    public ZSharpBoundColorLiteral(bool hasAlpha, IReadOnlyList<ZSharpBoundExpression> components, ZSharpSpan span)
+        : base(ZSharpTypeInfo.Color, span)
+    {
+        HasAlpha = hasAlpha;
+        Components = components;
+    }
+}
+
+/// <summary>
+/// A read only engine global such as <c>gametic</c> or <c>smallfont</c>.
+/// </summary>
+public sealed class ZSharpBoundGlobal : ZSharpBoundExpression
+{
+    /// <summary>The property name on <see cref="Runtime.ZGlobals"/>.</summary>
+    public readonly string Property;
+
+    public ZSharpBoundGlobal(string property, ZSharpTypeInfo type, ZSharpSpan span) : base(type, span)
+    {
+        Property = property;
+    }
+}
+
+/// <summary>
+/// A call into a native function from <see cref="ZSharpNativeStatics"/>.
+/// </summary>
+/// <remarks>
+/// <see cref="Arguments"/> holds the fixed arguments followed by the vararg tail,
+/// and <see cref="VarArgStart"/> is the index the tail begins at. The generator
+/// needs that split because the tail is passed as one boxed array.
+/// </remarks>
+public sealed class ZSharpBoundNativeCall : ZSharpBoundExpression
+{
+    public readonly ZSharpNativeFunctionInfo Function;
+
+    /// <summary>The receiver for an instance call, or null for a static one.</summary>
+    public readonly ZSharpBoundExpression? Receiver;
+
     public readonly IReadOnlyList<ZSharpBoundExpression> Arguments;
 
-    public ZSharpBoundPrintf(ZSharpBoundExpression format, IReadOnlyList<ZSharpBoundExpression> arguments,
-        ZSharpSpan span) : base(ZSharpTypeInfo.Void, span)
+    /// <summary>The index of the first vararg argument, or -1 when there is none.</summary>
+    public readonly int VarArgStart;
+
+    public ZSharpBoundNativeCall(ZSharpNativeFunctionInfo function, ZSharpBoundExpression? receiver,
+        IReadOnlyList<ZSharpBoundExpression> arguments, int varArgStart, ZSharpSpan span)
+        : base(function.ReturnType, span)
     {
-        Format = format;
+        Function = function;
+        Receiver = receiver;
         Arguments = arguments;
+        VarArgStart = varArgStart;
     }
 }
 
