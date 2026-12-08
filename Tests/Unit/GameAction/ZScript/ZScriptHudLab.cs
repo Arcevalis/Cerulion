@@ -102,6 +102,11 @@ public class ZScriptHudLab
         runtime.StatusBars.Keys.Should().BeEquivalentTo("HudLabBar");
         runtime.EventHandlers.Keys.Should().BeEquivalentTo("HudLabOverlay");
 
+        // The mod lists its handler in ZMAPINFO, and only a listed class runs.
+        world.MapInfo.EventHandlers.Should().Contain("HudLabOverlay");
+        world.ScriptEventHandlers.Should().ContainSingle()
+            .Which.ScriptClassName.Should().Be("HudLabOverlay");
+
         world.HasScriptStatusBar.Should().BeTrue();
         world.ScriptStatusBar!.ScriptClassName.Should().Be("HudLabBar");
         world.ScriptStatusBar.HasCustomDraw.Should().BeTrue();

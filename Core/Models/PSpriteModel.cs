@@ -10,6 +10,13 @@ public sealed class PSpriteModel
 {
     public int Id;
     public string Definition = string.Empty;
+
+    /// <summary>
+    /// The weapon whose state chain the layer runs, or empty for the player's own.
+    /// It is what a frame action sees as <c>invoker</c>, so an overlay a weapon
+    /// created keeps its owner across a load.
+    /// </summary>
+    public string OwnerWeapon = string.Empty;
     public int FrameIndex;
     public int Tics;
     public double X;

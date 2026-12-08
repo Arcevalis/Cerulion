@@ -185,8 +185,27 @@ already writes it. `WorldEvent` exposes `Thing`, `IsSaveGame` and `IsReopen`; `I
 because this engine has no hubs, and the damage fields are not modelled.
 
 `WorldLoaded`, `WorldTick` and the entity events are available; a handler has no `self` and cannot use actor
-instance members. `AddEventHandlers` in `ZMAPINFO` is not read yet: every `EventHandler` class in the unit is
-instantiated.
+instance members.
+
+A handler only runs when the mod asks for it, which is the reference's rule. Two lists are read, in this
+order:
+
+| Where | Key | Meaning |
+|---|---|---|
+| `gameinfo` block of `ZMAPINFO`/`MAPINFO` | `AddEventHandlers = "A", "B"` | Appends to the game-wide list. |
+| `gameinfo` block of `ZMAPINFO`/`MAPINFO` | `EventHandlers = "A", "B"` | Also appends: it is the same list under its other spelling, so a mod adds to the base game's handlers instead of replacing them. |
+| map block of `ZMAPINFO`/`MAPINFO` | `EventHandlers = "A", "B"` | The handlers for that map, appended to the ones inherited from `defaultmap`. |
+
+Both lists are applied (game-wide first, then the map's) and a repeated name is created once. A class the unit
+compiled but nothing lists does not run, and the log names it once per map so the omission is visible. A listed
+name that is not a compiled `EventHandler` class is a warning, not a fatal error: the world still loads. A
+handler subclass that declares nothing shares its base class's generated type, so listing either name
+instantiates the one instance that type holds, and it is saved under the class that owns the type. An
+`abstract` handler is never instantiated. The `GAMEINFO` lump's `AddEventHandlers` is still not read; only the
+`gameinfo` block inside the map info is.
+
+A loaded save restores each listed handler's fields; a saved handler whose class is no longer listed is
+dropped with a log line.
 
 ### The scripted HUD
 
@@ -306,10 +325,11 @@ A DECORATE weapon state can call the same actions, as in `A_Overlay(1001, "Glow"
 arguments of the frame that triggered it, so a weapon's own arguments are used even though the entity that
 runs the frame is the player.
 
-A layer other than 1 and 1000 resolves its label against the player class first and the animated weapon
-second, so an `A_Overlay(1001, "Spawn")` in a player class is the player's `Spawn`, not the weapon's pickup
-state. The reference resolves the label against the class the call is written in and falls back to the class
-that owns the state; this engine does not track that, so a label both classes define means the player's.
+A layer other than 1 and 1000 resolves its label against the class the call is written in: the weapon whose
+state is running, else the player's own class. The animated weapon is the last fallback, so a weapon-only
+label stays reachable from a player state. An `A_Overlay(1001, "Glow")` written in a weapon state therefore
+means the weapon's `Glow`, and one written in a player state means the player's, which is the reference's
+rule. A label only one of the two classes defines is found either way.
 
 A layer that reaches a `Stop` frame stops drawing. A `Stop` frame with positive tics clears the layer when
 they run out, so its action does not run again; a `-1` tic frame is held and keeps drawing.
@@ -411,7 +431,7 @@ that, so a malformed script cannot flood the log.
    the other definitions and attach their model to the class. `ZMAPINFO` `DoomEdNums` assigns editor
    numbers right after composition, before any map or world exists; a malformed entry is skipped and
    logged and does not abort the rest of the MAPINFO file.
-6. After the world is populated, `RegisterScriptEventHandlers` creates one handler instance per
+6. After the world is populated, `RegisterScriptEventHandlers` creates one handler instance per listed
    `EventHandler` class and applies its saved fields.
 
 Because binding happens before composition, a ZScript class can extend a DECORATE class from any archive
@@ -435,12 +455,32 @@ parent cannot be found are reported as `ZS0008`, never dropped silently.
   is linked and registered, so a field initializer that resolves `target` or `owner` finds it.
 - **Inline state code.** A block bound to a frame runs through `A_ZSHARPSTATECODE` with the block's ordinal when
   the frame is entered. The frame still owns the tic duration, so a zero tic frame runs the block and moves on
-  in the same tic, matching how ZDoom runs a zero duration state.
+  in the same tic, matching how ZDoom runs a zero duration state. The block runs on the behavior of the class
+  that owns the frame, and the ordinal is unique to the whole unit, so a frame that belongs to another class
+  than the one ticking cannot run the wrong block. A subclass that declares its own blocks still runs the ones
+  it inherits from its generated base.
+- **`self` and `invoker` in a state block.** `self` is the object the frame acts on and `invoker` is the object
+  that owns the state. For an actor frame they are the same handle. For a weapon sprite frame `self` is the
+  player pawn and `invoker` is the weapon's hidden holder entity (a weapon is not an entity itself), which is the
+  reference's `CallAction(Owner->mo, Caller, …)` split: `A_Overlay` and the other `A_*` actions read the player,
+  and a weapon class's own fields are reached through `invoker` (or by casting it, `MyGun(invoker)`). A layer's
+  owner follows the definition its frame came from, not the call that re-pointed it, so a frame that resolved to
+  the weapon class runs the weapon's block even when a player state asked for it.
 - **Inventory effects.** A scripted item held by a player is backed by a hidden entity owned by the player. Its
-  `Tick` calls the class's `DoEffect`, and its disposal calls `OnDestroy`, which is what RadiusDebug uses to keep
-  one debug model per actor. The entity never enters the blockmap, physics or rendering.
-- **World event handlers.** One `ZEventHandler` per `EventHandler` class is created after the world is populated
-  and disposed with it. `WorldTick` runs after entity ticking; the thing events come from spawn, destroy and
+  `Tick` calls the class's `DoEffect` and then its `Tick` override, and its disposal calls `OnDestroy`, which is
+  what RadiusDebug uses to keep one debug model per actor. The entity never enters the blockmap, physics or
+  rendering.
+- **Weapon behaviours.** A script weapon class (`class MyGun : Pistol`) runs on the same kind of hidden entity,
+  created when the player is given the weapon and destroyed with it. The class's fields, functions, `Tick`,
+  `DoEffect`, `PostBeginPlay` and `OnDestroy` all run, its `states` are the player's sprite layers, and a weapon
+  state's inline block runs as described above. Only an owned weapon has a holder: the player keeps ticking the
+  weapon that is lowering after it left the inventory, and that one gets nothing back, or an orphaned holder
+  would tick for the rest of the map. The holder is not animating the weapon's pickup `Spawn` chain. A save
+  carries the holder like any other inventory effect, so the class's fields come back; a save written before
+  weapon behaviours existed gets a holder when it loads. `Weapon` is a native type, so `Weapon(invoker)` and
+  `is Weapon` bind, but it exposes no engine weapon properties: a script reads the class's own fields.
+- **World event handlers.** The listed `EventHandler` classes are created after the world is populated and
+  disposed with it. `WorldTick` runs after entity ticking; the thing events come from spawn, destroy and
   death. They use the same budget and fault policy as a behavior.
 - **Profiling.** `World.TickScript` is charged for inline state code, `DoEffect` and the `Tick`
   override, and is nested inside `World.TickEntity`. `World.TickScriptEvent` covers world event handler
@@ -502,7 +542,7 @@ doomednums
 | M3c (done) | `RenderUnderlay` / `RenderOverlay` on an `EventHandler`, with the `RenderEvent` camera state. |
 | M3d (done) | Psprites as a layer table with `FindPSprite`, `PSprite` and the `A_Overlay` family, the weapon and its flash moved onto that table, and randomness (`Random`, `FRandom`, `RandomPick`, named streams). Acceptance: `psprites.zip` replaces the player class, adds an overlay, clears it, and replays a seeded stream across a save. |
 | M3e (done) | HudLab acceptance mod, documentation, in-client verification. Covers M3a to M3d. |
-| M3f | Behaviours for inventory items and weapons: a ZScript weapon gets its own script fields, functions and inline state code, and `invoker` becomes the weapon for its psprite frames. |
+| M3f (done) | Behaviours for inventory items and weapons: a ZScript weapon gets its own script fields, functions and inline state code on a hidden holder entity, `invoker` is the weapon for its psprite frames, `Weapon` is a native type, and `ZMAPINFO`/`GameInfo` event handler lists decide which handlers run. Acceptance: `zsweapon.zip` runs a script weapon's hooks, state block, overlay and save; `zshandlers.zip` runs one listed handler out of two. |
 | M4 | `LevelLocals`, geometry mutation through the existing sector and line APIs, `LineTrace`, menus, serializers. |
 
 ### Known gaps worth knowing
@@ -512,10 +552,14 @@ doomednums
   definition load rather than rolled, because the tic count is baked into the frame; a rolled duration needs a
   ranged tick on `EntityFrame`. There is no `-seed` or `rngseed` command, and the world seed is a fixed
   constant so a demo replays a scripted mod's randomness.
-- A weapon class has no behaviour. `class MyWeapon : Pistol` is lowered to a weapon definition, but the engine's
-  weapon is an inventory item with no entity, so the class's fields, functions and inline state code blocks do
-  not run. Its DECORATE actions do, and `A_Overlay` works from them; a scripted player class, a status bar or
-  an event handler can also drive sprites directly. A behaviour for inventory items is the next milestone.
+- A weapon class runs, but only through the engine's own weapon code. Its `states` are the player's sprite
+  layers, so a script cannot read or set the engine weapon properties (`AmmoUse1`, `ReadySound`, the flags):
+  those stay DECORATE side, and the class's own fields are what a script reads. A parameterised weapon action
+  (`A_FireBullets`, `A_ReFire`, …) can still only be a frame action, because a script call has no frame
+  arguments; a block can call the argument-less actions and the sprite layer natives. A weapon's `Tick` sees
+  the holder as `self`, so `self.player` is null there (as in the reference) — `self.Owner.player` is the
+  player. A map-placed weapon pickup is an entity of the same definition and ticks its pickup state; it is
+  not the inventory instance.
 - A psprite layer is identified by id. Layer 0 means the weapon layer, because the reference's "the layer the
   running frame belongs to" needs frame state information this engine does not carry. `PSprite.CurState`,
   `SetPSprite`, `baseScale`, rotation, pivot, the vertex offsets, translations, render styles and flip/mirror are
@@ -542,10 +586,12 @@ doomednums
 - `Console.Printf` supports `%s`, `%d`, `%f` and `%x`; width and precision are ignored rather than
   rejected.
 - A `CustomInventory` `Pickup` / `Use` state block compiles but the pickup path does not run it.
-- `ZMAPINFO` `AddEventHandlers` is not read yet, so every concrete `EventHandler` class in the unit is
-  instantiated and there is no static / map-local distinction. An `abstract` handler is never instantiated:
-  a concrete subclass that shares its generated type is registered in its place, and one with no such
-  subclass does not run at all. A subclass that declares nothing shares its base class's hooks.
+- `ZMAPINFO` and the map info's `gameinfo` block decide which `EventHandler` classes run; the `GAMEINFO`
+  lump's `AddEventHandlers` is not read, and there is no static / map-local handler distinction because the
+  engine only models the per-level `EventHandler`. An `abstract` handler is never instantiated: a concrete
+  subclass that shares its generated type is registered in its place, and one with no such subclass does not
+  run at all. A subclass that declares nothing shares its base class's generated type, so listing it and its
+  base is one instance.
 - Cross object access reaches script fields and functions on another actor's behavior. It does not reach a
   class that failed to compile: the reference is rejected at compile time, so the caller stops instead of
   the whole unit failing. An engine hook (`Tick`, `DoEffect`, `PostBeginPlay`) cannot be called on another

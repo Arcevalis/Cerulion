@@ -181,12 +181,22 @@ public partial class MapInfoDefinition
             }
             else if (item.EqualsIgnoreCase("precachesounds"))
             {
+                ConsumeEquals(parser);
                 mapDef.PrecacheSounds = GetStringList(parser);
             }
             else if (item.EqualsIgnoreCase("precachetextures"))
             {
                 ConsumeEquals(parser);
                 mapDef.PrecacheTextures = GetStringList(parser);
+            }
+            else if (item.EqualsIgnoreCase("eventhandlers"))
+            {
+                ConsumeEquals(parser);
+
+                // The map definition already starts as a copy of the defaultmap, and
+                // the reference pushes onto that copy, so a map that lists a handler
+                // keeps the ones it inherited.
+                mapDef.EventHandlers.AddRange(GetStringList(parser));
             }
             else
             {
@@ -614,6 +624,12 @@ public partial class MapInfoDefinition
                     gameDef.AdvisoryTime = parser.ConsumeInteger();
                 else if (item.Equals(GameTelefogHeightName, StringComparison.OrdinalIgnoreCase))
                     gameDef.TelefogHeight = parser.ConsumeInteger();
+                else if (item.Equals(GameAddEventHandlersName, StringComparison.OrdinalIgnoreCase))
+                    gameDef.EventHandlers.AddRange(GetStringList(parser));
+                else if (item.Equals(GameEventHandlersName, StringComparison.OrdinalIgnoreCase))
+                    // Both gameinfo keys append, so a mod that writes EventHandlers
+                    // adds to the base game's list instead of replacing it.
+                    gameDef.EventHandlers.AddRange(GetStringList(parser));
                 else if (m_parseWeapons && item.Equals(GameWeaponSlotName, StringComparison.OrdinalIgnoreCase))
                     ParseWeaponSlot(gameDef, parser);
             }

@@ -229,15 +229,23 @@ public sealed class Weapons
             m_ownedWeapons.RemoveAt(i);
             m_ownedWeaponsById.Set(weapon.Definition.Id, null);
             WeaponRemoved?.Invoke(this, weapon);
+
+            // The hidden entity that runs the weapon's script class belongs to the
+            // weapon, so it goes with it and runs the class's OnDestroy.
+            weapon.DestroyScriptEntity();
             break;
         }
     }
 
     public void Clear()
     {
+        Weapon[] removed = [.. m_ownedWeapons];
         m_ownedWeapons.Clear();
         m_ownedWeaponsById.SetAll(null);
         WeaponsCleared?.Invoke(this, EventArgs.Empty);
+
+        foreach (Weapon weapon in removed)
+            weapon.DestroyScriptEntity();
     }
 
     public int GetFirstSlot()

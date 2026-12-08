@@ -170,7 +170,9 @@ public sealed class CSharpCodeGenerator
 
         WriteLine("default:");
         m_indent++;
-        WriteLine("return true;");
+        // An ordinal this class does not own may belong to a generated base: a
+        // subclass that declares its own blocks still inherits its parent's frames.
+        WriteLine("return base.OnStateCode(ordinal, invoker);");
         m_indent--;
         m_indent--;
         WriteLine("}");

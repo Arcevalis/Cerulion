@@ -131,6 +131,16 @@ public class Player : Entity
     public double DeltaViewHeight;
     public double ViewHeight;
     public bool WeaponFlashState;
+
+    /// <summary>
+    /// The definition whose frame is being dispatched right now, and the weapon that
+    /// owns that state chain (null for the player's own states). They describe the
+    /// frame action that is running, not the player, so they are never saved; a
+    /// frame action reads them to pick the behaviour and the <c>invoker</c>.
+    /// </summary>
+    internal EntityDefinition? StateDefinition;
+    internal Weapon? StateOwnerWeapon;
+
     // Possible line with middle texture clipping player's view.
     public bool ViewLineClip;
     public bool ViewPlaneClip;
@@ -396,6 +406,7 @@ public class Player : Entity
             {
                 Id = sprite.Id,
                 Definition = sprite.Definition?.Name ?? string.Empty,
+                OwnerWeapon = sprite.OwnerWeapon?.Definition.Name ?? string.Empty,
                 FrameIndex = sprite.State.FrameIndex,
                 Tics = sprite.State.CurrentTick,
                 X = sprite.X,
@@ -434,6 +445,9 @@ public class Player : Entity
                 continue;
 
             sprite.Definition = definition;
+            sprite.OwnerWeapon = model.OwnerWeapon.Length == 0
+                ? null
+                : Inventory.Weapons.GetWeapon(model.OwnerWeapon);
             sprite.State = new FrameState(this, new FrameStateModel
             {
                 FrameIndex = model.FrameIndex,
@@ -459,6 +473,18 @@ public class Player : Entity
             PrevWeaponOffset = WeaponOffset;
             SetWeaponFrameState(AnimationWeapon, Constants.FrameStates.Select);
         }
+    }
+
+    /// <summary>
+    /// Gives every owned weapon with a script class the hidden entity that runs it.
+    /// A save written before weapon behaviours existed has none, and a restored one
+    /// is found instead of duplicated. Called once the world is linked and its
+    /// inventory effects are registered, so <c>FindInventoryEffect</c> sees them.
+    /// </summary>
+    internal void EnsureWeaponScriptEntities()
+    {
+        foreach (Weapon weapon in Inventory.Weapons.GetOwnedWeapons())
+            weapon.EnsureScriptEntity();
     }
 
     public void VoodooSync(Player player)
@@ -1757,6 +1783,10 @@ public class Player : Entity
 
             if (addedWeapon != null)
             {
+                // A scripted weapon's class runs on a hidden entity, so create it
+                // before the weapon can be raised and its states can run.
+                addedWeapon.EnsureScriptEntity();
+
                 if (autoSwitch)
                     CheckAutoSwitchWeapon(definition, false);
                 m_hasNewWeapon = true;

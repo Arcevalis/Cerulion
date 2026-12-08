@@ -211,4 +211,32 @@ public class ZSharpPSpriteTests
         ZSharpNativeConstants.Resolve("PSprite.WEAPON")!.Integer.Should().Be(PSpriteLayers.Weapon);
         ZSharpNativeConstants.Resolve("PSprite.FLASH")!.Integer.Should().Be(PSpriteLayers.Flash);
     }
+
+    [Fact(DisplayName = "A weapon class binds the native Weapon root")]
+    public void WeaponRootBinds()
+    {
+        // `invoker` is the weapon on a weapon sprite frame, so a mod names its type.
+        // `self` is already the script class here, so casting it is an upcast that
+        // needs no check; casting an Actor handle down to Weapon is the checked form.
+        string source = GeneratedSource("""
+            class ZsGun : Weapon
+            {
+                int shots;
+
+                override void Tick()
+                {
+                    if (self is Weapon)
+                        shots = 1;
+
+                    Actor any = self;
+                    Weapon gun = Weapon(any);
+                    if (gun)
+                        shots = shots + 1;
+                }
+            }
+            """);
+
+        source.Should().Contain("ZNative.IsA(Self, \"Weapon\")");
+        source.Should().MatchRegex("ZNative\\.CastAs\\(L\\d+, \"Weapon\"\\)");
+    }
 }

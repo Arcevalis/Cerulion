@@ -10,6 +10,13 @@ public class GameInfoDef
     public IList<string> FinalePages { get; set; } = Array.Empty<string>();
     public IList<string> InfoPages { get; set; } = Array.Empty<string>();
     public Dictionary<int, List<string>> WeaponSlots { get; set; } = new Dictionary<int, List<string>>();
+
+    /// <summary>
+    /// The world event handler classes every map runs, in declaration order. Both
+    /// gameinfo keys append: <c>AddEventHandlers</c> and <c>EventHandlers</c> are the
+    /// reference's two spellings of one list, and neither clears it.
+    /// </summary>
+    public List<string> EventHandlers { get; set; } = [];
     public string TitleMusic { get; set; } = string.Empty;
     public string FinaleMusic { get; set; } = string.Empty;
     public string FinaleFlat { get; set; } = string.Empty;

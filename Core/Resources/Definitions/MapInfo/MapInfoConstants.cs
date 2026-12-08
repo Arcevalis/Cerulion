@@ -51,6 +51,8 @@ public partial class MapInfoDefinition
     private static readonly string GameChatSoundName = "ChatSound";
     private static readonly string GameAdvisoryTimeName = "AdvisoryTime";
     private static readonly string GameTelefogHeightName = "TelefogHeight";
+    private static readonly string GameAddEventHandlersName = "AddEventHandlers";
+    private static readonly string GameEventHandlersName = "EventHandlers";
 
 
     private static readonly HashSet<string> GameInfoNames = new(StringComparer.OrdinalIgnoreCase)
@@ -76,6 +78,8 @@ public partial class MapInfoDefinition
         GameChatSoundName,
         GameAdvisoryTimeName,
         GameTelefogHeightName,
+        GameAddEventHandlersName,
+        GameEventHandlersName,
 
     };
 

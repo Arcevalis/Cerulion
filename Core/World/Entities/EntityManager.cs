@@ -557,6 +557,13 @@ public class EntityManager : IDisposable
                 owner.RegisterInventoryEffect(entity);
         }
 
+        // A scripted weapon runs on the same kind of hidden entity. A save written
+        // before weapon behaviours existed has none, and one written since has a
+        // holder that the loop above just registered, so this creates only what is
+        // missing.
+        foreach (Player player in Players)
+            player.EnsureWeaponScriptEntities();
+
         // The linked list is backwards so the starts have to be reversed
         SpawnLocations.ReversePlayerStarts();
     }

@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2253 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2270 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,10 +54,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2253 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2270 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
-| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites}.zip`. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers}.zip`. |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -169,8 +169,11 @@ public class MyTests
   lowering too: a subclass that declares nothing shares its base class's generated type, so only the class that owns the
   type is registered and instantiated. An `abstract` handler is never instantiated, because the reference only creates a
   class a mod asks for by name: `ZSharpCompiler.RegistrationName` registers the first concrete subclass that shares its
-  generated type in its place, and drops it when there is none. `ZMAPINFO` `AddEventHandlers` is not read yet, so every
-  concrete handler in the unit runs, which is the remaining divergence.
+  generated type in its place, and drops it when there is none. A handler runs only when the mod asks for it:
+  `WorldBase.RegisterScriptEventHandlers` reads the `gameinfo` block's `AddEventHandlers`/`EventHandlers` and the map's
+  `EventHandlers`, instantiates them in that order and dedupes by generated type, so a declared but unlisted class stays
+  dormant (logged once). A subclass that declares nothing resolves through `ZSharpRuntime.EventHandlerAliases` to the class
+  that owns the generated type, and an unknown name is a warning, not a fatal error.
 - **One bad script class never stops another.** A class that fails to bind keeps its actor definition and loses its
   behavior, but a member reference *into* that class from another one would generate code against a type that does not
   exist and fail the whole assembly. The binder records every cross class reference while it binds, then rejects the ones
@@ -278,10 +281,14 @@ public class MyTests
   action that exists only in `EntityActionFunctions.FrameActionFunctions` is dispatched and no longer warns as unknown.
   `A_ZSharpStateCode` and the `A_Overlay` family are in that table only, because both read their arguments; register an
   argument taking action there and never in both tables. State code ids are unique to the whole compilation unit
-  (`ZSharpParseContext.StateCodeCount`), so a frame running under a class with no behavior falls into the default case
-  instead of running another class's block. An inline block's `invoker` is the object that owns the state, which is the
-  actor itself for every frame this engine ticks: a weapon is an inventory item with no entity, so a weapon state's frame
-  runs as the player and its block never executes (that needs behaviours for inventory items, M3f).
+  (`ZSharpParseContext.StateCodeCount`), so a frame can only ever match its own class's block. `A_ZSharpStateCode` picks
+  the behavior by the definition the sprite table recorded for the frame (`Player.StateDefinition`), so a weapon sprite
+  frame runs the weapon class's block and a frame that fell back to the player class runs the player's. An inline block's
+  `self` is the object the frame acts on and `invoker` is the object that owns the state: for an actor frame both are the
+  entity, for a weapon sprite frame `self` is the player pawn and `invoker` is the weapon (the reference's
+  `CallAction(Owner->mo, Caller, …)` split). `ZBehavior.RunStateCode(ordinal, self, invoker)` swaps the behavior's `Self`
+  field for the block, so a weapon block's `self.Health` is the player's. Generated `OnStateCode` falls back to
+  `base.OnStateCode`, so a subclass that declares its own blocks still runs inherited ones.
 - **A player's sprite layers are one ordered table.** `Player.PSprites` owns the animation of the weapon (layer 1), its
   flash (1000) and every overlay a mod adds, so `Weapon` has no frame state of its own: its methods set and tick layers
   through the table. Layer 1's offset *is* `Player.WeaponOffset`, which is what raise, lower, bob and the HUD interpolation
@@ -291,10 +298,22 @@ public class MyTests
   empty one. A new layer must be created through `PSpriteTable`, never by constructing a `PSprite`, or ticking, saving and
   `FindPSprite` will not know it exists. A weapon change removes the flash layer, because the flash belonged to the old
   weapon; overlays survive, as they do in the reference.
-- **`A_Overlay` resolves a layer's label against the player class first, then the weapon.** Layers 1 and 1000 resolve
-  against the animated weapon only, and the label is a string here (with the reference's `"Label+2"` offset syntax) because
-  there is no script `State` type. The reference resolves against the class the call is written in, which this engine does
-  not track, so a label both classes define (such as `Spawn`) means the player's. `A_OverlayOffset`, `A_OverlayScale`,
+- **A script weapon runs on a hidden inventory-effect entity.** A `Weapon` is an `InventoryItem`, not an `Entity`, so
+  `Weapon.EnsureScriptEntity` gives it the same hidden entity a scripted item uses (`owner` = the player, `IsInventoryEffect`,
+  outside the blockmap/physics/rendering) and that entity carries the class's behavior. It is created when the weapon is
+  given and once after a load (`Player.EnsureWeaponScriptEntities` from `EntityManager.FinalizeFromWorldLoad`, which finds a
+  restored holder instead of duplicating it), never during the restore itself; `Weapons.Remove`/`Clear` destroy it and run
+  `OnDestroy`. Creation is gated on `Inventory.Weapons.OwnsWeapon`: the player keeps ticking the weapon that is lowering
+  after it left the inventory, and a holder created from there would be orphaned and tick forever. Its frame state is set to
+  the null frame, because a weapon's states are psprite states and its `Spawn` chain is the pickup sprite.
+  `Weapon.ScriptEntity`/`ScriptBehavior` are read only; `Weapon` still owns no frame state.
+- **`A_Overlay` resolves a layer's label against the class the call is written in.** Layers 1 and 1000 resolve against
+  the animated weapon only, and the label is a string here (with the reference's `"Label+2"` offset syntax) because there
+  is no script `State` type. Any other layer resolves against the weapon whose state is running, else the player's own
+  class, and the animated weapon is the last fallback, so a label both classes define (such as `Spawn`) means the
+  caller's. That is the reference's rule; the transient `Player.StateOwnerWeapon` is what tells the table who
+  called. A layer's `OwnerWeapon` then follows the definition the frame actually resolved to, not the caller, so the class
+  that owns the frame is the class whose block runs. `A_OverlayOffset`, `A_OverlayScale`,
   `A_OverlayFlags`, `A_ClearOverlays` and `A_WeaponOffset` share their implementation with the DECORATE actions through
   `PSpriteTable`; never fork the semantics between the script native and the frame action. Setting a frame runs its action,
   and that action may call `A_Overlay` again, so `PSpriteTable.SetState` has a nesting cap: past it the frame is set without

@@ -13,6 +13,15 @@ public class MapInfoDef : ICloneable
     public List<string> PrecacheSounds { get; set; } = [];
     public List<string> PrecacheTextures { get; set; } = [];
 
+    /// <summary>
+    /// The world event handler classes this map runs, in declaration order. The
+    /// reference only instantiates a handler a mod lists here (or in the gameinfo
+    /// block), so a declared but unlisted class does nothing. A map's own list is
+    /// appended to the one it inherits from <c>defaultmap</c>, because the map
+    /// definition starts as a copy of it.
+    /// </summary>
+    public List<string> EventHandlers { get; set; } = [];
+
     public string Map { get; set; } = string.Empty;
     public string MapName { get; set; } = string.Empty;
     public string? DisplayName { get; set; }
@@ -82,6 +91,12 @@ public class MapInfoDef : ICloneable
 
             BossActions = [.. BossActions],
             ClusterDef = ClusterDef,
+
+            // List valued options are inherited from the default map, the same way
+            // the reference seeds a level from its defaultinfo.
+            PrecacheSounds = [.. PrecacheSounds],
+            PrecacheTextures = [.. PrecacheTextures],
+            EventHandlers = [.. EventHandlers],
         };
     }
 

@@ -68,7 +68,10 @@ public sealed class PSpriteTable
             ? FrameStateOptions.PlayerSprite
             : FrameStateOptions.None;
 
-        PSprite sprite = new(layer, m_player, definition, new FrameState(options));
+        PSprite sprite = new(layer, m_player, definition, new FrameState(options))
+        {
+            OwnerWeapon = OwnerWeaponFor(layer, definition)
+        };
         m_layers[layer] = sprite;
         return sprite;
     }
@@ -99,6 +102,11 @@ public sealed class PSpriteTable
             return false;
 
         sprite.Definition = definition;
+
+        // The owner follows the definition the label resolved to, not the caller: a
+        // label can come from the player class or from the animated weapon, and the
+        // block belongs to whichever class owns the frame.
+        sprite.OwnerWeapon = OwnerWeaponFor(layer, definition);
         int target = frameIndex + offset;
 
         if (m_stateSetDepth >= MaxNestedStateSets)
@@ -109,6 +117,13 @@ public sealed class PSpriteTable
             return true;
         }
 
+        // Setting a frame runs its action, and the action reads the definition the
+        // frame belongs to and the weapon that owns the chain.
+        EntityDefinition? previousDefinition = m_player.StateDefinition;
+        Weapon? previousWeapon = m_player.StateOwnerWeapon;
+        m_player.StateDefinition = definition;
+        m_player.StateOwnerWeapon = sprite.OwnerWeapon;
+
         m_stateSetDepth++;
         try
         {
@@ -117,6 +132,8 @@ public sealed class PSpriteTable
         finally
         {
             m_stateSetDepth--;
+            m_player.StateDefinition = previousDefinition;
+            m_player.StateOwnerWeapon = previousWeapon;
         }
 
         return true;
@@ -129,7 +146,25 @@ public sealed class PSpriteTable
     public void SetFrame(int layer, EntityFrame frame)
     {
         PSprite? sprite = GetOrCreate(layer);
-        sprite?.State.SetState(m_player, frame);
+        if (sprite == null)
+            return;
+
+        sprite.OwnerWeapon = OwnerWeaponFor(layer, sprite.Definition);
+
+        EntityDefinition? previousDefinition = m_player.StateDefinition;
+        Weapon? previousWeapon = m_player.StateOwnerWeapon;
+        m_player.StateDefinition = sprite.Definition;
+        m_player.StateOwnerWeapon = sprite.OwnerWeapon;
+
+        try
+        {
+            sprite.State.SetState(m_player, frame);
+        }
+        finally
+        {
+            m_player.StateDefinition = previousDefinition;
+            m_player.StateOwnerWeapon = previousWeapon;
+        }
     }
 
     /// <summary>Empties a layer, which stops it drawing anything.</summary>
@@ -321,8 +356,58 @@ public sealed class PSpriteTable
                 continue;
 
             sprite.CopyPreviousOffset();
+            TickLayer(sprite, sprite.OwnerWeapon);
+        }
+    }
+
+    /// <summary>
+    /// Advances one layer's state chain with the dispatch context a frame action
+    /// reads: the definition whose frame is running, and the weapon that owns the
+    /// chain (null for the player's own states). Every entry into a layer's chain
+    /// goes through here or through <see cref="SetState"/>, so a block always sees
+    /// the right <c>self</c> and <c>invoker</c>.
+    /// </summary>
+    internal void TickLayer(PSprite sprite, Weapon? ownerWeapon)
+    {
+        EntityDefinition? previousDefinition = m_player.StateDefinition;
+        Weapon? previousWeapon = m_player.StateOwnerWeapon;
+        m_player.StateDefinition = sprite.Definition;
+        m_player.StateOwnerWeapon = ownerWeapon;
+
+        try
+        {
             sprite.State.TickPlayerSprite(m_player);
         }
+        finally
+        {
+            m_player.StateDefinition = previousDefinition;
+            m_player.StateOwnerWeapon = previousWeapon;
+        }
+    }
+
+    /// <summary>
+    /// The weapon whose state chain a layer runs, or null when the layer is the
+    /// player's own. Layer 1 and 1000 belong to the animated weapon. Any other layer
+    /// belongs to the weapon whose definition the frame came from, because a label
+    /// may resolve against the caller, the player class or the animated weapon, and
+    /// the block that runs belongs to the class that owns the frame. The reference
+    /// stamps the state owner on every <c>A_Overlay</c> for the same reason.
+    /// </summary>
+    private Weapon? OwnerWeaponFor(int layer, EntityDefinition? definition)
+    {
+        if (layer is PSpriteLayers.Weapon or PSpriteLayers.Flash)
+            return AnimatedWeapon;
+
+        if (definition == null)
+            return m_player.StateOwnerWeapon;
+
+        if (m_player.StateOwnerWeapon is { } caller && ReferenceEquals(caller.Definition, definition))
+            return caller;
+
+        if (AnimatedWeapon is { } animated && ReferenceEquals(animated.Definition, definition))
+            return animated;
+
+        return null;
     }
 
     private EntityDefinition? LayerDefinition(int layer) => layer switch
@@ -340,11 +425,11 @@ public sealed class PSpriteTable
 
     /// <summary>
     /// The frame a label names. The weapon and flash layers only ever resolve against
-    /// the weapon. Any other layer resolves against the player class first and the
-    /// weapon second: the reference picks the class the <c>A_Overlay</c> call is
-    /// written in, which this engine does not know, and a player class is where the
-    /// common <c>Spawn</c>/<c>See</c> labels live. A label both classes define (such
-    /// as <c>Spawn</c>) therefore means the player's.
+    /// the weapon. Any other layer resolves against the class the <c>A_Overlay</c>
+    /// call is written in: the weapon whose state is running, else the player's own
+    /// class. The animated weapon is the last fallback, so a weapon-only label stays
+    /// reachable from a player state. A label both classes define (such as
+    /// <c>Spawn</c>) therefore means the caller's.
     /// </summary>
     private bool TryFindFrame(int layer, string label, out EntityDefinition? definition, out int frameIndex)
     {
@@ -359,6 +444,13 @@ public sealed class PSpriteTable
 
         if (layer is PSpriteLayers.Weapon or PSpriteLayers.Flash)
             return TryFindFrame(AnimatedWeapon?.Definition, name, offset, out definition, out frameIndex);
+
+        Weapon? caller = m_player.StateOwnerWeapon;
+        if (caller?.Definition is { } callerDefinition &&
+            TryFindFrame(callerDefinition, name, offset, out definition, out frameIndex))
+        {
+            return true;
+        }
 
         if (TryFindFrame(m_player.Definition, name, offset, out definition, out frameIndex))
             return true;

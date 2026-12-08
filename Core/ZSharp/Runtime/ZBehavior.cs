@@ -32,7 +32,9 @@ public abstract class ZBehavior : ZScriptHost
     /// <summary>
     /// The entity this behavior belongs to. A field, not a property: generated
     /// code writes native members through it, and a struct property would be a
-    /// temporary (CS1612).
+    /// temporary (CS1612). <see cref="RunStateCode(int, ZEntityRef, ZEntityRef)"/>
+    /// swaps it for the duration of one block, because a weapon sprite frame runs
+    /// with the player pawn as <c>self</c> while the fields stay here.
     /// </summary>
     protected ZEntityRef Self;
 
@@ -109,18 +111,31 @@ public abstract class ZBehavior : ZScriptHost
     /// action carries. An actor frame is its own invoker, which is what the block
     /// sees when it reads <c>invoker</c>.
     /// </summary>
-    public bool RunStateCode(int ordinal) => RunStateCode(ordinal, Self);
+    public bool RunStateCode(int ordinal) => RunStateCode(ordinal, Self, Self);
 
     /// <summary>
-    /// Runs one inline state code block with an explicit invoker. An overlay frame
-    /// passes the weapon, because <c>self</c> stays the player while <c>invoker</c>
-    /// is the object that owns the state. The block gets a fresh budget because it
-    /// can loop.
+    /// Runs one inline state code block with an explicit invoker. The block gets a
+    /// fresh budget because it can loop.
     /// </summary>
-    public bool RunStateCode(int ordinal, ZEntityRef invoker)
+    public bool RunStateCode(int ordinal, ZEntityRef invoker) => RunStateCode(ordinal, Self, invoker);
+
+    /// <summary>
+    /// Runs one inline state code block with an explicit <c>self</c> and
+    /// <c>invoker</c>. A weapon sprite frame passes the player pawn as
+    /// <paramref name="self"/> and the weapon as <paramref name="invoker"/>: that is
+    /// the pair the reference's <c>CallAction</c> gives a psprite state, while the
+    /// fields the block reads stay on this behavior. A player's own frame passes the
+    /// player for both, which is the same handle the behavior already holds.
+    /// </summary>
+    public bool RunStateCode(int ordinal, ZEntityRef self, ZEntityRef invoker)
     {
         if (IsFaulted)
             return true;
+
+        // Generated code reads `self` through the Self field, so the frame's own
+        // self is swapped in for the duration of the block.
+        ZEntityRef previousSelf = Self;
+        Self = self;
 
         BeginStep();
         try
@@ -131,6 +146,10 @@ public abstract class ZBehavior : ZScriptHost
         {
             Fault(e);
             return true;
+        }
+        finally
+        {
+            Self = previousSelf;
         }
     }
 

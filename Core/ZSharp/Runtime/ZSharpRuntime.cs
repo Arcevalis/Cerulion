@@ -23,6 +23,7 @@ public sealed class ZSharpRuntime : IDisposable
 
     private readonly Dictionary<string, ZSharpBehaviorInfo> m_behaviors;
     private readonly Dictionary<string, ZSharpEventHandlerInfo> m_eventHandlers;
+    private readonly Dictionary<string, string> m_eventHandlerAliases;
     private readonly Dictionary<string, ZSharpStatusBarInfo> m_statusBars;
     private readonly HashSet<Type> m_failedTypes = [];
     private AssemblyLoadContext? m_context;
@@ -36,6 +37,7 @@ public sealed class ZSharpRuntime : IDisposable
     {
         m_behaviors = new Dictionary<string, ZSharpBehaviorInfo>(StringComparer.OrdinalIgnoreCase);
         m_eventHandlers = new Dictionary<string, ZSharpEventHandlerInfo>(StringComparer.OrdinalIgnoreCase);
+        m_eventHandlerAliases = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         m_statusBars = new Dictionary<string, ZSharpStatusBarInfo>(StringComparer.OrdinalIgnoreCase);
         m_isNone = true;
     }
@@ -59,11 +61,22 @@ public sealed class ZSharpRuntime : IDisposable
 
     internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
         Dictionary<string, ZSharpEventHandlerInfo> eventHandlers,
+        Dictionary<string, ZSharpStatusBarInfo> statusBars, int behaviorClassCount) : this(context, behaviors,
+        eventHandlers, null, statusBars, behaviorClassCount)
+    {
+    }
+
+    internal ZSharpRuntime(AssemblyLoadContext context, Dictionary<string, ZSharpBehaviorInfo> behaviors,
+        Dictionary<string, ZSharpEventHandlerInfo> eventHandlers,
+        IReadOnlyDictionary<string, string>? eventHandlerAliases,
         Dictionary<string, ZSharpStatusBarInfo> statusBars, int behaviorClassCount)
     {
         m_context = context;
         m_behaviors = behaviors;
         m_eventHandlers = eventHandlers;
+        m_eventHandlerAliases = eventHandlerAliases == null
+            ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, string>(eventHandlerAliases, StringComparer.OrdinalIgnoreCase);
         m_statusBars = statusBars;
         BehaviorClassCount = behaviorClassCount;
     }
@@ -78,6 +91,69 @@ public sealed class ZSharpRuntime : IDisposable
 
     /// <summary>Script classes that are world event handlers rather than actors.</summary>
     public IReadOnlyDictionary<string, ZSharpEventHandlerInfo> EventHandlers => m_eventHandlers;
+
+    /// <summary>
+    /// Handler class names that share another class's generated type, mapped to the
+    /// name that type is registered under. A subclass that declares nothing has no
+    /// type of its own, so listing it in MAPINFO means the one instance its base
+    /// class owns.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> EventHandlerAliases => m_eventHandlerAliases;
+
+    /// <summary>
+    /// Resolves a handler class name a mod listed, following an alias when the name
+    /// belongs to a class that shares its base class's generated type.
+    /// </summary>
+    public bool TryGetEventHandler(string className, out ZSharpEventHandlerInfo info)
+    {
+        if (m_eventHandlers.TryGetValue(className, out info!))
+            return true;
+
+        if (m_eventHandlerAliases.TryGetValue(className, out string? registered) &&
+            m_eventHandlers.TryGetValue(registered, out info!))
+        {
+            return true;
+        }
+
+        info = null!;
+        return false;
+    }
+
+    /// <summary>
+    /// Creates one handler from a resolved class. A handler that cannot be created
+    /// is logged once and skipped, so one broken class never stops the world from
+    /// loading.
+    /// </summary>
+    /// <remarks>
+    /// A handler type only exists after a compiler generated and loaded it, so the
+    /// reflective constructor call is unreachable when no backend is installed. The
+    /// attribute covers the trim analysis that runs after the assembly is built,
+    /// which a pragma cannot silence.
+    /// </remarks>
+    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2077",
+        Justification = "Generated types are created by a compiler at run time. A trimmed publish roots the engine assembly, and an AOT publish installs no backend, so no handler type is ever registered there.")]
+    public ZEventHandler? CreateEventHandler(ZSharpEventHandlerInfo info)
+    {
+        if (m_disposed)
+            return null;
+
+        try
+        {
+#pragma warning disable IL2026, IL2072, IL2077, IL3050
+            object? instance = Activator.CreateInstance(info.HandlerType);
+#pragma warning restore IL2026, IL2072, IL2077, IL3050
+
+            if (instance is ZEventHandler handler)
+                return handler;
+        }
+        catch (Exception e)
+        {
+            if (m_failedTypes.Add(info.HandlerType))
+                Log.Error(e, "ZScript: cannot create the event handler for class '{0}'", info.ClassName);
+        }
+
+        return null;
+    }
 
     /// <summary>Script classes that are status bars rather than actors.</summary>
     public IReadOnlyDictionary<string, ZSharpStatusBarInfo> StatusBars => m_statusBars;
@@ -145,18 +221,10 @@ public sealed class ZSharpRuntime : IDisposable
     }
 
     /// <summary>
-    /// Creates one instance of every scripted world event handler. A handler that
-    /// cannot be created is logged once and skipped, so one broken class never
-    /// stops the world from loading.
+    /// Creates one instance of every scripted world event handler, ignoring the
+    /// MAPINFO lists. The world registers handlers by name instead; this is what a
+    /// test that exercises the runtime directly uses.
     /// </summary>
-    /// <remarks>
-    /// A handler type only exists after a compiler generated and loaded it, so the
-    /// reflective constructor call is unreachable when no backend is installed. The
-    /// attribute covers the trim analysis that runs after the assembly is built,
-    /// which a pragma cannot silence.
-    /// </remarks>
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2077",
-        Justification = "Generated types are created by a compiler at run time. A trimmed publish roots the engine assembly, and an AOT publish installs no backend, so no handler type is ever registered there.")]
     public List<ZEventHandler> CreateEventHandlers()
     {
         List<ZEventHandler> handlers = [];
@@ -166,20 +234,8 @@ public sealed class ZSharpRuntime : IDisposable
 
         foreach (var info in m_eventHandlers.Values)
         {
-            try
-            {
-#pragma warning disable IL2026, IL2072, IL2077, IL3050
-                object? instance = Activator.CreateInstance(info.HandlerType);
-#pragma warning restore IL2026, IL2072, IL2077, IL3050
-
-                if (instance is ZEventHandler handler)
-                    handlers.Add(handler);
-            }
-            catch (Exception e)
-            {
-                if (m_failedTypes.Add(info.HandlerType))
-                    Log.Error(e, "ZScript: cannot create the event handler for class '{0}'", info.ClassName);
-            }
+            if (CreateEventHandler(info) is { } handler)
+                handlers.Add(handler);
         }
 
         return handlers;
@@ -229,6 +285,7 @@ public sealed class ZSharpRuntime : IDisposable
         m_disposed = true;
         m_behaviors.Clear();
         m_eventHandlers.Clear();
+        m_eventHandlerAliases.Clear();
         m_statusBars.Clear();
 
         AssemblyLoadContext? context = m_context;

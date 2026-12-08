@@ -413,4 +413,52 @@ public class ZSharpRuntimeTests
         // The subclass still runs: it uses its base class's generated type.
         tree.Classes.Single(x => x.Name == "ZsChildHandler").HasBehavior.Should().BeTrue();
     }
+
+    [Fact(DisplayName = "ZSharp runs a state block inherited from a generated base")]
+    public void RunsInheritedStateCode()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsBase : Actor
+            {
+                int baseValue;
+
+                states
+                {
+                Spawn:
+                    0000 A 1 { baseValue = 11; }
+                    Stop;
+                }
+            }
+
+            class ZsDerived : ZsBase
+            {
+                int derivedValue;
+
+                states
+                {
+                Spawn:
+                    0000 A 1 { derivedValue = 22; }
+                    Stop;
+                }
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior behavior = runtime.Create("ZsDerived", ZEntityRef.None)!;
+
+        // The base class owns ordinal 0 and the derived class owns 1. The derived
+        // class declares its own blocks, so its dispatch has to chain to the base
+        // class's generated type for an inherited frame.
+        behavior.RunStateCode(0).Should().BeTrue();
+        behavior.RunStateCode(1).Should().BeTrue();
+
+        Type baseType = behavior.GetType().BaseType!;
+        baseType.Name.Should().Be("ZsClass0");
+        Field(behavior, baseType, "F0_0").Should().Be(11);
+        Field(behavior, behavior.GetType(), "F1_0").Should().Be(22);
+    }
+
+    private static int Field(ZBehavior behavior, Type type, string name) =>
+        (int)type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!
+            .GetValue(behavior)!;
 }

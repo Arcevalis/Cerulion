@@ -205,6 +205,7 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
 
             Dictionary<string, ZSharpBehaviorInfo> behaviors = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, ZSharpEventHandlerInfo> eventHandlers = new(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> eventHandlerAliases = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, ZSharpStatusBarInfo> statusBars = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<int, Type> typesBySlot = [];
 
@@ -235,7 +236,17 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
                 if (ZSharpNativeClasses.IsEventHandlerClass(boundClass.Info))
                 {
                     if (!ReferenceEquals(boundClass.BehaviorOwner, boundClass))
+                    {
+                        // A subclass that declares nothing shares its base class's
+                        // generated type, so it is not registered under its own name.
+                        // Remember it, so a MAPINFO list naming it finds the one
+                        // instance that type can hold.
+                        ZSharpBoundClass? owner = RegistrationName(boundClass.BehaviorOwner, tree);
+                        if (owner != null && !owner.Name.Equals(boundClass.Name, StringComparison.OrdinalIgnoreCase))
+                            eventHandlerAliases[boundClass.Name] = owner.Name;
+
                         continue;
+                    }
 
                     // An abstract handler exists to be inherited from, and the
                     // reference never creates one. When a concrete subclass shares
@@ -271,7 +282,7 @@ public sealed class ZSharpCompiler(IZSharpCompilerBackend? backend, ZSharpCompil
                 behaviors[boundClass.Name] = new ZSharpBehaviorInfo(boundClass.Name, behaviorType);
             }
 
-            return new ZSharpRuntime(context, behaviors, eventHandlers, statusBars, typesBySlot.Count);
+            return new ZSharpRuntime(context, behaviors, eventHandlers, eventHandlerAliases, statusBars, typesBySlot.Count);
         }
         catch (Exception e)
         {

@@ -39,6 +39,14 @@ public static class ZSharpNativeClasses
     public static ZSharpClassInfo RenderEvent { get; }
     public static ZSharpClassInfo PSprite { get; }
 
+    /// <summary>
+    /// The weapon root. A script weapon class extends it, and it is the type
+    /// <c>invoker</c> is cast to on a weapon sprite frame. It has no members: the
+    /// engine's weapon properties are DECORATE side, so a script reads the class's
+    /// own fields instead.
+    /// </summary>
+    public static ZSharpClassInfo Weapon { get; }
+
     /// <summary>The type of <c>self</c> inside a script class.</summary>
     public static ZSharpTypeInfo ActorType => Actor.Type;
 
@@ -62,6 +70,11 @@ public static class ZSharpNativeClasses
             clrName: "ZRenderEvent");
         PSprite = new ZSharpClassInfo("PSprite", ZSharpSpan.None, Object, isNative: true, classIndex: 9,
             clrName: "ZPSprite");
+
+        // A weapon is an actor in the reference, so its root sits under Actor. The
+        // class exists so `invoker` and `is` can name it; a script weapon's own
+        // fields live on its generated class, not here.
+        Weapon = new ZSharpClassInfo("Weapon", ZSharpSpan.None, Actor, isNative: true, classIndex: 10);
 
         ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
             [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
@@ -316,6 +329,9 @@ public static class ZSharpNativeClasses
         if (name.Equals("PSprite", StringComparison.OrdinalIgnoreCase))
             return PSprite.Type;
 
+        if (name.Equals("Weapon", StringComparison.OrdinalIgnoreCase))
+            return Weapon.Type;
+
         return null;
     }
 
@@ -330,7 +346,8 @@ public static class ZSharpNativeClasses
         name.Equals("BaseStatusBar", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("PlayerInfo", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("PSprite", StringComparison.OrdinalIgnoreCase);
+        name.Equals("PSprite", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Weapon", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when <paramref name="info"/> owns the HUD rather than an entity. A
@@ -351,4 +368,11 @@ public static class ZSharpNativeClasses
     /// <summary>True when a declared parent name means "world event handler".</summary>
     public static bool IsEventHandlerParent(string? parent) =>
         parent != null && parent.Equals("EventHandler", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// True when a declared parent name is the weapon root. A weapon is an actor,
+    /// so this only decides which native class the type name resolves to.
+    /// </summary>
+    public static bool IsWeaponParent(string? parent) =>
+        parent != null && parent.Equals("Weapon", StringComparison.OrdinalIgnoreCase);
 }

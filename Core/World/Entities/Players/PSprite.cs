@@ -1,6 +1,7 @@
 using Cerulion.Geometry.Vectors;
 using Cerulion.World.Entities.Definition;
 using Cerulion.World.Entities.Definition.States;
+using Cerulion.World.Entities.Inventories;
 
 namespace Cerulion.World.Entities.Players;
 
@@ -80,6 +81,14 @@ public sealed class PSprite
 
     /// <summary>The definition the layer's state labels resolve against.</summary>
     public EntityDefinition? Definition;
+
+    /// <summary>
+    /// The weapon whose state chain this layer runs, or null when it is the player's
+    /// own. Layer 1 and 1000 belong to the animated weapon; any other layer belongs
+    /// to the weapon whose definition its frame came from, which is the class that
+    /// owns the frame's block. A frame action reads it as <c>invoker</c>.
+    /// </summary>
+    public Weapon? OwnerWeapon;
 
     /// <summary>The layer's animation. It is a struct, so it is a field and not a property.</summary>
     public FrameState State;

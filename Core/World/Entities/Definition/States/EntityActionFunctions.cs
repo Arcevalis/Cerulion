@@ -20,6 +20,7 @@ using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.Physics;
 using Cerulion.World.Sound;
 using Cerulion.World.Special;
+using Cerulion.ZSharp.Runtime;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -2380,10 +2381,38 @@ public static class EntityActionFunctions
     /// from the triggering frame, so the id is right even when the frame belongs to a
     /// psprite that is not the entity's own state.
     /// </summary>
+    /// <remarks>
+    /// The block belongs to the class that owns the frame, which the sprite table
+    /// records while it advances a layer. A weapon sprite frame therefore runs the
+    /// weapon class's block with <c>self</c> = the player pawn and <c>invoker</c> =
+    /// the weapon, which is the reference's <c>CallAction(Owner-&gt;mo, Caller, …)</c>
+    /// split; a player frame runs the player's own block with both as the player.
+    /// </remarks>
     private static void A_ZSharpStateCode(Entity entity, in FrameArgs args)
     {
-        if (args.Values.Count == 0 || entity.ScriptBehavior == null)
+        if (args.Values.Count == 0)
             return;
+
+        Player? player = entity.PlayerObj;
+        Weapon? ownerWeapon = player?.StateOwnerWeapon;
+        EntityDefinition definition = player?.StateDefinition ?? entity.Definition;
+
+        // The frame's class owns the block. A weapon sprite frame resolves against
+        // the weapon, so the weapon's behavior runs it; a frame that fell back to
+        // the player's class, or any player frame, runs the entity's own behavior.
+        ZBehavior? behavior = entity.ScriptBehavior;
+        if (ownerWeapon != null && ReferenceEquals(definition, ownerWeapon.Definition) &&
+            ownerWeapon.ScriptEntity?.ScriptBehavior is { } weaponBehavior)
+        {
+            behavior = weaponBehavior;
+        }
+
+        if (behavior == null)
+            return;
+
+        ZEntityRef invoker = ownerWeapon?.ScriptEntity is { } holder
+            ? ZEntityRef.From(holder)
+            : ZEntityRef.From(entity);
 
         // State code is script work done by the frame state machine, so it is
         // charged to the same timer as the Tick override.
@@ -2392,7 +2421,7 @@ public static class EntityActionFunctions
 
         try
         {
-            entity.ScriptBehavior.RunStateCode(args.GetInt(0));
+            behavior.RunStateCode(args.GetInt(0), ZEntityRef.From(entity), invoker);
         }
         finally
         {

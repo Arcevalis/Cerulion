@@ -184,6 +184,11 @@ public sealed partial class ZSharpSemanticBinder
         if (ZSharpNativeClasses.IsStatusBarParent(parent))
             return ZSharpNativeClasses.BaseStatusBar;
 
+        // A weapon is an actor: its class runs on the hidden entity the engine keeps
+        // for it, so it is the same kind as any other actor class.
+        if (ZSharpNativeClasses.IsWeaponParent(parent))
+            return ZSharpNativeClasses.Weapon;
+
         if (parent.Equals("Object", System.StringComparison.OrdinalIgnoreCase))
         {
             SemanticError("Classes derived from Object are not supported; only actors can run", declaration.Span);

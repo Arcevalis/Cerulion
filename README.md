@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/OpenGL-3.3-5586A4?style=flat-square&logo=opengl&logoColor=white" alt="OpenGL 3.3" />
     <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-x64%20%2F%20arm64-4B275F?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0" />
-    <img src="https://img.shields.io/badge/tests-2253%20passing-brightgreen?style=flat-square" alt="Tests" />
+    <img src="https://img.shields.io/badge/tests-2270%20passing-brightgreen?style=flat-square" alt="Tests" />
   </p>
 </div>
 
@@ -41,8 +41,9 @@ compiled C# instead of an interpreted VM. Supported feature sets are tracked hon
 - **ACS + scripting.** ACS runs through the `Helion.HelionACS` runtime with world callbacks implemented here; ID24
   and UDMF-specific actions are supported alongside the vanilla and Boom sets.
 - **ZScript, compiled rather than interpreted.** Scripts are parsed and type checked at map load and compiled to C#
-  that runs natively: actor classes, event handlers, scripted status bars, player sprite overlays and named random
-  streams, with a per-tick work budget and a fault that loses one class instead of the world.
+  that runs natively: actor classes, weapon classes with their own fields and inline state code, event handlers a
+  MAPINFO lists, scripted status bars, player sprite overlays and named random streams, with a per-tick work budget
+  and a fault that loses one class instead of the world.
   [`ZSHARP.md`](ZSHARP.md) lists what the subset covers.
 - **Save games, demos, chase cam, automap, hud with alternate fonts, profiling view.** Not a renderer demo: it
   plays Doom, with menus, options, key bindings, controller support and Discord presence.
@@ -125,7 +126,7 @@ context failed, the IWAD was rejected, or a native dependency (`libsndfile`, `mp
 | `Resources/` | WAD/PK3/directory archives, texture and flat management, definitions (DEHACKED, DECORATE, MAPINFO, ANIMDEFS, …), `assets.pk3`. |
 | `Maps/` | Doom/Hexen/UDMF map parsing, BSP construction (built-in zdbsp-sharp), GL nodes, UDMF writer. |
 | `Layer/` | Game layers: world, menus, console, options, intermission, endgame, titlepic, loading, IWAD selection. |
-| `ZSharp/` | ZScript frontend (lexer, parser, binder) and the compiled runtime: behaviors, event handlers, status bars. |
+| `ZSharp/` | ZScript frontend (lexer, parser, binder) and the compiled runtime: behaviors, weapon behaviours, event handlers, status bars. |
 | `Compiler/` | The Roslyn backend behind `IZSharpCompilerBackend`; in every build except an AOT publish. |
 | `Client/` | Window, input, music, console commands, startup and config persistence. |
 
@@ -140,7 +141,7 @@ Core/                    # engine library: simulation, renderer, resources, maps
 Core/ZSharp/             # ZScript frontend (lexer, parser, semantic binder) and compiled runtime
 Compiler/                # the only Roslyn user: ZScript to C# code generation, behind an interface
 Client/                  # the executable: window, input, music, console commands
-Tests/                   # xunit tests (2253), GameActions map-driven harness
+Tests/                   # xunit tests (2270), GameActions map-driven harness
 BenchmarkSuite/          # BenchmarkDotNet; benchmark WADs in Resources/
 Assets/Assets/           # game content, packed into assets.pk3 at build time
 Assets/Misc/             # logo, desktop entry
