@@ -205,9 +205,17 @@ public sealed class ZSharpFieldInfo : ZSharpMemberInfo
 
     public readonly ZSharpNativeField Native;
 
+    /// <summary>
+    /// The CLR member a native member of a wrapper class (<c>Sector</c>, <c>Line</c>,
+    /// <c>PlayerInfo</c>, …) maps to, or empty for every other field. A wrapper is a
+    /// reference type that owns the implementation, so the generated code is an ordinary
+    /// property read or write and needs no <see cref="ZNative"/> helper.
+    /// </summary>
+    public readonly string ClrMember;
+
     public ZSharpFieldInfo(string name, ZSharpClassInfo declaringClass, ZSharpTypeInfo type, bool isStatic,
         bool isReadOnly, bool isPrivate, bool isProtected, ZSharpExpression? initializer, int slot,
-        ZSharpNativeField native, ZSharpSpan span) : base(name, declaringClass, span)
+        ZSharpNativeField native, ZSharpSpan span, string clrMember = "") : base(name, declaringClass, span)
     {
         Type = type;
         IsStatic = isStatic;
@@ -217,6 +225,7 @@ public sealed class ZSharpFieldInfo : ZSharpMemberInfo
         Initializer = initializer;
         Slot = slot;
         Native = native;
+        ClrMember = clrMember;
     }
 
     public bool IsNative => Native != ZSharpNativeField.None;
@@ -271,10 +280,25 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
     /// </summary>
     public readonly string? NativeAction;
 
+    /// <summary>
+    /// The CLR member a wrapper method maps to, or empty when the script name is the CLR
+    /// name. It exists because ZScript member names are case insensitive while C# is not:
+    /// <c>isSlope</c> is <c>IsSlope</c>.
+    /// </summary>
+    public readonly string ClrMember;
+
+    /// <summary>
+    /// True for a method of a wrapper class (<c>Sector</c>, <c>Line</c>,
+    /// <c>LevelLocals</c>, …). The wrapper owns the implementation, so the generated
+    /// code is an ordinary call on the target rather than a <see cref="ZNative"/> one.
+    /// </summary>
+    public readonly bool IsClrCall;
+
     public ZSharpMethodInfo(string name, ZSharpClassInfo declaringClass, ZSharpTypeInfo returnType,
         IReadOnlyList<ZSharpParameterInfo> parameters, bool isStatic, bool isVirtual, bool isOverride, bool isFinal,
         bool isPrivate, bool isProtected, ZSharpBlockStatement? body, int slot, ZSharpNativeMethod native,
-        ZSharpSpan span, string? nativeAction = null) : base(name, declaringClass, span)
+        ZSharpSpan span, string? nativeAction = null, bool isClrCall = false, string clrMember = "")
+        : base(name, declaringClass, span)
     {
         ReturnType = returnType;
         Parameters = parameters;
@@ -288,9 +312,11 @@ public sealed class ZSharpMethodInfo : ZSharpMemberInfo
         Slot = slot;
         Native = native;
         NativeAction = nativeAction;
+        IsClrCall = isClrCall;
+        ClrMember = clrMember;
     }
 
-    public bool IsNative => Native != ZSharpNativeMethod.None || NativeAction != null;
+    public bool IsNative => Native != ZSharpNativeMethod.None || NativeAction != null || IsClrCall;
 
     /// <summary>A script function declared abstract has no body and is never emitted.</summary>
     public bool IsAbstract => Body == null && !IsNative;
@@ -343,6 +369,21 @@ public enum ZSharpClassKind
 }
 
 /// <summary>
+/// Which engine collection a wrapper class is a handle into. A class with a handle is
+/// a <c>Sector</c>, <c>Line</c> or <c>Side</c>: it can be a script field, and the save
+/// writes its index so the handle points at the same object after a load.
+/// </summary>
+public enum ZSharpHandleKind
+{
+    /// <summary>Not a geometry handle. A field of such a wrapper class cannot be saved.</summary>
+    None,
+
+    Sector,
+    Line,
+    Side
+}
+
+/// <summary>
 /// A script class. Native classes (<c>Object</c> and <c>Actor</c>) are built
 /// once by <see cref="ZSharpNativeClasses"/>; script classes are created per
 /// compilation unit.
@@ -374,6 +415,13 @@ public sealed class ZSharpClassInfo
     /// case in the binder, the generator or the runtime registration.
     /// </summary>
     public ZSharpClassKind Kind = ZSharpClassKind.Actor;
+
+    /// <summary>
+    /// Which engine collection this class is a handle into, for the geometry classes.
+    /// It decides whether a field of this type can be saved and how, and it is
+    /// <see cref="ZSharpHandleKind.None"/> for every other class.
+    /// </summary>
+    public ZSharpHandleKind Handle = ZSharpHandleKind.None;
 
     /// <summary>
     /// False when the class cannot execute, for example because it declared a

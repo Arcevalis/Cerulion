@@ -80,8 +80,10 @@ public class ZSharpPSpriteTests
     [Fact(DisplayName = "Actor.player gives the player whose body this is")]
     public void CompilesPlayerField()
     {
+        // A wrapper class is a CLR reference, so the truth test has to tolerate a null
+        // one: `Self.Player?.IsValid == true`.
         Generated("if (player) { A_Log(\"has player\"); }")
-            .Should().Contain("Self.Player.IsValid");
+            .Should().Contain("Self.Player?.IsValid == true");
     }
 
     [Fact(DisplayName = "FindPSprite returns a PSprite a script can test")]

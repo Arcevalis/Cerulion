@@ -37,4 +37,15 @@ public sealed class ZThinkerIterator
 
         return ZEntityRef.None;
     }
+
+    /// <summary>
+    /// An iterator is always a live object, so a truth test on one is true. It is here
+    /// because a wrapper class has to answer the tests the binder emits for every class.
+    /// </summary>
+#pragma warning disable CA1822 // The script API is instance shaped.
+    public bool IsValid => true;
+#pragma warning restore CA1822
+
+    /// <summary>Identity, which is the reference's <c>==</c> on two objects.</summary>
+    public bool SameAs(ZThinkerIterator? other) => other != null && ReferenceEquals(this, other);
 }

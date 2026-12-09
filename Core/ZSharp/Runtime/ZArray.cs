@@ -7,7 +7,7 @@ namespace Cerulion.ZSharp.Runtime;
 /// number of elements the script wrote, and an out of range index faults the
 /// behavior instead of reading past the end.
 /// </summary>
-public sealed class ZArray<T>
+public sealed class ZArray<T> : IZScriptArray<T>
 {
     private readonly T[] m_items;
 
@@ -17,6 +17,12 @@ public sealed class ZArray<T>
     }
 
     public int Length => m_items.Length;
+
+    /// <summary>
+    /// The reference's <c>Array&lt;T&gt;.Size()</c>, which is what a mod writes in a
+    /// loop. It is the same value as <see cref="Length"/>.
+    /// </summary>
+    public int Size() => m_items.Length;
 
     public T this[int index]
     {

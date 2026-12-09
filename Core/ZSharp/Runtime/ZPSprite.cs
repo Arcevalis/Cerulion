@@ -114,5 +114,11 @@ public sealed class ZPSprite
     /// <summary>The frame letter index, where 0 is A.</summary>
     public int Frame => m_sprite?.State.Frame.Frame ?? 0;
 
+    /// <summary>
+    /// Identity: two wrappers are the same layer. It is here because a wrapper class has to
+    /// answer the test the binder emits for <c>==</c>.
+    /// </summary>
+    public bool SameAs(ZPSprite? other) => other != null && ReferenceEquals(m_sprite, other.m_sprite);
+
     public override string ToString() => m_sprite?.ToString() ?? "PSprite(none)";
 }

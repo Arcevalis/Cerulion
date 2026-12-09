@@ -15,19 +15,6 @@ run per entity or per world. On top of M1, a class can now use inline state code
 cross object script field and function access. Script fields are saved. The acceptance target, Nash
 Muhandes' RadiusDebug, loads, runs and renders its MODELDEF model without a single diagnostic.
 
-M2.5 added the foundation the HUD milestone needs and changed no behaviour on its own: the `Vector2`,
-`Color`, `TextureID` and `Font` value types, the engine's `DTA_*` / `FStyle` / text colour / `TexMan`
-constants, the engine globals (`gametic`, `leveltime`, `smallfont`, …), `vararg` native calls, a shared world
-script object base, a render-phase screen seam and a second frame action dispatch that takes arguments.
-
-M3a to M3c turn that into a HUD: `Screen`, `Font` and `TexMan` draw from a frame hook, a `BaseStatusBar`
-subclass can own the status bar, and an `EventHandler` can draw under and over it with `RenderUnderlay` and
-`RenderOverlay`. The acceptance mod, `Tests/Resources/hudlab.zip`, draws its own bar, an underlay rule and a
-moving overlay in-client. M3d added psprites (`FindPSprite`, `A_Overlay`) and randomness; M3e the acceptance
-mod and documentation; M3f behaviours for inventory items and script weapons. M4 begins with the follow-ups
-that review left open: the sprite layer's caller is now separate from the class whose block runs, a weapon
-class exposes its DECORATE properties read only, and a `defaultmap` property reaches the maps copied from it.
-
 ## Pipeline
 
 ```
@@ -87,7 +74,11 @@ is available to ZScript as well.
 | `WorldEvent` | `ZWorldEvent` | The `thing` member of an event. |
 | `PlayerInfo` | `ZPlayerInfo` | The player a status bar draws for, and `FindPSprite(layer)`. |
 | `PSprite` | `ZPSprite` | One player sprite layer. A reference, so `PSprite psp = null` and `if (psp)` work. |
-| `T name[]` | `ZArray<T>` | Fixed size, built from an initializer list. |
+| `T name[]` | `IZScriptArray<T>` | Fixed size, built from an initializer list; `Size()` and indexing. A live view such as `Level.Sectors` is the same type, so either one can be held by a local. |
+| `LevelLocals` | `ZLevelLocals` | The type of `Level`. Every member reads the live world, so `LevelLocals l = Level;` and `let l = Level;` are legal and a stale value can never describe a disposed map. |
+| `Sector`, `Line`, `Side` | `ZSector`, `ZLine`, `ZSide` | Handles to level geometry, not copies. A reference, so `if (sector)` and `sector == null` work. |
+| `SecPlane` | `ZSecPlane` | A sector's floor or ceiling plane, from `Sector.floorplane` / `ceilingplane`. |
+| `SectorTagIterator` | `ZSectorTagIterator` | The tag walk `Level.CreateSectorTagIterator(tag)` returns. |
 
 A `Color`, a `TextureID` and a `Font` are value types with no identity and no `null`: nothing a script can do
 to one can reach engine state.
@@ -158,9 +149,7 @@ declares both forms, which is rare.
 | Global | Notes |
 |---|---|
 | `CVARINFO` names | `server int radiusdebugmode = 0;` declares a cvar a script can read and write as a global. `compat_nopassover` is always declared and reads the compatibility setting. |
-| `Level.pixelstretch` | `1.2`, the Doom pixel aspect. |
-| `Level.totaltime`, `Level.time` | Tics, from the game clock and the map clock. Divide by 35 for seconds. |
-| `Level.mapname` | The current map name. |
+| `Level` | The level object, of type `LevelLocals`. See "Level and geometry". |
 | `Console.Printf(format, ...)` | A `printf` subset (`%s`, `%d`, `%f`, `%x`) with `\c[NAME]` colour codes. The line goes to the console. It is a `vararg` native call, so any number of extra arguments is accepted and each one is boxed. |
 | `consoleplayer` | `0`. This engine is single player. |
 | `gametic`, `leveltime` | Tics, from engine start and from the level clock. |
@@ -168,6 +157,89 @@ declares both forms, which is rare.
 | `multiplayer`, `netgame` | `false`. |
 | `viewactive` | `true` while a level view is being drawn. |
 | `automapactive` | `true` while the automap is shown. |
+
+### Level and geometry
+
+`Level` is a `LevelLocals` value, so it can be stored in a local, passed to a function and given a declared
+type; every member reads the world the script is running in. The geometry members hand out handles and the
+three arrays are live views over the world's own lists.
+
+| `Level` member | Type | Notes |
+|---|---|---|
+| `time`, `totaltime` | `int` | Tics, from the map clock and the engine clock. Divide by 35 for seconds. |
+| `partime`, `sucktime` | `int` | Seconds, as the MAPINFO entry declares them. |
+| `levelnum`, `cluster` | `int` | From the MAPINFO entry. |
+| `levelname` | `string` | The MAPINFO title, which is the reference's `Level.LevelName`. A `$` lookup resolves through the language table; a map that declares no name reads its lump name rather than an empty string. |
+| `mapname` | `string` | The lump name, such as `MAP01`. |
+| `airsupply` | `int` | Tics a player can stay submerged. MAPINFO writes it in seconds and the parser converts; `0` means the level never drowns anyone. |
+| `pixelstretch` | `float` | `1.2`, the Doom pixel aspect, as the reference declares it. |
+| `total_secrets`, `found_secrets`, `total_items`, `found_items`, `total_monsters`, `killed_monsters` | `int` | The level statistics. |
+| `sectors`, `lines`, `sides` | `Array<…>` | Live views: the length and the elements come from the world, so they cannot go stale. |
+| `PointInSector(Vector2)` | `Sector` | The sector a position is in, by BSP lookup. |
+| `IsPointInLevel(Vector3)` | `bool` | True inside the map: the point must be on the front side of every one sided line of its subsector and between that sector's planes. |
+| `Vec2Diff`, `Vec3Diff`, `Vec2Offset`, `Vec3Offset` | vector | The reference applies a portal transform here; there are no portals in this engine, so they are the plain difference and sum. The offset forms take the optional `absolute`. |
+| `CreateSectorTagIterator(int)` | `SectorTagIterator` | Walks the sectors that carry a tag: `while ((i = it.Next()) >= 0)`. |
+
+| `Sector` member | Type | Notes |
+|---|---|---|
+| `Index()`, `sectornum` | `int` | The sector's index. |
+| `lightlevel`, `special` | `int` | The light level, and the sector special as this engine interprets it: a Hexen or UDMF map's number is the map's own, while a Doom format special is translated at load, so a Doom secret sector reads 73 (the engine's `Secret`) where the reference reports the raw 9. |
+| `friction`, `gravity` | `double` | |
+| `floorplane`, `ceilingplane` | `SecPlane` | |
+| `CenterFloor()`, `CenterCeiling()` | `double` | The plane's height at the sector's centre point, which is the bounding box centre for more than three lines and the endpoint average otherwise. |
+| `lines` | `Array<Line>` | The sector's lines. |
+| `CountTags()`, `GetTag(int)` | `int` | All of a sector's tags, not just the first. |
+| `GetTexture(int)` | `TextureID` | The flat, where 0 is `Sector.floor` and 1 `Sector.ceiling`. |
+| `GetLightLevel()` | `int` | |
+| `GetXOffset`, `GetYOffset`, `GetXScale`, `GetYScale` | `double` | The plane's texture offset and scale, which is the value the renderer uses. A plane the engine has not scaled reads 1.0. |
+
+| `Line` member | Type | Notes |
+|---|---|---|
+| `Index()` | `int` | The line's index. |
+| `v1`, `v2`, `delta` | `Vector2` | This engine has no shared vertex pool, so the endpoint is its position rather than a `Vertex`; `l.v1.p` is `l.v1` here. |
+| `special` | `int` | The engine's special number. A Doom format map's special is translated at load, as the reference does. |
+| `alpha` | `double` | |
+| `frontsector`, `backsector` | `Sector` | The back sector is an invalid handle on a one sided line. |
+| `sidedef` | `Array<Side>` | Two entries; the second is invalid on a one sided line. |
+| `args` | `Array<int>` | The five special arguments. |
+| `GetHealth()`, `GetHealthGroup()` | `int` | |
+
+| `Side` member | Type | Notes |
+|---|---|---|
+| `Index()` | `int` | The side's index. |
+| `sector`, `linedef` | `Sector`, `Line` | |
+| `Light` | `int` | The side's raw light level. |
+| `GetTexture(int)` | `TextureID` | 0 is `Side.top`, 1 `Side.mid` and 2 `Side.bottom`. |
+| `GetTextureXOffset`, `GetTextureYOffset` (int), `GetTextureXScale`, `GetTextureYScale` (int) | `double` | The engine keeps one offset for the whole side and applies it to all three tiers, so every tier reads the same offset. |
+
+| `SecPlane` member | Type | Notes |
+|---|---|---|
+| `Normal`, `D` | `Vector3`, `double` | The plane equation. |
+| `isSlope()` | `bool` | True when the normal is not vertical. |
+| `PointOnSide(Vector3)` | `int` | 1 above, -1 below and 0 within the reference's epsilon. |
+| `ZatPoint(Vector2)` | `double` | The plane's height at a map position, which is how a sloped sector is read. |
+
+**Handles.** A `Sector`, `Line`, `Side` or `SecPlane` is a world id and an index, never the engine object, so
+it cannot keep a disposed map alive. An invalid handle is inert: reading it yields zero, or the engine's own
+default where that is not zero (`gravity` is 1, `alpha` is 1, a scale is 1), writing does nothing, `Index()` is -1
+and `if (handle)` is false, which is the same policy the entity handles use.
+Two handles compare equal when they name the same object, `== null` and `!= null` are safe, and `is` is
+rejected because a handle is already typed. An index outside an array faults the behavior (`ZS0020`), because
+that is a script bug rather than staleness.
+
+**Saving.** A `Sector`, `Line` or `Side` held in an instance field is saved as its index and re-stamped with
+the world that loads it, so it names the same object after a load. A field of any other wrapper class
+(`LevelLocals`, `PlayerInfo`, `PSprite`) has no serialized form and is rejected with `ZS0016`, which is what
+used to break the whole script; a status bar is exempt because it is rebuilt from the live world and never
+saved. Static fields are not saved at all.
+
+**Not exposed.** `Vertex` and `Level.Vertexes` (no shared pool), the natives that return several values at
+once (`Line.GetMidTexturePosition`, `Sector.GetFriction`, `FindLowestFloorSurrounding`, …), `Line.flags` and
+`Side.Flags` (this engine keeps line and side flags as named fields, not the reference's bit mask, so a bit
+test would report false for a flag the map set), `Level.gravity` / `aircontrol` / `airfriction` / `maptime` /
+`starttime`, `Level.ExecuteSpecial`, the UDMF property getters, portals and 3D floor objects, array mutation
+(`Push`, `Pop`, `Resize`, …), `foreach` and geometry creation. A member that is not here is an unknown member
+diagnostic rather than a silent zero.
 
 ### Engine constants
 
@@ -187,6 +259,8 @@ the same name wins, so these can be shadowed.
 | `PSP_WEAPON`, `PSP_FLASH`, `PSP_STRIFEHANDS`, `PSP_TARGET*` | The same layer ids under the names the actions use. |
 | `WOF_*` | `A_OverlayOffset` / `A_OverlayScale` flags: `KEEPX`, `KEEPY`, `ADD`, `INTERPOLATE`, `RELATIVE`, `ZEROY`. |
 | `PSPF_*` | The psprite flags `A_OverlayFlags` sets. `ADDWEAPON`, `ADDBOB` and the alpha are the ones this engine draws. |
+| `Sector.floor`, `ceiling`, `walltop`, `wallbottom`, `sprites` | The plane position the sector methods take, as the reference's `EPlane` declares them. |
+| `Side.top`, `mid`, `bottom` | The wall texture tier for `Side.GetTexture` and the offset and scale reads. |
 
 ### Vararg native calls
 
@@ -397,6 +471,9 @@ behavior, because a half applied class looks like an engine bug.
 | Construct | Diagnostic |
 |---|---|
 | Array fields (`int values[8];`) and `new` | `ZS0016` / `ZS0002`, class does not execute |
+| `Array<T>` as a declared type (`Array<Sector> list`) | `ZS0002`, only a `T name[]` local or an inferred `let` can hold an array |
+| `is` against a handle or any wrapper class (`if (sector is Sector)`) | `ZS0016`, a handle is already typed |
+| A non-static field of a wrapper class that is not a geometry handle (`LevelLocals`, `PlayerInfo`, `PSprite`) | `ZS0016`, it has no serialized form; a status bar is exempt |
 | `struct`, `mixin`, `properties`, `flagdef` | `ZS0006` |
 | `foreach`, `try` / `catch` | `ZS0002` or `ZS0016`, class does not execute |
 | `override void Initialize()` | `ZS0016` |
@@ -581,7 +658,12 @@ doomednums
 | M3d (done) | Psprites as a layer table with `FindPSprite`, `PSprite` and the `A_Overlay` family, the weapon and its flash moved onto that table, and randomness (`Random`, `FRandom`, `RandomPick`, named streams). Acceptance: `psprites.zip` replaces the player class, adds an overlay, clears it, and replays a seeded stream across a save. |
 | M3e (done) | HudLab acceptance mod, documentation, in-client verification. Covers M3a to M3d. |
 | M3f (done) | Behaviours for inventory items and weapons: a ZScript weapon gets its own script fields, functions and inline state code on a hidden holder entity, `invoker` is the weapon for its psprite frames, `Weapon` is a native type, and `ZMAPINFO`/`GameInfo` event handler lists decide which handlers run. Acceptance: `zsweapon.zip` runs a script weapon's hooks, state block, overlay and save; `zshandlers.zip` runs one listed handler out of two. |
-| M4 | `LevelLocals`, geometry mutation through the existing sector and line APIs, `LineTrace`, menus, serializers. |
+| M4a (done) | The M3f follow-ups: `defaultmap` properties reach every map and `airsupply` is reachable and converted, a sprite layer's caller is separate from the class whose block runs, and a weapon class exposes its DECORATE properties read only. |
+| M4b (done) | `LevelLocals` as a real typed value, the live `Level.Sectors` / `Lines` / `Sides` arrays, read-only `Sector` / `Line` / `Side` / `SecPlane` handles with save-as-index and inert invalid handles. Acceptance: `zslevel.zip` reads every member against the engine. |
+| M4c | Geometry mutation through the engine's own setters, so the renderer reconciles and the save sees it: lights, textures, plane offsets and one step of a floor or ceiling move, plus line activation. |
+| M4d | `Actor.LineTrace` with `out FLineTraceData`, including `out` parameters in the language. |
+| M4e | A script state layout signature, so a save from a different version of a mod's class resets its fields instead of misreading them. |
+| M5 | Menus and parameterised weapon actions. |
 
 ### Known gaps worth knowing
 
@@ -603,7 +685,17 @@ doomednums
   `SetPSprite`, `baseScale`, rotation, pivot, the vertex offsets, translations, render styles and flip/mirror are
   not modelled; `PSPF_FLIP`, `PSPF_MIRROR` and `PSPF_RENDERSTYLE` are stored but not drawn.
 - No array fields, `new`, `foreach` or `try` / `catch`. An array local can be read and written element by
-  element (`values[i] = 1`); an out of range index faults the behavior.
+  element (`values[i] = 1`); an out of range index faults the behavior. A geometry array (`Level.Sectors`, a
+  sector's `lines`, a line's `args`) is a live read-only view: writing an element that way is a fault, and the
+  write surface for it belongs to the mutation milestone.
+- `Sector.special` is the engine's interpreted special. A Doom format map's sector special is translated at
+  load (so 9 reads 73, the engine's `Secret`), while a Hexen or UDMF map keeps the map's number. A mod that
+  compares the raw Doom number should not rely on it here; `Sector` also reads its flags through the engine's
+  own fields, and `Line.flags` / `Side.Flags` are not exposed at all because this engine does not keep the
+  reference's bit mask.
+- `Level.IsPointInLevel` uses this engine's BSP and linedefs. It is faithful for walls and planes, but it does
+  not model portals or 3D floors, and a point exactly on a one sided line counts as inside, which is what the
+  reference's divline test answers.
 - A static function is reachable through its class name (`RadiusDebug.Enable(mo)`). A static field is only
   reached by its bare name from the class that declares it or a subclass; `Class.Field` is not bound.
 - `Screen.DrawText` scales text uniformly by the smaller of `DTA_ScaleX` and `DTA_ScaleY`; a non-uniform stretch is

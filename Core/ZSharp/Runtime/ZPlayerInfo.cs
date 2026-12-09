@@ -43,5 +43,11 @@ public sealed class ZPlayerInfo
     /// <summary>The engine player, for the code that has to reach the real object.</summary>
     internal Player? Player => m_player;
 
+    /// <summary>
+    /// Identity: two wrappers are the same player. It is here because a wrapper class has to
+    /// answer the test the binder emits for <c>==</c>.
+    /// </summary>
+    public bool SameAs(ZPlayerInfo? other) => other != null && ReferenceEquals(m_player, other.m_player);
+
     public override string ToString() => m_player?.Info.Name ?? "no player";
 }

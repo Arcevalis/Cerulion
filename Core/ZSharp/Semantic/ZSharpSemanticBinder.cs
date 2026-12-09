@@ -271,6 +271,22 @@ public sealed partial class ZSharpSemanticBinder
                     continue;
                 }
 
+                // An instance field is part of the class's script state, so its type has
+                // to be one the save can write. A wrapper class that is not a geometry
+                // handle has no serialized form (it reads the live world, or an object
+                // whose identity does not survive a load), and emitting one would fail
+                // the whole assembly instead of this class. A status bar is rebuilt from
+                // the live world and is never saved, so its fields are its own business.
+                if (!fieldDecl.IsStatic && info.Kind != ZSharpClassKind.StatusBar && type.IsClass &&
+                    type.Class is { ClrName: not null } wrapper && wrapper.Handle == ZSharpHandleKind.None)
+                {
+                    SemanticError(
+                        $"Field '{fieldDecl.Name}' of type '{wrapper.Name}' cannot be saved; only Sector, Line and Side handles can",
+                        fieldDecl.Span);
+                    info.IsExecutable = false;
+                    continue;
+                }
+
                 ZSharpFieldInfo field = new(fieldDecl.Name, info, type, fieldDecl.IsStatic,
                     (fieldDecl.Modifiers & (ZSharpMemberModifier.ReadOnly | ZSharpMemberModifier.Const)) != 0,
                     (fieldDecl.Modifiers & ZSharpMemberModifier.Private) != 0,

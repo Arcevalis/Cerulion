@@ -226,19 +226,16 @@ public sealed partial class ZSharpSemanticBinder
 
         // Font.CR_RED, TexMan.Type_MiscPatch and PSprite.WEAPON are constants that
         // belong to a native type, so they resolve without the host being a value.
-        // A script class of the same name keeps its own members.
+        // A script class of the same name keeps its own members, and a local or a field
+        // named Sector/Side shadows the type, so `sector.floor` on a local is an unknown
+        // member rather than the plane constant.
         if (member.Target is ZSharpNameExpression nativeTarget &&
             !m_classes.ContainsKey(nativeTarget.Name) &&
+            !scope.TryLookup(nativeTarget.Name, out _) &&
+            selfClass.FindField(nativeTarget.Name) == null &&
             ZSharpNativeConstants.Resolve($"{nativeTarget.Name}.{member.Member}") is { } nativeValue)
         {
             return LiteralFromConstant(nativeValue, member.Span);
-        }
-
-        // Level is a global object in ZScript, not a type or a local.
-        if (member.Target is ZSharpNameExpression { Name: var levelName } &&
-            levelName.Equals("Level", System.StringComparison.OrdinalIgnoreCase))
-        {
-            return BindLevelValue(member.Member, member.Span);
         }
 
         ZSharpBoundExpression target = BindExpression(member.Target, scope, selfClass, inStatic);
@@ -370,8 +367,12 @@ public sealed partial class ZSharpSemanticBinder
         }
 
         // A static function called through a class name: RadiusDebug.Enable(mo)
-        // or ThinkerIterator.Create("Actor").
-        if (member.Target is ZSharpNameExpression staticTarget)
+        // or ThinkerIterator.Create("Actor"). A local or a field of the same name wins,
+        // because the native class names are matched case insensitively: a local called
+        // `sector` is a value, not the `Sector` type.
+        if (member.Target is ZSharpNameExpression staticTarget &&
+            !scope.TryLookup(staticTarget.Name, out _) &&
+            selfClass.FindField(staticTarget.Name) == null)
         {
             ZSharpBoundExpression? staticCall =
                 TryBindStaticCall(staticTarget.Name, member, call, scope, selfClass, inStatic);
@@ -1297,26 +1298,6 @@ public sealed partial class ZSharpSemanticBinder
         return new ZSharpBoundColorLiteral(components.Count == 4, components, call.Span);
     }
 
-    private ZSharpBoundExpression BindLevelValue(string member, ZSharpSpan span)
-    {
-        (ZSharpTypeInfo? type, string? name) = member.ToLowerInvariant() switch
-        {
-            "pixelstretch" => (ZSharpTypeInfo.Double, "PixelStretch"),
-            "totaltime" => (ZSharpTypeInfo.Int, "TotalTime"),
-            "time" => (ZSharpTypeInfo.Int, "Time"),
-            "mapname" => (ZSharpTypeInfo.String, "MapName"),
-            _ => (null, null)
-        };
-
-        if (type == null || name == null)
-        {
-            SemanticError($"Level has no member '{member}'", span);
-            return ErrorExpression(span);
-        }
-
-        return new ZSharpBoundLevelValue(name, type, span);
-    }
-
     private ZSharpBoundExpression BindIs(ZSharpIsExpression isExpression, ZSharpScope scope,
         ZSharpClassInfo selfClass, bool inStatic)
     {
@@ -1337,6 +1318,20 @@ public sealed partial class ZSharpSemanticBinder
         if (!known)
         {
             SemanticError($"Unknown class '{className}' in an 'is' check", isExpression.Span);
+            return ErrorExpression(isExpression.Span);
+        }
+
+        // A wrapper class is a CLR reference, not an entity handle: there is no run time
+        // class to test, and the generated check would not compile. A sector handle is
+        // already typed, so the test would be the answer `isValid` gives.
+        ZSharpClassInfo? tested = ZSharpNativeClasses.Resolve(className) is { IsClass: true } nativeClass
+            ? nativeClass.Class
+            : null;
+
+        if (operand.Type.Class?.ClrName != null || tested?.ClrName != null)
+        {
+            SemanticError($"'is' cannot test the native handle class '{className}'; check 'if (value)' instead",
+                isExpression.Span);
             return ErrorExpression(isExpression.Span);
         }
 

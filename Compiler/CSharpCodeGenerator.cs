@@ -68,6 +68,7 @@ public sealed class CSharpCodeGenerator
         // ZScript and the generated class must still compile.
         WriteLine("#pragma warning disable CS0219, CS0414");
         WriteLine("using Cerulion.ZSharp.Runtime;");
+        WriteLine("using Cerulion.ZSharp.Runtime.Map;");
         WriteLine("");
         WriteLine($"namespace {GeneratedNamespace}");
         WriteLine("{");
@@ -331,6 +332,16 @@ public sealed class CSharpCodeGenerator
     {
         string name = field.CodegenName;
 
+        // A wrapper class that is not a geometry handle has no serialized form. A class
+        // whose fields are saved has already rejected one at bind time; the only classes
+        // that reach here are the ones the world rebuilds (a status bar), so the field is
+        // simply not part of the blob.
+        if (field.Type.Class is { ClrName: not null, Handle: ZSharpHandleKind.None })
+        {
+            statement = string.Empty;
+            return false;
+        }
+
         switch (field.Type.Kind)
         {
             case ZSharpTypeKind.Bool:
@@ -358,7 +369,7 @@ public sealed class CSharpCodeGenerator
                 return true;
             case ZSharpTypeKind.Class:
             case ZSharpTypeKind.Null:
-                statement = $"ZScriptState.WriteEntity(writer, {name});";
+                statement = WriteStateMember(field, name);
                 return true;
             default:
                 statement = string.Empty;
@@ -366,9 +377,31 @@ public sealed class CSharpCodeGenerator
         }
     }
 
+    /// <summary>
+    /// The save call for a class typed field. A geometry handle travels as its index, so
+    /// it points at the same sector, line or side after a load; an entity handle travels
+    /// as its id. The binder has already rejected the wrapper classes that have neither.
+    /// </summary>
+    private static string WriteStateMember(ZSharpFieldInfo field, string name) =>
+        field.Type.Class?.Handle switch
+        {
+            ZSharpHandleKind.Sector => $"ZScriptState.WriteSector(writer, {name});",
+            ZSharpHandleKind.Line => $"ZScriptState.WriteLine(writer, {name});",
+            ZSharpHandleKind.Side => $"ZScriptState.WriteSide(writer, {name});",
+            _ => $"ZScriptState.WriteEntity(writer, {name});"
+        };
+
     private static bool TryReadState(ZSharpFieldInfo field, out string statement)
     {
         string name = field.CodegenName;
+
+        // The read side matches <see cref="TryWriteState"/>: a field that was not
+        // written is not read back either.
+        if (field.Type.Class is { ClrName: not null, Handle: ZSharpHandleKind.None })
+        {
+            statement = string.Empty;
+            return false;
+        }
 
         switch (field.Type.Kind)
         {
@@ -406,13 +439,23 @@ public sealed class CSharpCodeGenerator
                 return true;
             case ZSharpTypeKind.Class:
             case ZSharpTypeKind.Null:
-                statement = $"{name} = ZScriptState.ReadEntity(reader);";
+                statement = $"{name} = {ReadStateMember(field)};";
                 return true;
             default:
                 statement = string.Empty;
                 return false;
         }
     }
+
+    /// <summary>The read call matching <see cref="WriteStateMember"/>.</summary>
+    private static string ReadStateMember(ZSharpFieldInfo field) =>
+        field.Type.Class?.Handle switch
+        {
+            ZSharpHandleKind.Sector => "ZScriptState.ReadSector(reader)",
+            ZSharpHandleKind.Line => "ZScriptState.ReadLine(reader)",
+            ZSharpHandleKind.Side => "ZScriptState.ReadSide(reader)",
+            _ => "ZScriptState.ReadEntity(reader)"
+        };
 
     private void EmitMethod(ZSharpBoundMethod boundMethod)
     {
@@ -838,8 +881,6 @@ public sealed class CSharpCodeGenerator
                 return Cast(cast);
             case ZSharpBoundIs isExpression:
                 return $"ZNative.IsA({Expression(isExpression.Operand)}, {EscapeString(isExpression.ClassName)})";
-            case ZSharpBoundLevelValue levelValue:
-                return $"ZLevel.{levelValue.Property}";
             case ZSharpBoundGlobal global:
                 return $"ZGlobals.{global.Property}";
             case ZSharpBoundNativeCall nativeCall:
@@ -920,6 +961,15 @@ public sealed class CSharpCodeGenerator
     /// </summary>
     private string NativeCall(ZSharpBoundNativeCall call)
     {
+        // An array's Size() is a member on the interface every array kind implements, so
+        // the receiver is written before it rather than passed as an argument.
+        if (call.Function.InstanceSyntax)
+        {
+            string receiver = call.Receiver != null ? Expression(call.Receiver)
+                : m_inActorClass ? "Self" : "this";
+            return $"{receiver}.{call.Function.ClrMember}({JoinArguments(call.Arguments)})";
+        }
+
         StringBuilder builder = new();
 
         // Both forms are a static call in C#: a value type has no members of its own
@@ -1219,6 +1269,11 @@ public sealed class CSharpCodeGenerator
 
     private string FieldAccess(ZSharpBoundFieldAccess field)
     {
+        // A wrapper class owns the implementation, so a member of one is an ordinary
+        // property on the wrapper: Sector.LightLevel, Level.Time.
+        if (field.Field.ClrMember.Length > 0)
+            return $"{FieldTarget(field)}.{field.Field.ClrMember}";
+
         if (field.Field.Native != ZSharpNativeField.None)
             return $"{FieldTarget(field)}.{NativeMemberName(field.Field.Native)}";
 
@@ -1261,6 +1316,14 @@ public sealed class CSharpCodeGenerator
                 : ScriptReceiver(call.Target, call.Method.CodegenOwner);
 
             return $"{receiver}.{hook}({arguments})";
+        }
+
+        // A wrapper class owns the implementation, so the call is an ordinary one on the
+        // target: sector.SetLightLevel(...), Level.PointInSector(...).
+        if (call.Method.IsClrCall)
+        {
+            string clrName = call.Method.ClrMember.Length > 0 ? call.Method.ClrMember : call.Method.Name;
+            return $"{TargetOf(call)}.{clrName}({arguments})";
         }
 
         // A zero argument vanilla action forwards to the DECORATE implementation.
@@ -1446,6 +1509,17 @@ public sealed class CSharpCodeGenerator
             if (binary.Right is ZSharpBoundLiteral { IsNull: true })
                 return NullCheck(binary.Left, negated);
 
+            // A wrapper class is a CLR reference: either side may be null, so the
+            // identity test has to tolerate it.
+            if (binary.OperandType.Class?.ClrName != null)
+            {
+                string left = Expression(binary.Left);
+                string right = Expression(binary.Right);
+                string wrapperComparison =
+                    $"({left} == null ? {right} == null : ({right} != null && {left}.SameAs({right})))";
+                return negated ? $"(!{wrapperComparison})" : wrapperComparison;
+            }
+
             string comparison = $"{Expression(binary.Left)}.SameAs({Expression(binary.Right)})";
             return negated ? $"(!{comparison})" : comparison;
         }
@@ -1461,7 +1535,12 @@ public sealed class CSharpCodeGenerator
 
     private string NullCheck(ZSharpBoundExpression operand, bool negated)
     {
-        string valid = $"{Expression(operand)}.IsValid";
+        // A wrapper class is a CLR reference whose null has no members, so the test is
+        // null safe; an entity handle is a value type whose default already reports
+        // invalid.
+        string valid = operand.Type.Class?.ClrName != null
+            ? $"({Expression(operand)}?.IsValid == true)"
+            : $"{Expression(operand)}.IsValid";
         return negated ? valid : $"(!{valid})";
     }
 
@@ -1476,7 +1555,14 @@ public sealed class CSharpCodeGenerator
         string operand = Expression(truthTest.Operand);
 
         if (truthTest.Operand.Type.IsClass)
-            return $"{operand}.IsValid";
+        {
+            // A wrapper class is a CLR reference that a script may have set to null, and
+            // `null.IsValid` would throw. An entity handle is a value type, so its default
+            // reports invalid without a null check.
+            return truthTest.Operand.Type.Class?.ClrName != null
+                ? $"({operand}?.IsValid == true)"
+                : $"{operand}.IsValid";
+        }
 
         if (truthTest.Operand.Type.IsNull)
             return "false";
@@ -1537,7 +1623,10 @@ public sealed class CSharpCodeGenerator
         ZSharpTypeKind.TextureID or ZSharpTypeKind.Font => "string",
         ZSharpTypeKind.Variant => "object",
         ZSharpTypeKind.Class or ZSharpTypeKind.Null => type.Class?.ClrName ?? "ZEntityRef",
-        ZSharpTypeKind.Array => $"ZArray<{TypeName(type.Element!)}>",
+
+        // Both a script-made array and an engine view are this interface, so a value of
+        // one kind can be assigned to a variable of the other.
+        ZSharpTypeKind.Array => $"IZScriptArray<{TypeName(type.Element!)}>",
         _ => "int"
     };
 

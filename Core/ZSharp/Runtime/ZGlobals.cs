@@ -1,5 +1,6 @@
 using Cerulion.Util;
 using Cerulion.World;
+using Cerulion.ZSharp.Runtime.Map;
 
 namespace Cerulion.ZSharp.Runtime;
 
@@ -23,6 +24,13 @@ public static class ZGlobals
 
     /// <summary>Tics the level has been running, which is ZScript's <c>leveltime</c>.</summary>
     public static int LevelTime => WorldStatic.World.LevelTime;
+
+    /// <summary>
+    /// ZScript's <c>Level</c> global. It is one stateless object: every member resolves
+    /// through <see cref="WorldStatic"/>, so it always describes the world the script is
+    /// running in and never keeps a disposed map alive.
+    /// </summary>
+    public static ZLevelLocals Level { get; } = new();
 
     /// <summary>True when more than one player is in the game. Always false here.</summary>
     public static bool Multiplayer => false;

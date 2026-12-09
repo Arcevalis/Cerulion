@@ -19,6 +19,10 @@ public static class ZSharpNativeGlobals
 
     private static readonly Dictionary<string, Global> Globals = new(StringComparer.OrdinalIgnoreCase)
     {
+        // The level object. It is a wrapper class, not a value: every member reads the
+        // world the script is running in, so the global is one stateless instance.
+        ["Level"] = new("Level", ZSharpNativeClasses.LevelLocals.Type),
+
         // The local player's index. This engine is single player, so it is 0.
         ["consoleplayer"] = new("ConsolePlayer", ZSharpTypeInfo.Int),
 

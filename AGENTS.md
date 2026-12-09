@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2277 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2302 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2277 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2302 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers}.zip`. |
@@ -64,6 +64,16 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 
 `--no-build` is only safe right after a successful `dotnet build`; editing anything under `Assets/Assets/` requires a
 rebuild so `assets.pk3` (and the copy in `Tests/bin`) is refreshed.
+
+### Real-map acceptance check
+
+The checked-in fixtures use a one-sector box map, so a real map is the only way to see level geometry at scale, and it is
+local-only because WADs are user-supplied and not in the repo. Load one through `WorldAllocator` with a probe pk3 whose
+script records what it reads, and assert those fields against the engine: a real UDMF map (a `zdoom` namespace map from a
+user mapset) reports thousands of sectors, lines and sides, hundreds of tagged sectors and a non-trivial `PointInSector`,
+and it is what exposed the `P_PointOnLineSide` sign error in `IsPointInLevel` that the box fixture could not. Build the
+probe into a zip next to the WAD and pass the pk3 as `extraFiles`, because `LoadMap` extracts the zip and loads the map
+file first. Do not check the map in, and do not make a test depend on a path outside the repo.
 
 ### Review every stage
 
@@ -358,11 +368,37 @@ public class MyTests
   `WorldModel.RandomStreams` and restored on load, the client ones are not. Always obtain a stream with `Get(name)` so it is
   created and seeded once, and remember the default stream is the empty name: `SetRandomSeed(42)` does not seed
   `Random[Loot]`. A script's `Random` calls must never move the Doom generator that drives monsters and demos.
-- **A wrapper class is a CLR reference, not an entity handle.** `ZPlayerInfo` and `ZPSprite` are reference types with an
-  `IsValid` property, so `if (p)` and `p == null` lower to `.IsValid` and a `null` literal lowers to `null` (an entity class
-  still lowers to `default(ZEntityRef)`). A native field on a wrapper is an ordinary property write, not a `ZNative` setter;
-  `CSharpCodeGenerator.Assignment` decides by whether the holder class has a `ClrName`. A new wrapper needs a `ClrName` in
-  `ZSharpNativeClasses`, an `IsValid`, and a `ZSharpNativeField` per member.
+- **A wrapper class is a CLR reference, not an entity handle.** `ZPlayerInfo`, `ZPSprite` and the level geometry types
+  are reference types with an `IsValid` property, so `if (p)` and `p == null` lower to a null-safe `?.IsValid` (the
+  operand may be a null literal) and a `null` literal lowers to `null` (an entity class still lowers to
+  `default(ZEntityRef)` and a value-type `.IsValid`). A native field on a wrapper is an ordinary property write, not a
+  `ZNative` setter: `CSharpCodeGenerator.Assignment` decides by whether the holder class has a `ClrName`. A wrapper
+  member is declared once in `ZSharpNativeClasses` with its CLR spelling in `ZSharpFieldInfo.ClrMember`, and a
+  wrapper function is a `ZSharpMethodInfo` with `IsClrCall` and, when the spelling differs from the ZScript name,
+  `ClrMember` (`isSlope` is `IsSlope`); both emit an ordinary access, so a new member needs no enum value and no
+  codegen switch case. A new wrapper class needs a `ClrName`, an `IsValid`, a `SameAs`, and its members — the
+  binder emits a truth test, a null check and an identity test for every class, so a wrapper missing one breaks the
+  whole assembly, not just that expression. `Resolve` and `IsNativeClassName` have to list the class; a script
+  class extending one cannot execute and the lowering pass reports it as `ZS0008`.
+- **Level geometry handles are `(world id, index)`, and an invalid one is inert.** `ZSector`, `ZLine`, `ZSide` and
+  `ZSecPlane` resolve through `WorldStatic.World`, never hold the engine object, and read defaults, ignore writes and
+  report `Index() == -1` once the world is gone (the `ZEntityRef` policy). `ZSharpClassInfo.Handle` marks the three
+  collection handles: their instance fields save as the index (`ZScriptState.Write/ReadSector`) and re-stamp the world
+  on read, while a non-static field of any other wrapper class is rejected at bind time with `ZS0016` because it has no
+  serialized form (a status bar is exempt, it is never saved). `is` against any wrapper is rejected for the same
+  reason: there is no run-time class to test and the emitted `ZNative.IsA` would not compile. An array index outside
+  the collection still faults the behavior, because that is a script bug, not staleness.
+- **An array is one script type, `IZScriptArray<T>`.** A script-made array (`ZArray<T>`, from an initializer list) and
+  a live engine view (`ZNativeArray<T>`, from `Level.Sectors` or a sector's `lines`) both implement it, so either can
+  be held by a `let` local or a `T name[]` local and `Size()` binds as a real member call
+  (`ZSharpNativeStatics` instance entry with `InstanceSyntax`). Never materialise an engine array: the view reads the
+  world so a length or an element cannot go stale. `TypeName` emits the interface for the array kind.
+- **`Level` is an ordinary global, not a binder special case.** `ZSharpNativeGlobals` maps it to `ZGlobals.Level`
+  (one stateless `ZLevelLocals`), so `Level.X` is a normal member access and `LevelLocals l = Level;` binds. Do not
+  reintroduce a `Level.` branch in `BindMember`: it made `Level` unusable as a value and duplicated the member list.
+- **A native class name is matched case insensitively, so a local may shadow it.** `BindMemberCall` only takes the
+  static-call path when the name is not a local and not a field of the enclosing class; a local called `sector` or
+  `line` is a value, not the type of the same name.
 - **`ZWorldScriptObject` is the base for world level script objects** (event handlers and status bars). It owns
   `Initialize`, which is idempotent and is the only thing that runs the generated `OnInitialize` (the class's field and `static`
   initializers), so every world that owns one has to call it once. The budget and fault policy come from `ZScriptHost`.

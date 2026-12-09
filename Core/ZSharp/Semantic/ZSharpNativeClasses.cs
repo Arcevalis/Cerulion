@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cerulion.ZSharp.Ast;
 
 namespace Cerulion.ZSharp.Semantic;
 
@@ -47,6 +48,27 @@ public static class ZSharpNativeClasses
     /// </summary>
     public static ZSharpClassInfo Weapon { get; }
 
+    /// <summary>
+    /// The <c>Level</c> object. It is a wrapper class, not an actor: its members read
+    /// the world through the CLR type, and it carries no entity.
+    /// </summary>
+    public static ZSharpClassInfo LevelLocals { get; }
+
+    /// <summary>A handle to one of the world's sectors.</summary>
+    public static ZSharpClassInfo Sector { get; }
+
+    /// <summary>A handle to one of the world's lines.</summary>
+    public static ZSharpClassInfo Line { get; }
+
+    /// <summary>A handle to one of the world's sidedefs.</summary>
+    public static ZSharpClassInfo Side { get; }
+
+    /// <summary>A sector's floor or ceiling plane, which a sector handle hands out.</summary>
+    public static ZSharpClassInfo SecPlane { get; }
+
+    /// <summary>The iterator <c>Level.CreateSectorTagIterator</c> returns.</summary>
+    public static ZSharpClassInfo SectorTagIterator { get; }
+
     /// <summary>The type of <c>self</c> inside a script class.</summary>
     public static ZSharpTypeInfo ActorType => Actor.Type;
 
@@ -76,6 +98,37 @@ public static class ZSharpNativeClasses
         // fields live on its generated class, not here.
         Weapon = new ZSharpClassInfo("Weapon", ZSharpSpan.None, Actor, isNative: true, classIndex: 10);
         AddWeaponMembers();
+
+        // The level and its geometry. They are wrapper classes: a CLR reference whose
+        // members are the engine's own state, so a read cannot drift from what the
+        // renderer and the save use.
+        Sector = new ZSharpClassInfo("Sector", ZSharpSpan.None, Object, isNative: true, classIndex: 12,
+            clrName: "ZSector");
+        Sector.Handle = ZSharpHandleKind.Sector;
+
+        Line = new ZSharpClassInfo("Line", ZSharpSpan.None, Object, isNative: true, classIndex: 13,
+            clrName: "ZLine");
+        Line.Handle = ZSharpHandleKind.Line;
+
+        Side = new ZSharpClassInfo("Side", ZSharpSpan.None, Object, isNative: true, classIndex: 14,
+            clrName: "ZSide");
+        Side.Handle = ZSharpHandleKind.Side;
+
+        SecPlane = new ZSharpClassInfo("SecPlane", ZSharpSpan.None, Object, isNative: true, classIndex: 15,
+            clrName: "ZSecPlane");
+
+        SectorTagIterator = new ZSharpClassInfo("SectorTagIterator", ZSharpSpan.None, Object, isNative: true,
+            classIndex: 16, clrName: "ZSectorTagIterator");
+
+        LevelLocals = new ZSharpClassInfo("LevelLocals", ZSharpSpan.None, Object, isNative: true,
+            classIndex: 11, clrName: "ZLevelLocals");
+
+        AddSectorMembers();
+        AddLineMembers();
+        AddSideMembers();
+        AddSecPlaneMembers();
+        AddSectorTagIteratorMembers();
+        AddLevelLocalsMembers();
 
         ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
             [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
@@ -199,6 +252,163 @@ public static class ZSharpNativeClasses
     {
         Weapon.TryAddField(new ZSharpFieldInfo(name, Weapon, type, isStatic: false, isReadOnly: true,
             isPrivate: false, isProtected: false, initializer: null, slot: -1, native, ZSharpSpan.None));
+    }
+
+    // ── Level and geometry ──────────────────────────────────────────────────────
+    // These classes are CLR references whose members are the engine's own state. A
+    // member is declared once here and implemented once in the wrapper, so the surface
+    // cannot drift from what the engine reads or writes.
+
+    /// <summary>
+    /// One read only member of a wrapper class, matched to the CLR member that owns it.
+    /// <paramref name="clrMember"/> carries the CLR spelling, which is where
+    /// <c>lightlevel</c> becomes <c>LightLevel</c>.
+    /// </summary>
+    private static void AddWrapperField(ZSharpClassInfo owner, string name, ZSharpTypeInfo type, string clrMember,
+        bool readOnly = true)
+    {
+        owner.TryAddField(new ZSharpFieldInfo(name, owner, type, isStatic: false, isReadOnly: readOnly,
+            isPrivate: false, isProtected: false, initializer: null, slot: -1, ZSharpNativeField.None,
+            ZSharpSpan.None, clrMember));
+    }
+
+    /// <summary>
+    /// One function of a wrapper class. The wrapper owns the implementation, so the
+    /// emitted call is an ordinary one on the target.
+    /// </summary>
+    private static void AddWrapperMethod(ZSharpClassInfo owner, string name, ZSharpTypeInfo returnType,
+        IReadOnlyList<ZSharpParameterInfo> parameters, string clrMember = "")
+    {
+        owner.TryAddMethod(new ZSharpMethodInfo(name, owner, returnType, parameters, isStatic: false,
+            isVirtual: false, isOverride: false, isFinal: false, isPrivate: false, isProtected: false,
+            body: null, slot: -1, ZSharpNativeMethod.None, ZSharpSpan.None, nativeAction: null, isClrCall: true,
+            clrMember: clrMember));
+    }
+
+    private static ZSharpParameterInfo Parameter(string name, ZSharpTypeInfo type) =>
+        new(name, type, ZSharpSpan.None);
+
+    private static ZSharpParameterInfo OptionalParameter(string name, ZSharpTypeInfo type, bool defaultValue) =>
+        new(name, type, ZSharpSpan.None, ZSharpConstantValue.FromBoolean(defaultValue));
+
+    /// <summary>
+    /// The value members of <c>Sector</c>. Everything is read only: writing a sector
+    /// goes through the engine's own setters, which is the next milestone's scope.
+    /// </summary>
+    private static void AddSectorMembers()
+    {
+        AddWrapperField(Sector, "sectornum", ZSharpTypeInfo.Int, "Sectornum");
+        AddWrapperField(Sector, "lightlevel", ZSharpTypeInfo.Int, "LightLevel");
+        AddWrapperField(Sector, "special", ZSharpTypeInfo.Int, "Special");
+        AddWrapperField(Sector, "friction", ZSharpTypeInfo.Double, "Friction");
+        AddWrapperField(Sector, "gravity", ZSharpTypeInfo.Double, "Gravity");
+        AddWrapperField(Sector, "floorplane", SecPlane.Type, "FloorPlane");
+        AddWrapperField(Sector, "ceilingplane", SecPlane.Type, "CeilingPlane");
+        AddWrapperField(Sector, "lines", ZSharpTypeInfo.ForArray(Line.Type), "Lines");
+
+        AddWrapperMethod(Sector, "Index", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Sector, "CenterFloor", ZSharpTypeInfo.Double, []);
+        AddWrapperMethod(Sector, "CenterCeiling", ZSharpTypeInfo.Double, []);
+        AddWrapperMethod(Sector, "CountTags", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Sector, "GetTag", ZSharpTypeInfo.Int, [Parameter("index", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "GetTexture", ZSharpTypeInfo.TextureId, [Parameter("position", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "GetLightLevel", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Sector, "GetXOffset", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "GetYOffset", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "GetXScale", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "GetYScale", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
+    }
+
+    private static void AddLineMembers()
+    {
+        AddWrapperField(Line, "v1", ZSharpTypeInfo.Vector2, "V1");
+        AddWrapperField(Line, "v2", ZSharpTypeInfo.Vector2, "V2");
+        AddWrapperField(Line, "delta", ZSharpTypeInfo.Vector2, "Delta");
+        AddWrapperField(Line, "special", ZSharpTypeInfo.Int, "Special");
+        AddWrapperField(Line, "alpha", ZSharpTypeInfo.Double, "Alpha");
+        AddWrapperField(Line, "frontsector", Sector.Type, "FrontSector");
+        AddWrapperField(Line, "backsector", Sector.Type, "BackSector");
+        AddWrapperField(Line, "sidedef", ZSharpTypeInfo.ForArray(Side.Type), "Sidedef");
+        AddWrapperField(Line, "args", ZSharpTypeInfo.ForArray(ZSharpTypeInfo.Int), "Args");
+
+        AddWrapperMethod(Line, "Index", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Line, "GetHealth", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Line, "GetHealthGroup", ZSharpTypeInfo.Int, []);
+    }
+
+    private static void AddSideMembers()
+    {
+        AddWrapperField(Side, "sector", Sector.Type, "Sector");
+        AddWrapperField(Side, "linedef", Line.Type, "Linedef");
+        AddWrapperField(Side, "Light", ZSharpTypeInfo.Int, "Light");
+
+        AddWrapperMethod(Side, "Index", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Side, "GetTexture", ZSharpTypeInfo.TextureId, [Parameter("which", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Side, "GetTextureXOffset", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Side, "GetTextureYOffset", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Side, "GetTextureXScale", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Side, "GetTextureYScale", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);
+    }
+
+    private static void AddSecPlaneMembers()
+    {
+        AddWrapperField(SecPlane, "Normal", ZSharpTypeInfo.Vector3, "Normal");
+        AddWrapperField(SecPlane, "D", ZSharpTypeInfo.Double, "D");
+
+        AddWrapperMethod(SecPlane, "isSlope", ZSharpTypeInfo.Bool, [], clrMember: "IsSlope");
+        AddWrapperMethod(SecPlane, "PointOnSide", ZSharpTypeInfo.Int, [Parameter("pos", ZSharpTypeInfo.Vector3)]);
+        AddWrapperMethod(SecPlane, "ZatPoint", ZSharpTypeInfo.Double, [Parameter("point", ZSharpTypeInfo.Vector2)]);
+    }
+
+    private static void AddSectorTagIteratorMembers()
+    {
+        AddWrapperMethod(SectorTagIterator, "Next", ZSharpTypeInfo.Int, []);
+    }
+
+    /// <summary>
+    /// The <c>LevelLocals</c> members. Every one of them reads the live world, so the
+    /// surface stops where the engine has a value: <c>gravity</c>, <c>aircontrol</c> and
+    /// the UDMF getters are not here, because this engine has no such value to report.
+    /// </summary>
+    private static void AddLevelLocalsMembers()
+    {
+        AddWrapperField(LevelLocals, "time", ZSharpTypeInfo.Int, "Time");
+        AddWrapperField(LevelLocals, "totaltime", ZSharpTypeInfo.Int, "TotalTime");
+        AddWrapperField(LevelLocals, "partime", ZSharpTypeInfo.Int, "ParTime");
+        AddWrapperField(LevelLocals, "levelnum", ZSharpTypeInfo.Int, "LevelNum");
+        AddWrapperField(LevelLocals, "cluster", ZSharpTypeInfo.Int, "Cluster");
+        AddWrapperField(LevelLocals, "sucktime", ZSharpTypeInfo.Int, "SuckTime");
+        AddWrapperField(LevelLocals, "levelname", ZSharpTypeInfo.String, "LevelName");
+        AddWrapperField(LevelLocals, "mapname", ZSharpTypeInfo.String, "MapName");
+        AddWrapperField(LevelLocals, "airsupply", ZSharpTypeInfo.Int, "AirSupply");
+        AddWrapperField(LevelLocals, "pixelstretch", ZSharpTypeInfo.Float, "PixelStretch");
+
+        AddWrapperField(LevelLocals, "total_secrets", ZSharpTypeInfo.Int, "TotalSecrets");
+        AddWrapperField(LevelLocals, "found_secrets", ZSharpTypeInfo.Int, "FoundSecrets");
+        AddWrapperField(LevelLocals, "total_items", ZSharpTypeInfo.Int, "TotalItems");
+        AddWrapperField(LevelLocals, "found_items", ZSharpTypeInfo.Int, "FoundItems");
+        AddWrapperField(LevelLocals, "total_monsters", ZSharpTypeInfo.Int, "TotalMonsters");
+        AddWrapperField(LevelLocals, "killed_monsters", ZSharpTypeInfo.Int, "KilledMonsters");
+
+        AddWrapperField(LevelLocals, "sectors", ZSharpTypeInfo.ForArray(Sector.Type), "Sectors");
+        AddWrapperField(LevelLocals, "lines", ZSharpTypeInfo.ForArray(Line.Type), "Lines");
+        AddWrapperField(LevelLocals, "sides", ZSharpTypeInfo.ForArray(Side.Type), "Sides");
+
+        AddWrapperMethod(LevelLocals, "PointInSector", Sector.Type, [Parameter("pt", ZSharpTypeInfo.Vector2)]);
+        AddWrapperMethod(LevelLocals, "IsPointInLevel", ZSharpTypeInfo.Bool,
+            [Parameter("point", ZSharpTypeInfo.Vector3)]);
+        AddWrapperMethod(LevelLocals, "Vec2Diff", ZSharpTypeInfo.Vector2,
+            [Parameter("v1", ZSharpTypeInfo.Vector2), Parameter("v2", ZSharpTypeInfo.Vector2)]);
+        AddWrapperMethod(LevelLocals, "Vec3Diff", ZSharpTypeInfo.Vector3,
+            [Parameter("v1", ZSharpTypeInfo.Vector3), Parameter("v2", ZSharpTypeInfo.Vector3)]);
+        AddWrapperMethod(LevelLocals, "Vec2Offset", ZSharpTypeInfo.Vector2,
+            [Parameter("pos", ZSharpTypeInfo.Vector2), Parameter("dir", ZSharpTypeInfo.Vector2),
+             OptionalParameter("absolute", ZSharpTypeInfo.Bool, false)]);
+        AddWrapperMethod(LevelLocals, "Vec3Offset", ZSharpTypeInfo.Vector3,
+            [Parameter("pos", ZSharpTypeInfo.Vector3), Parameter("dir", ZSharpTypeInfo.Vector3),
+             OptionalParameter("absolute", ZSharpTypeInfo.Bool, false)]);
+        AddWrapperMethod(LevelLocals, "CreateSectorTagIterator", SectorTagIterator.Type,
+            [Parameter("tag", ZSharpTypeInfo.Int)]);
     }
 
     /// <summary>
@@ -366,6 +576,24 @@ public static class ZSharpNativeClasses
         if (name.Equals("Weapon", StringComparison.OrdinalIgnoreCase))
             return Weapon.Type;
 
+        if (name.Equals("LevelLocals", StringComparison.OrdinalIgnoreCase))
+            return LevelLocals.Type;
+
+        if (name.Equals("Sector", StringComparison.OrdinalIgnoreCase))
+            return Sector.Type;
+
+        if (name.Equals("Line", StringComparison.OrdinalIgnoreCase))
+            return Line.Type;
+
+        if (name.Equals("Side", StringComparison.OrdinalIgnoreCase))
+            return Side.Type;
+
+        if (name.Equals("SecPlane", StringComparison.OrdinalIgnoreCase))
+            return SecPlane.Type;
+
+        if (name.Equals("SectorTagIterator", StringComparison.OrdinalIgnoreCase))
+            return SectorTagIterator.Type;
+
         return null;
     }
 
@@ -381,7 +609,13 @@ public static class ZSharpNativeClasses
         name.Equals("PlayerInfo", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("RenderEvent", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("PSprite", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("Weapon", StringComparison.OrdinalIgnoreCase);
+        name.Equals("Weapon", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("LevelLocals", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Sector", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Line", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("Side", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("SecPlane", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("SectorTagIterator", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when <paramref name="info"/> owns the HUD rather than an entity. A

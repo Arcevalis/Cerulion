@@ -4,6 +4,7 @@ using Cerulion.Resources.IWad;
 using Cerulion.World.Entities;
 using Cerulion.World.Impl.SinglePlayer;
 using Cerulion.ZSharp.Runtime;
+using Cerulion.ZSharp.Runtime.Map;
 using FluentAssertions;
 using Xunit;
 
@@ -77,11 +78,14 @@ public class ThinkerSnapshot
         var world = LoadWorld();
         GameActions.TickWorld(world, 35);
 
-        ZLevel.PixelStretch.Should().Be(1.2);
-        ZLevel.MapName.Should().Be("MAP01");
-        ZLevel.TotalTime.Should().BeGreaterThan(0);
-        ZLevel.Time.Should().BeGreaterThan(0);
-        ZLevel.TotalTime.Should().Be(world.GlobalData.TotalTime);
-        ZLevel.Time.Should().Be(world.LevelTime);
+        // `Level` is the stateless LevelLocals view: its members always read the world
+        // the script is running in, which is the one this test loaded.
+        ZLevelLocals level = ZGlobals.Level;
+        level.PixelStretch.Should().Be(1.2f);
+        level.MapName.Should().Be("MAP01");
+        level.TotalTime.Should().BeGreaterThan(0);
+        level.Time.Should().BeGreaterThan(0);
+        level.TotalTime.Should().Be(world.GlobalData.TotalTime);
+        level.Time.Should().Be(world.LevelTime);
     }
 }

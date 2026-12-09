@@ -53,6 +53,9 @@ public enum ZSharpNativeFunction
     /// <summary><c>TextureID.IsValid()</c>.</summary>
     TextureIdIsValid,
 
+    /// <summary><c>Array&lt;T&gt;.Size()</c>, on a script array and on an engine view.</summary>
+    ArraySize,
+
     // ── Randomness ──────────────────────────────────────────────────────────
     // Intrinsic functions, not natives: the optional `[Name]` suffix picks the
     // stream, which is why each spelling is its own enum member.
@@ -121,9 +124,18 @@ public sealed class ZSharpNativeFunctionInfo
     /// </summary>
     public readonly bool TakesRngStream;
 
+    /// <summary>
+    /// True when the call is written as a method on its receiver
+    /// (<c>array.Size()</c>) rather than as a static helper that takes the receiver as
+    /// its first argument. An array is an interface type, so it has a real member to
+    /// call.
+    /// </summary>
+    public readonly bool InstanceSyntax;
+
     public ZSharpNativeFunctionInfo(ZSharpNativeFunction function, string host, string member, string clrType,
         string clrMember, ZSharpTypeInfo returnType, IReadOnlyList<ZSharpParameterInfo> parameters,
-        bool isStatic, bool isVarArg = false, bool passesScriptClass = false, bool takesRngStream = false)
+        bool isStatic, bool isVarArg = false, bool passesScriptClass = false, bool takesRngStream = false,
+        bool instanceSyntax = false)
     {
         Function = function;
         Host = host;
@@ -136,6 +148,7 @@ public sealed class ZSharpNativeFunctionInfo
         IsVarArg = isVarArg;
         PassesScriptClass = passesScriptClass;
         TakesRngStream = takesRngStream;
+        InstanceSyntax = instanceSyntax;
     }
 }
 
@@ -266,8 +279,23 @@ public static class ZSharpNativeStatics
     /// Instance functions on a value type, keyed by the type kind and the member
     /// name. A value type has no class to search, so its methods live here.
     /// </summary>
+    /// <summary>
+    /// ZScript member names are case insensitive, so <c>size()</c> and <c>Size()</c> are the
+    /// same call. The tuple key's default comparer is not, which is why this exists.
+    /// </summary>
+    private sealed class InstanceKeyComparer : IEqualityComparer<(ZSharpTypeKind Kind, string Member)>
+    {
+        public static readonly InstanceKeyComparer Instance = new();
+
+        public bool Equals((ZSharpTypeKind Kind, string Member) x, (ZSharpTypeKind Kind, string Member) y) =>
+            x.Kind == y.Kind && string.Equals(x.Member, y.Member, StringComparison.OrdinalIgnoreCase);
+
+        public int GetHashCode((ZSharpTypeKind Kind, string Member) key) =>
+            HashCode.Combine(key.Kind, StringComparer.OrdinalIgnoreCase.GetHashCode(key.Member));
+    }
+
     private static readonly Dictionary<(ZSharpTypeKind Kind, string Member), ZSharpNativeFunctionInfo> Instance =
-        new()
+        new(InstanceKeyComparer.Instance)
         {
             // Font measurement reads the font's glyphs, so it works outside a frame
             // hook and a status bar can lay itself out in Init.
@@ -288,7 +316,12 @@ public static class ZSharpNativeStatics
             // A TextureID is a name, so its validity is whether a texture resolved.
             // The receiver is the value itself and is not declared as a parameter.
             [(ZSharpTypeKind.TextureID, "IsValid")] = new(ZSharpNativeFunction.TextureIdIsValid, "TextureID",
-                "IsValid", "ZTexManNatives", "IsValid", ZSharpTypeInfo.Bool, [], isStatic: false)
+                "IsValid", "ZTexManNatives", "IsValid", ZSharpTypeInfo.Bool, [], isStatic: false),
+
+            // Every array type, a script-made one and an engine view alike, implements
+            // IZScriptArray<T>, so the call is a real member on the receiver.
+            [(ZSharpTypeKind.Array, "Size")] = new(ZSharpNativeFunction.ArraySize, "Array", "Size",
+                "IZScriptArray", "Size", ZSharpTypeInfo.Int, [], isStatic: false, instanceSyntax: true)
         };
 
     /// <summary>

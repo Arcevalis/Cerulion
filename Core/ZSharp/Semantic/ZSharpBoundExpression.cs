@@ -300,18 +300,6 @@ public sealed class ZSharpBoundIs : ZSharpBoundExpression
     }
 }
 
-/// <summary>A read only value of the global <c>Level</c> object.</summary>
-public sealed class ZSharpBoundLevelValue : ZSharpBoundExpression
-{
-    /// <summary>The property name on <see cref="Runtime.ZLevel"/>.</summary>
-    public readonly string Property;
-
-    public ZSharpBoundLevelValue(string property, ZSharpTypeInfo type, ZSharpSpan span) : base(type, span)
-    {
-        Property = property;
-    }
-}
-
 /// <summary>
 /// A <c>Color(...)</c> construction. The components are integers in the order the
 /// reference declares: alpha first when there are four, red first when there are

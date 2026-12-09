@@ -315,7 +315,21 @@ public static class ZSharpNativeConstants
         ["PSprite.FLASH"] = Integer(1000),
         ["PSprite.TARGETCENTER"] = Integer(2147483645),
         ["PSprite.TARGETLEFT"] = Integer(2147483646),
-        ["PSprite.TARGETRIGHT"] = Integer(2147483647)
+        ["PSprite.TARGETRIGHT"] = Integer(2147483647),
+
+        // ── Sector.EPlane (mapdata.zs) ─────────────────────────────────────
+        // A plane's position in the sector methods, where floor and ceiling pick the
+        // plane and the rest pick a colour slot.
+        ["Sector.floor"] = Integer(0),
+        ["Sector.ceiling"] = Integer(1),
+        ["Sector.walltop"] = Integer(2),
+        ["Sector.wallbottom"] = Integer(3),
+        ["Sector.sprites"] = Integer(4),
+
+        // ── Side.ETexpart (mapdata.zs) ─────────────────────────────────────
+        ["Side.top"] = Integer(0),
+        ["Side.mid"] = Integer(1),
+        ["Side.bottom"] = Integer(2)
     };
 
     private static ZSharpConstantValue Integer(long value) => ZSharpConstantValue.FromInteger(value);

@@ -22,7 +22,7 @@ public sealed class RoslynZSharpCompilerBackend : IZSharpCompilerBackend
     /// Bump whenever generated code or the emitted shape changes: the disk cache
     /// key includes it, so stale assemblies are never reused.
     /// </summary>
-    private const string BackendVersion = "6";
+    private const string BackendVersion = "7";
 
     /// <summary>
     /// The version that identifies this backend in the cache key: the manual
