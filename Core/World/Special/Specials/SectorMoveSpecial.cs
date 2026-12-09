@@ -63,6 +63,39 @@ public class SectorMoveSpecial : ISectorSpecial
         Set(world, sector, model);
     }
 
+    /// <summary>
+    /// A mover for one step of a move the caller drives itself, which is what a script's
+    /// <c>Sector.MoveFloor</c> and <c>MoveCeiling</c> are.
+    /// </summary>
+    /// <remarks>
+    /// Unlike <see cref="Set"/>, this does not register itself as the sector's active mover,
+    /// set up any sound and cannot repeat, because the caller owns the movement: one call
+    /// moves the plane once, and the caller decides when it is done. The mover still carries
+    /// the world, the movement data and the direction the physics move reads, and the step it
+    /// will apply (which the destination may have shortened).
+    /// </remarks>
+    public static SectorMoveSpecial CreateStep(IWorld world, SectorPlane plane, MoveDirection direction,
+        double speed, double destZ, CrushData? crush, double step)
+    {
+        var startZ = plane.Z;
+        return new SectorMoveSpecial
+        {
+            Sector = plane.Sector,
+            SectorPlane = plane,
+            m_world = world,
+            MoveData = new SectorMoveData(plane.Facing, direction, MoveRepetition.None, speed, 0, crush),
+            MoveSpeed = step,
+            DestZ = destZ,
+            MoveDirection = direction,
+            IsCrushing = crush != null,
+            IsInitialMove = false,
+            IsDoor = false,
+            m_startZ = startZ,
+            m_minZ = Math.Min(startZ, destZ),
+            m_maxZ = Math.Max(startZ, destZ)
+        };
+    }
+
     public void Set(IWorld world, Sector sector, double start, double dest,
         in SectorMoveData specialData, in SectorSoundData soundData)
     {

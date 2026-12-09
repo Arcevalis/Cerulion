@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2319 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2332 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,10 +54,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2319 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2332 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
-| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom}.zip`. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom,zsmove}.zip`. |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -381,6 +381,15 @@ public class MyTests
   `MathHelper.ToRadians`, because the reference declares these members in degrees (`PARAM_ANGLE` →
   `DAngle::fromDeg` in `vmthunks.cpp`), while `Entity.AngleRadians` and `SectorPlane.RenderOffsets.Rotate` are radians
   (`Vec2D.Rotate` is a `cos`/`sin` rotation). A new angle member must convert too, and so must its test.
+- **A script plane move is a plane distance, and one call is one complete move.** `Sector.MoveFloor`/`MoveCeiling`
+  take the reference's destination `D` (a flat floor's is `-height`, a ceiling's is `height`) and convert it through
+  the plane normal, which is the inverse of the reference's `PointToDist`. `WorldBase.MoveSectorPlane` owns the step:
+  it clamps the destination against the opposite plane, lands on it when the step would pass it, moves through a
+  transient `SectorMoveSpecial` that is never registered as the sector's active mover (registering it would block
+  engine specials and sector links), and reconciles the renderer with the `SectorPlaneTransformed` recipe — start,
+  move, finish — so a stepped mover rebuilds its static geometry once per call. `Line.Activate` goes through
+  `IWorld.ActivateSpecialLine`, so the engine's activation bits, locks and repeat state gate it; the `SPAC_*` mask
+  chooses the context, and a tag-based special needs the line's `args[0]` to be the target sector's tag.
 - **`Line.ObjectHealth` defaults to one shared instance.** `Line.ObjectHealth` starts as the static
   `ObjectHealth.Default`, so a write must give the line its own copy first or it changes every line in the map and flips
   every destructible check. `WorldBase.SetLineHealth` owns that (and turns on `m_explosionTraverseLines`, which is

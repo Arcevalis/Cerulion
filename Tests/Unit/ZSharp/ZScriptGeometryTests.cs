@@ -236,4 +236,104 @@ public class ZScriptGeometryTests
             }
             """, "is read only");
     }
+
+    [Fact(DisplayName = "A plane move is one call with the reference's signature")]
+    public void WritesPlaneMoves()
+    {
+        string source = Generated("""
+            class ZsProbe : Actor
+            {
+                int floorResult;
+                int ceilResult;
+
+                override void Tick()
+                {
+                    Sector sec = Level.Sectors[0];
+                    double floorD = sec.floorplane.D;
+                    floorResult = sec.MoveFloor(8.0, floorD + 8.0, -1, -1, false);
+                    ceilResult = sec.MoveCeiling(4.0, sec.ceilingplane.D + 4.0, -1, 1, false);
+                }
+            }
+            """);
+
+        source.Should().Contain("L0.MoveFloor(8.0d, ");
+        // The reference's optional instant argument is filled in when it is left out.
+        source.Should().Contain("(-1), (-1), false, false)");
+        source.Should().Contain("L0.MoveCeiling(4.0d, ");
+        source.Should().Contain("(-1), 1, false)");
+    }
+
+    [Fact(DisplayName = "A plane move reports the reference's EMoveResult")]
+    public void FoldMoveResults()
+    {
+        string source = Generated("""
+            class ZsProbe : Actor
+            {
+                int result;
+
+                override void Tick()
+                {
+                    Sector sec = Level.Sectors[0];
+                    result = sec.MoveFloor(1.0, sec.floorplane.D, -1, -1, false, true);
+                    if (result == Sector.MOVE_PASTDEST)
+                        result = Sector.MOVE_CRUSHED;
+                    if (result == Sector.MOVE_OK)
+                        result = Sector.MOVE_PASTDEST;
+                }
+            }
+            """);
+
+        source.Should().Contain("== 2");
+        source.Should().Contain("= 1");
+        source.Should().Contain("== 0");
+    }
+
+    [Fact(DisplayName = "The move results and activation masks are the reference's numbers")]
+    public void FoldEngineConstants()
+    {
+        string source = Generated("""
+            class ZsProbe : Actor
+            {
+                int ok;
+                int crushed;
+                int past;
+                int use;
+                int player;
+
+                override void Tick()
+                {
+                    ok = Sector.MOVE_OK;
+                    crushed = Sector.MOVE_CRUSHED;
+                    past = Sector.MOVE_PASTDEST;
+                    use = SPAC_Use;
+                    player = SPAC_PlayerActivate;
+                }
+            }
+            """);
+
+        source.Should().Contain("F0_0 = 0;");
+        source.Should().Contain("F0_1 = 1;");
+        source.Should().Contain("F0_2 = 2;");
+        source.Should().Contain("F0_3 = 2;");
+        source.Should().Contain("F0_4 = 1243;");
+    }
+
+    [Fact(DisplayName = "A line is activated with an actor, a side and a SPAC mask")]
+    public void ActivatesLine()
+    {
+        string source = Generated("""
+            class ZsProbe : Actor
+            {
+                bool used;
+
+                override void Tick()
+                {
+                    Line ln = Level.Lines[0];
+                    used = ln.Activate(self, 0, SPAC_Use);
+                }
+            }
+            """);
+
+        source.Should().Contain("L0.Activate(Self, 0, 2)");
+    }
 }

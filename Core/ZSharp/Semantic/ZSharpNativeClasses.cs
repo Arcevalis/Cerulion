@@ -347,6 +347,21 @@ public static class ZSharpNativeClasses
             Parameter("angle", ZSharpTypeInfo.Double)]);
         AddWrapperMethod(Sector, "SetFade", ZSharpTypeInfo.Void, [Parameter("color", ZSharpTypeInfo.Color)]);
         AddWrapperMethod(Sector, "SetFogDensity", ZSharpTypeInfo.Void, [Parameter("dens", ZSharpTypeInfo.Int)]);
+
+        // One step of a plane move, with the reference's destination (a plane distance, not
+        // a height) and its EMoveResult.
+        List<ZSharpParameterInfo> moveFloor =
+        [
+            Parameter("speed", ZSharpTypeInfo.Double), Parameter("dest", ZSharpTypeInfo.Double),
+            Parameter("crush", ZSharpTypeInfo.Int), Parameter("direction", ZSharpTypeInfo.Int),
+            Parameter("hexencrush", ZSharpTypeInfo.Bool),
+            OptionalParameter("instant", ZSharpTypeInfo.Bool, false)
+        ];
+        AddWrapperMethod(Sector, "MoveFloor", ZSharpTypeInfo.Int, moveFloor);
+
+        AddWrapperMethod(Sector, "MoveCeiling", ZSharpTypeInfo.Int, [Parameter("speed", ZSharpTypeInfo.Double),
+            Parameter("dest", ZSharpTypeInfo.Double), Parameter("crush", ZSharpTypeInfo.Int),
+            Parameter("direction", ZSharpTypeInfo.Int), Parameter("hexencrush", ZSharpTypeInfo.Bool)]);
     }
 
     /// <summary>
@@ -370,6 +385,11 @@ public static class ZSharpNativeClasses
         AddWrapperMethod(Line, "GetHealth", ZSharpTypeInfo.Int, []);
         AddWrapperMethod(Line, "GetHealthGroup", ZSharpTypeInfo.Int, []);
         AddWrapperMethod(Line, "SetHealth", ZSharpTypeInfo.Void, [Parameter("newhealth", ZSharpTypeInfo.Int)]);
+
+        // The reference's Activate: the side picks front or back and the type is the SPAC
+        // activation mask, which decides which activation the line has to allow.
+        AddWrapperMethod(Line, "Activate", ZSharpTypeInfo.Bool, [Parameter("activator", Actor.Type),
+            Parameter("side", ZSharpTypeInfo.Int), Parameter("type", ZSharpTypeInfo.Int)]);
     }
 
     /// <summary>

@@ -200,6 +200,7 @@ three arrays are live views over the world's own lists.
 | `SetXScale`, `SetYScale` | `(int, double)` | The plane's texture scale, one axis at a time. The engine stores 0 for "unscaled", which is why a single axis can be set without disturbing the other. |
 | `SetAngle(int, double)` | | The plane's texture rotation in degrees, which is the unit the reference's `SetAngle` takes; the engine stores the radian value the renderer rotates the texture coordinates by. |
 | `SetFade(Color)`, `SetFogDensity(int)` | | The sector's fog colour and density, which the engine keeps together: each call keeps the other value. |
+| `MoveFloor(speed, dest, crush, direction, hexencrush, instant = false)`, `MoveCeiling(speed, dest, crush, direction, hexencrush)` | `int` | One step of a plane move. `dest` is the reference's destination plane distance (`D`), not a height: a flat floor's `D` is `-height` and a flat ceiling's is `height`, so `s.MoveFloor(8, s.floorplane.D + 8, -1, -1, false)` lowers the floor eight units, and `s.MoveCeiling(8, s.ceilingplane.D + 8, -1, 1, false)` raises the ceiling eight. `speed` is a positive height per call and `direction` is `-1` down or `1` up. `crush < 0` means the move does not crush anything. The result follows the reference's `EMoveResult`: `Sector.MOVE_PASTDEST` when the plane reached the destination (even if it crushed or blocked something on the way, and also when the engine left it at the destination), `Sector.MOVE_CRUSHED` when the step was stopped before the destination, whether it crushed an entity or was blocked by one, and `Sector.MOVE_OK` while it is still travelling freely. A floor is never raised through the ceiling and a ceiling is never lowered through the floor. The reference's `instant` is accepted but not implemented: it snaps the entities a plane carries rather than interpolating them, which this engine's mover does not distinguish. A mod drives a move itself: one call is one step, so call it per tic. |
 
 | `Line` member | Type | Notes |
 |---|---|---|
@@ -212,6 +213,7 @@ three arrays are live views over the world's own lists.
 | `args` | `Array<int>` | The five special arguments, read and written element by element (`args[0] = 1`). The array itself cannot be replaced. Writing the first argument clears the UDMF string form of it. |
 | `GetHealth()`, `GetHealthGroup()` | `int` | |
 | `SetHealth(int)` | | Arms a line the map did not make destructible: the value is clamped at zero and the line gets its own health rather than sharing the engine's default instance. |
+| `Activate(Actor activator, int side, int type)` | `bool` | Fires the line's special the way the engine's own use key would: the line's activation bits, its lock and whether it was already used decide whether it fires, and `side` (0 front, 1 back) is the side the caller counts as being on. `type` is the reference's `SPAC_*` activation mask: `SPAC_Use` / `SPAC_UseThrough` / `SPAC_UseBack` / `SPAC_MUse` select a use, `SPAC_Cross` / `SPAC_MCross` / `SPAC_PCross` / `SPAC_AnyCross` a cross, and `SPAC_Impact` / `SPAC_Push` / `SPAC_MPush` an impact. The mask is reduced to one family, the first this engine matches (use, then cross, then impact), so a combined mask can be refused where the reference's own mask test would pass; a mask with no family fires nothing. The return value is whether the special actually ran, so a special that finds no sector (a tag with no matching sector, for instance) reports false where the reference reports the activation as used; a tag-based special needs `args[0]` to be the target sector's tag. |
 
 | `Side` member | Type | Notes |
 |---|---|---|
@@ -224,7 +226,7 @@ three arrays are live views over the world's own lists.
 
 | `SecPlane` member | Type | Notes |
 |---|---|---|
-| `Normal`, `D` | `Vector3`, `double` | The plane equation. |
+| `Normal`, `D` | `Vector3`, `double` | The plane equation in the reference's orientation: a flat floor is `(0, 0, 1)` with `D = -height` and a flat ceiling `(0, 0, -1)` with `D = height`, which is what the plane distance a `MoveFloor` takes is measured against. |
 | `isSlope()` | `bool` | True when the normal is not vertical. |
 | `PointOnSide(Vector3)` | `int` | 1 above, -1 below and 0 within the reference's epsilon. |
 | `ZatPoint(Vector2)` | `double` | The plane's height at a map position, which is how a sloped sector is read. |
@@ -253,6 +255,12 @@ the side offsets and scales, `Sector.special` and the plane flags cannot be writ
 mapset does not define is refused with a `ZS0006` warning for the same reason, and writing through an invalid
 handle still does nothing, an element of `args` included.
 
+A plane move is a different shape: `Sector.MoveFloor` and `MoveCeiling` perform one complete step and report
+what happened, exactly as the reference's own one-step functions do, so a mod that wants a continuous move
+calls them once per tic from its own `Tick`. Each step is reconciled as a plane change with no animation, so
+the moved plane's static geometry is rebuilt once per call rather than staying in the renderer's dynamic pass
+the way an engine elevator does; that is correct but costs one rebuild per step.
+
 **Not exposed.** `Vertex` and `Level.Vertexes` (no shared pool), the natives that return several values at
 once (`Line.GetMidTexturePosition`, `Sector.GetFriction`, `FindLowestFloorSurrounding`, …), `Line.flags` and
 `Side.Flags` (this engine keeps line and side flags as named fields, not the reference's bit mask, so a bit
@@ -280,6 +288,8 @@ the same name wins, so these can be shadowed.
 | `TexMan.Type_*` / `TexMan.TYPE_*`, `TexMan.TryAny` and the other `TexMan` flags | Texture lookup types and flags. |
 | `PSprite.WEAPON`, `PSprite.FLASH`, `PSprite.STRIFEHANDS`, `PSprite.TARGET*` | The psprite layer ids. `WEAPON` is 1 and `FLASH` is 1000. |
 | `PSP_WEAPON`, `PSP_FLASH`, `PSP_STRIFEHANDS`, `PSP_TARGET*` | The same layer ids under the names the actions use. |
+| `Sector.MOVE_OK`, `Sector.MOVE_CRUSHED`, `Sector.MOVE_PASTDEST` | What `MoveFloor` and `MoveCeiling` report. |
+| `SPAC_*` | The reference's line activation mask, which is the `type` argument of `Line.Activate`: `SPAC_Cross`, `SPAC_Use`, `SPAC_Impact`, `SPAC_AnyCross`, `SPAC_UseBack`, and the rest, with `SPAC_PlayerActivate` as their union. |
 | `WOF_*` | `A_OverlayOffset` / `A_OverlayScale` flags: `KEEPX`, `KEEPY`, `ADD`, `INTERPOLATE`, `RELATIVE`, `ZEROY`. |
 | `PSPF_*` | The psprite flags `A_OverlayFlags` sets. `ADDWEAPON`, `ADDBOB` and the alpha are the ones this engine draws. |
 | `Sector.floor`, `ceiling`, `walltop`, `wallbottom`, `sprites` | The plane position the sector methods take, as the reference's `EPlane` declares them. |
@@ -684,7 +694,7 @@ doomednums
 | M4a (done) | The M3f follow-ups: `defaultmap` properties reach every map and `airsupply` is reachable and converted, a sprite layer's caller is separate from the class whose block runs, and a weapon class exposes its DECORATE properties read only. |
 | M4b (done) | `LevelLocals` as a real typed value, the live `Level.Sectors` / `Lines` / `Sides` arrays, read-only `Sector` / `Line` / `Side` / `SecPlane` handles with save-as-index and inert invalid handles. Acceptance: `zslevel.zip` reads every member against the engine. |
 | M4c.1 (done) | Writable level state through the engine's own setters: a sector's light, friction, gravity, plane light, flats, plane offsets, scales, angles and fog; a line's special, arguments and health; a side's wall textures. Acceptance: `zsgeom.zip` writes all of them and the test compares the script's reading, the engine's state, the data change flags and a save round trip. |
-| M4c.2 | The rest of the mutation milestone: one step of a floor or ceiling move (`Sector.MoveFloor` / `MoveCeiling` with the reference's `MOVE_*` results) and `Line.Activate`. |
+| M4c.2 (done) | One step of a plane move (`Sector.MoveFloor` / `MoveCeiling` with the reference's plane-distance destination and `MOVE_*` results) and `Line.Activate`, with the reference's `SPAC_*` mask mapped onto the engine's activation contexts. Acceptance: `zsmove.zip` moves both planes of the box map, fires a real walk-over light line, and refuses a repeat, a use activation and no activation type. |
 | M4d | `Actor.LineTrace` with `out FLineTraceData`, including `out` parameters in the language. |
 | M4e | A script state layout signature, so a save from a different version of a mod's class resets its fields instead of misreading them. |
 | M5 | Menus and parameterised weapon actions. |
@@ -716,6 +726,11 @@ doomednums
   every name is matched without case. Inside that scope `Sector.floor` is reported as an unknown member rather
   than silently folding to 0, which is the trade the binder makes; rename the local (`Sector sec = …`) and the
   plane and tier constants resolve again.
+- `Sector.MoveFloor`/`MoveCeiling` report the reference's `EMoveResult`, and a step that this engine blocks
+  before the destination reads as `MOVE_CRUSHED` whether or not anything was configured to be crushed, because
+  the reference's own non-arrival branch returns `crushed` for a blocked step too. The destination is clamped
+  against the opposite plane unconditionally; the reference skips that when its `COMPATF2_FLOORMOVE`
+  compatibility flag is set, which this port has no separate switch for.
 - `Line.SetHealth` writes the line it is called on. The reference also moves a line's health *group*, which
   every member of the group reads through; this engine keeps the group's own health field unused (only the
   group's line list is read, and only to zero every member when one is destroyed) and damages each line

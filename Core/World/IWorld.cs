@@ -36,6 +36,7 @@ using Cerulion.World.Physics;
 using Cerulion.World.Physics.Blockmap;
 using Cerulion.World.Sound;
 using Cerulion.World.Special;
+using Cerulion.World.Special.SectorMovement;
 using Cerulion.World.Special.Specials;
 using Cerulion.World.Stats;
 using System;
@@ -193,6 +194,23 @@ public interface IWorld : IDisposable
     bool InFieldOfView(Entity from, Entity to, double fieldOfViewRadians);
     void RadiusExplosion(Entity damageSource, Entity? attackSource, int radius, int maxDamage);
     SectorMoveStatus MoveSectorZ(double speed, double destZ, SectorMoveSpecial moveSpecial);
+
+    /// <summary>
+    /// One complete step of a plane move, which is what a script's <c>Sector.MoveFloor</c>
+    /// and <see cref="Sector.MoveCeiling"/> are: <paramref name="destZ"/> is a target height
+    /// on the plane's own axis, <paramref name="speed"/> a positive height per step, and
+    /// <paramref name="direction"/> the sign of the step.
+    /// </summary>
+    /// <remarks>
+    /// The step is clamped at the destination the way this engine's own movers clamp theirs,
+    /// a floor cannot be raised through the ceiling and a ceiling cannot be lowered through the
+    /// floor. The call is a complete move as far as the renderer is concerned (it starts and
+    /// finishes the plane's movement), so a caller that drives a mover repeatedly gets one
+    /// static rebuild per step.
+    /// </remarks>
+    SectorMoveStatus MoveSectorPlane(SectorPlane plane, MoveDirection direction, double speed, double destZ,
+        CrushData? crush);
+
     void InvokeSectorMoveStart(SectorPlane sectorPlane);
     void InvokeSectorMove(SectorPlane sectorPlane);
     void HandleEntityDeath(Entity deathEntity, Entity? deathSource, DamageType damageType, bool gibbed);

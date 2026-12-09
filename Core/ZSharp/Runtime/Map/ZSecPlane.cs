@@ -29,18 +29,18 @@ public sealed class ZSecPlane
 
     public bool IsValid => Plane() != null;
 
-    /// <summary>The plane normal, where a flat floor is <c>(0, 0, 1)</c>.</summary>
+    /// <summary>The plane normal, where a flat floor is <c>(0, 0, 1)</c> and a flat ceiling <c>(0, 0, -1)</c>.</summary>
     public ZVec3 Normal
     {
         get
         {
-            PlaneD? plane = Plane();
+            PlaneD? plane = ReferencePlane();
             return plane == null ? ZVec3.Zero : new ZVec3(plane.Value.A, plane.Value.B, plane.Value.C);
         }
     }
 
     /// <summary>The plane's distance term, which is the reference's <c>D</c>.</summary>
-    public double D => Plane()?.D ?? 0.0;
+    public double D => ReferencePlane()?.D ?? 0.0;
 
     /// <summary>True when the plane is tilted, which the reference asks as <c>isSlope()</c>.</summary>
     public bool IsSlope()
@@ -55,11 +55,12 @@ public sealed class ZSecPlane
 
     /// <summary>
     /// Which side of the plane a point is on: 1 above, -1 below and 0 within the
-    /// reference's epsilon of it.
+    /// reference's epsilon of it. "Above" is measured along the plane's normal, so above a
+    /// ceiling is -1, as it is in the reference.
     /// </summary>
     public int PointOnSide(ZVec3 point)
     {
-        PlaneD? plane = Plane();
+        PlaneD? plane = ReferencePlane();
         if (plane == null)
             return 0;
 
@@ -72,7 +73,7 @@ public sealed class ZSecPlane
     /// <summary>The plane's height at a map position, which is the reference's <c>ZatPoint</c>.</summary>
     public double ZatPoint(ZVec2 point)
     {
-        PlaneD? plane = Plane();
+        PlaneD? plane = ReferencePlane();
         return plane == null ? 0.0 : plane.Value.ToZ(new Vec2D(point.X, point.Y));
     }
 
@@ -87,6 +88,21 @@ public sealed class ZSecPlane
     }
 
     private PlaneD? Plane() => Resolve()?.Plane;
+
+    /// <summary>
+    /// The plane in the reference's orientation. This engine stores every sector plane with an
+    /// upward normal (<c>z = height</c>), while the reference's ceiling plane is the same plane
+    /// seen from below, so a ceiling's four coefficients are negated to report the normal and
+    /// <c>D</c> a mod compares against. The plane itself (its height and slope) is unchanged.
+    /// </summary>
+    private PlaneD? ReferencePlane()
+    {
+        PlaneD? plane = Plane();
+        if (plane == null || !m_ceiling)
+            return plane;
+
+        return new PlaneD(-plane.Value.A, -plane.Value.B, -plane.Value.C, -plane.Value.D);
+    }
 
     public bool SameAs(ZSecPlane? other) =>
         other != null && other.m_worldId == m_worldId && other.m_index == m_index &&

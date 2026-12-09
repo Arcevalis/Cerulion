@@ -57,6 +57,7 @@ using Cerulion.World.Physics;
 using Cerulion.World.Physics.Blockmap;
 using Cerulion.World.Sound;
 using Cerulion.World.Special;
+using Cerulion.World.Special.SectorMovement;
 using Cerulion.World.Special.Specials;
 using Cerulion.World.Static;
 using Cerulion.World.Stats;
@@ -3075,7 +3076,82 @@ public abstract partial class WorldBase : IWorld
     {
         SectorMoveStart?.Invoke(this, sectorPlane);
     }
-    
+
+    /// <summary>
+    /// One complete step of a plane move, which is what a script's <c>Sector.MoveFloor</c>
+    /// and <c>MoveCeiling</c> are.
+    /// </summary>
+    /// <remarks>
+    /// The destination is clamped against the opposite plane the way the reference clamps
+    /// it, and the step lands on the destination when it would reach or pass it. The move is
+    /// handed to a transient <see cref="SectorMoveSpecial"/> that is never registered as the
+    /// sector's active mover, so it cannot block an engine special or a sector link, and the
+    /// renderer is told the plane changed with no animation: start, move, finish. That pair is
+    /// the same one a plane transform uses, which is why a caller that drives a mover itself
+    /// gets one static rebuild per step. A plane an engine mover already owns is left in that
+    /// mover's dynamic window, because closing it would clear state the mover still needs.
+    /// </remarks>
+    public SectorMoveStatus MoveSectorPlane(SectorPlane plane, MoveDirection direction, double speed,
+        double destZ, CrushData? crush)
+    {
+        if (direction == MoveDirection.None)
+            return SectorMoveStatus.None;
+
+        Sector sector = plane.Sector;
+        bool floor = plane.Facing == SectorPlaneFace.Floor;
+        double magnitude = Math.Abs(speed);
+
+        if (floor)
+        {
+            if (direction == MoveDirection.Up)
+                destZ = Math.Min(destZ, sector.Ceiling.Z);
+        }
+        else if (direction == MoveDirection.Down)
+        {
+            destZ = Math.Max(destZ, sector.Floor.Z);
+        }
+
+        // One step toward the destination, and the destination itself when the step would
+        // reach or pass it. This is the reference's own branch in sector_t::MoveFloor.
+        double stepZ;
+        if (direction == MoveDirection.Down)
+        {
+            stepZ = plane.Z - magnitude;
+            if (stepZ <= destZ)
+                stepZ = destZ;
+        }
+        else
+        {
+            stepZ = plane.Z + magnitude;
+            if (stepZ >= destZ)
+                stepZ = destZ;
+        }
+
+        double step = stepZ - plane.Z;
+        if (step == 0)
+            return SectorMoveStatus.Success;
+
+        SectorMoveSpecial mover = SectorMoveSpecial.CreateStep(this, plane, direction, magnitude, destZ, crush, step);
+
+        bool ownedByMover = sector.IsPlaneMoving(plane.Facing);
+        if (!ownedByMover)
+            InvokeSectorMoveStart(plane);
+
+        SectorMoveStatus status = MoveSectorZ(step, stepZ, mover);
+
+        mover.SetSectorDataChange();
+
+        // A plane an engine mover owns keeps its dynamic window: resetting its interpolation
+        // or announcing a completion here would cut that mover's animation short.
+        if (!ownedByMover)
+        {
+            mover.FinalizeDestroy();
+            SpecialManager.InvokeSectorMoveComplete(mover);
+        }
+
+        return status;
+    }
+
     public void InvokeSectorMove(SectorPlane sectorPlane)
     {
         SectorMove?.Invoke(this, sectorPlane);

@@ -7,6 +7,8 @@ using Cerulion.Util;
 using Cerulion.World;
 using Cerulion.World.Geometry.Lines;
 using Cerulion.World.Geometry.Sectors;
+using Cerulion.World.Physics;
+using Cerulion.World.Special.SectorMovement;
 
 namespace Cerulion.ZSharp.Runtime.Map;
 
@@ -26,6 +28,11 @@ public sealed class ZSector
 {
     /// <summary>0 is the floor and 1 the ceiling, the reference's <c>Sector.EPlane</c>.</summary>
     private const int CeilingPosition = 1;
+
+    /// <summary>The reference's <c>EMoveResult</c>, which <c>MoveFloor</c> and <c>MoveCeiling</c> report.</summary>
+    private const int MoveOk = 0;
+    private const int MoveCrushed = 1;
+    private const int MovePastDest = 2;
 
     private readonly int m_worldId;
     private readonly int m_index;
@@ -315,6 +322,82 @@ public sealed class ZSector
     {
         if (Resolve() is { } sector)
             WorldStatic.World.SetSectorFogColor(sector, sector.FogColor, density);
+    }
+
+    /// <summary>
+    /// One step of a floor move, which is the reference's <c>MoveFloor</c>.
+    /// </summary>
+    /// <remarks>
+    /// <paramref name="dest"/> is the reference's destination <em>plane distance</em> (<c>D</c>),
+    /// not a height: a flat floor's <c>D</c> is the negated height and a flat ceiling's is the
+    /// height, and a mod reads the current one from <c>floorplane.D</c>. It is converted here
+    /// through the plane normal, which is the exact inverse of the reference's
+    /// <c>PointToDist</c> (this engine builds flat sector planes, so the tuned path is only
+    /// reached by a plane the engine does not currently create).
+    /// <paramref name="speed"/> is a positive height per call and <paramref name="direction"/>
+    /// picks the sign: -1 down and 1 up, which are the only two the reference handles; anything
+    /// else moves nothing. A negative <paramref name="crush"/> means the move does not crush
+    /// anything. <paramref name="instant"/> is accepted because the reference declares it, but it
+    /// is not implemented: the reference uses it to snap the entities a plane carries instead of
+    /// interpolating them, which this engine's mover does not distinguish.
+    /// </remarks>
+    public int MoveFloor(double speed, double dest, int crush, int direction, bool hexencrush, bool instant = false) =>
+        MovePlane(SectorPlaneFace.Floor, speed, dest, crush, direction, hexencrush);
+
+    /// <summary>
+    /// One step of a ceiling move, which is the reference's <c>MoveCeiling</c>. The reference
+    /// has no <c>instant</c> argument here, and neither does this.
+    /// </summary>
+    public int MoveCeiling(double speed, double dest, int crush, int direction, bool hexencrush) =>
+        MovePlane(SectorPlaneFace.Ceiling, speed, dest, crush, direction, hexencrush);
+
+    private int MovePlane(SectorPlaneFace face, double speed, double dest, int crush, int direction,
+        bool hexencrush)
+    {
+        Sector? sector = Resolve();
+        if (sector == null)
+            return MoveOk;
+
+        // The reference's switch has only these two cases; any other direction falls through it
+        // without moving and reports ok.
+        MoveDirection moveDirection = direction switch
+        {
+            -1 => MoveDirection.Down,
+            1 => MoveDirection.Up,
+            _ => MoveDirection.None
+        };
+
+        SectorPlane plane = sector.GetSectorPlane(face);
+
+        // This engine stores a plane with an upward normal (D = -height) whichever plane it is,
+        // while the reference's ceiling plane is the same plane seen from below, so its normal
+        // and D are negated. The conversion below is the inverse of the reference's
+        // PointToDist over that orientation, which is how a mod computes the value it passes.
+        double orientation = face == SectorPlaneFace.Ceiling ? -1.0 : 1.0;
+        double normalZ = plane.Plane.C * orientation;
+        double startD = plane.Plane.D * orientation;
+        if (moveDirection == MoveDirection.None || normalZ == 0.0)
+            return MoveOk;
+
+        double destZ = plane.Z + ((startD - dest) / normalZ);
+
+        CrushData? crushData = crush < 0
+            ? null
+            : new CrushData(hexencrush ? ZDoomCrushMode.Hexen : ZDoomCrushMode.DoomWithSlowDown, crush);
+
+        SectorMoveStatus status =
+            WorldStatic.World.MoveSectorPlane(plane, moveDirection, speed, destZ, crushData);
+
+        // The reference reports the step that reached the destination as pastdest, even when it
+        // crushed or blocked something on the way, and reports crushed only for a step that was
+        // stopped before the destination; a blocked mid step therefore reads as MOVE_CRUSHED.
+        if (plane.Z == destZ)
+            return MovePastDest;
+
+        if ((status & (SectorMoveStatus.Crushed | SectorMoveStatus.Blocked | SectorMoveStatus.Stop)) != 0)
+            return MoveCrushed;
+
+        return MoveOk;
     }
 
     private void SetOffset(int position, double x, double y)

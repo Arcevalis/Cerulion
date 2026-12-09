@@ -326,6 +326,32 @@ public static class ZSharpNativeConstants
         ["Sector.wallbottom"] = Integer(3),
         ["Sector.sprites"] = Integer(4),
 
+        // ── Sector.EMoveResult (mapdata.zs) ────────────────────────────────
+        // What MoveFloor and MoveCeiling report: still travelling, stopped before the
+        // destination (crushed or blocked), or reached it.
+        ["Sector.MOVE_OK"] = Integer(0),
+        ["Sector.MOVE_CRUSHED"] = Integer(1),
+        ["Sector.MOVE_PASTDEST"] = Integer(2),
+
+        // ── SPAC activation mask (doomdata.h, and constants.zs in the reference's ZScript) ──
+        // The activation types a line can be fired with, which is the `type` argument of
+        // Line.Activate.
+        ["SPAC_Cross"] = Integer(1),
+        ["SPAC_Use"] = Integer(2),
+        ["SPAC_MCross"] = Integer(4),
+        ["SPAC_Impact"] = Integer(8),
+        ["SPAC_Push"] = Integer(16),
+        ["SPAC_PCross"] = Integer(32),
+        ["SPAC_UseThrough"] = Integer(64),
+        ["SPAC_AnyCross"] = Integer(128),
+        ["SPAC_MUse"] = Integer(256),
+        ["SPAC_MPush"] = Integer(512),
+        ["SPAC_UseBack"] = Integer(1024),
+        ["SPAC_Damage"] = Integer(2048),
+        ["SPAC_Death"] = Integer(4096),
+        ["SPAC_Walking"] = Integer(8192),
+        ["SPAC_PlayerActivate"] = Integer(1243),
+
         // ── Side.ETexpart (mapdata.zs) ─────────────────────────────────────
         ["Side.top"] = Integer(0),
         ["Side.mid"] = Integer(1),

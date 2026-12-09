@@ -1,4 +1,4 @@
-﻿using Cerulion.Geometry.Segments;
+using Cerulion.Geometry.Segments;
 using Cerulion.Geometry.Vectors;
 using Cerulion.Maps.Shared;
 using Cerulion.Maps.Specials;
@@ -454,7 +454,12 @@ public sealed class SpecialManager : ITickable, IDisposable
         m_destroyedMoveSpecials.Clear();
     }
 
-    private void InvokeSectorMoveComplete(SectorMoveSpecial moveSpecial)
+    /// <summary>
+    /// Announces that a plane's move is complete, which the renderer and the sector links
+    /// listen for. A mover the manager owns gets this from its destroy pass; a mover a caller
+    /// performed itself (a script step) calls this to finish the same way.
+    /// </summary>
+    public void InvokeSectorMoveComplete(SectorMoveSpecial moveSpecial)
     {
         Assert.Precondition(moveSpecial.SectorPlane != null, "SectorMoveSpecial was null. Most likely was released to DataCache before invoking.");
         if (moveSpecial.SectorPlane != null)
