@@ -1,3 +1,4 @@
+using Cerulion.Resources;
 using Cerulion.World;
 using Cerulion.World.Geometry.Sides;
 using Cerulion.World.Geometry.Walls;
@@ -98,6 +99,18 @@ public sealed class ZSide
 
     public double GetTextureYScale(int which) => WallFor(which)?.Scale.Y ?? 1.0;
 
+    /// <summary>
+    /// Sets a tier's wall texture by name, through the engine so the renderer rebuilds the
+    /// wall. The name is looked up in the wall texture namespace, and a name the mapset
+    /// does not define leaves the tier as it was.
+    /// </summary>
+    public void SetTexture(int which, string name)
+    {
+        Side? side = Resolve();
+        if (side != null && ZTexture.TryResolve(name, ResourceNamespace.Textures, out int handle))
+            WorldStatic.World.SetSideTexture(side, WallLocationFor(which), handle);
+    }
+
     private Wall? WallFor(int which)
     {
         Side? side = Resolve();
@@ -112,6 +125,15 @@ public sealed class ZSide
             _ => side.Middle
         };
     }
+
+    /// <summary>The tier's wall location, matching <see cref="WallFor"/>'s numbering.</summary>
+    private static WallLocation WallLocationFor(int which) => which switch
+    {
+        0 => WallLocation.Upper,
+        MiddleTexture => WallLocation.Middle,
+        BottomTexture => WallLocation.Lower,
+        _ => WallLocation.Middle
+    };
 
     private Side? Resolve()
     {

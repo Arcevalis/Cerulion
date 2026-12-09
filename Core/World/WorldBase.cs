@@ -4387,6 +4387,40 @@ public abstract partial class WorldBase : IWorld
         }
     }
 
+    /// <summary>
+    /// Gives a line a health value, which is what a script's <c>Line.SetHealth</c> writes.
+    /// </summary>
+    /// <remarks>
+    /// Most lines share one <see cref="ObjectHealth.Default"/> instance, so a line that
+    /// had no health is given its own before the write; writing through the shared
+    /// instance would change every line in the map. A line that is armed this way also
+    /// turns on line traversal for radius explosions, which is decided once at map load
+    /// and would otherwise never visit the line to damage it. The reference clamps the
+    /// value at zero, and so does this.
+    /// </remarks>
+    public void SetLineHealth(Line line, int health)
+    {
+        if (health < 0)
+            health = 0;
+
+        if (line.ObjectHealth == ObjectHealth.Default)
+        {
+            line.ObjectHealth = new ObjectHealth
+            {
+                OriginalHealth = health,
+                Health = health,
+            };
+
+            m_explosionTraverseLines = true;
+        }
+        else
+        {
+            line.ObjectHealth.Health = health;
+        }
+
+        line.DataChanges |= LineDataTypes.Health;
+    }
+
     private static void SetLineBlockFlags(Line line, ZDoomLineBlockFlags flags, bool set, ref bool updated)
     {
         if (UpdateLineBlockRef(ref line.Flags.Blocking.LegacyImpassible, flags, ZDoomLineBlockFlags.Creatures, set, ref updated))

@@ -76,7 +76,21 @@ public sealed class ZLine
     /// engine's Hexen-style code at load, exactly as the reference does, so this is the
     /// number a mod compares against in both map formats.
     /// </summary>
-    public int Special => (int)(Resolve()?.Special.LineSpecialType ?? ZDoomLineSpecialType.None);
+    /// <remarks>
+    /// A write replaces the special and keeps the line's arguments, which is what the
+    /// reference's field write does. It goes through
+    /// <see cref="IWorld.SetLineSpecial"/> so the blockmap's "this line has a special"
+    /// flag follows, or a hitscan would never reach the line with the new special.
+    /// </remarks>
+    public int Special
+    {
+        get => (int)(Resolve()?.Special.LineSpecialType ?? ZDoomLineSpecialType.None);
+        set
+        {
+            if (Resolve() is { } line)
+                WorldStatic.World.SetLineSpecial(line, (ZDoomLineSpecialType)value, line.Args);
+        }
+    }
 
     public ZSector FrontSector
     {
@@ -116,8 +130,11 @@ public sealed class ZLine
     }
 
     /// <summary>
-    /// The five special arguments, the reference's <c>args[5]</c>. This is a live view,
-    /// so a write in a later milestone reaches the line the specials read.
+    /// The five special arguments, the reference's <c>args[5]</c>. This is a live view, so
+    /// an element write reaches the line the specials read, and it flags the line so the
+    /// change is saved. The reference declares one integer per argument; this engine also
+    /// keeps a string form of the first one for UDMF, so writing the integer clears that
+    /// form rather than leaving two values for the same argument.
     /// </summary>
     public IZScriptArray<int> Args
     {
@@ -125,9 +142,14 @@ public sealed class ZLine
         {
             Line? line = Resolve();
             if (line == null)
-                return new ZNativeArray<int>(static () => 5, static _ => 0);
+            {
+                // A stale handle must stay inert, an element write included: the view
+                // keeps its length so a loop over it still terminates.
+                return new ZNativeArray<int>(static () => 5, static _ => 0, static (_, _) => { });
+            }
 
-            return new ZNativeArray<int>(static () => 5, index => ReadArg(line.Args, index));
+            return new ZNativeArray<int>(static () => 5, index => ReadArg(line.Args, index),
+                (index, value) => WriteArg(line, index, value));
         }
     }
 
@@ -136,6 +158,17 @@ public sealed class ZLine
 
     /// <summary>The line's health, which a shootable line's special can reduce.</summary>
     public int GetHealth() => Resolve()?.ObjectHealth.Health ?? 0;
+
+    /// <summary>
+    /// The reference's <c>SetHealth</c>. A line that had no health gets its own value
+    /// here, so a script can arm a line the map never made destructible; the engine owns
+    /// the write because the default health value is one shared instance.
+    /// </summary>
+    public void SetHealth(int health)
+    {
+        if (Resolve() is { } line)
+            WorldStatic.World.SetLineHealth(line, health);
+    }
 
     public int GetHealthGroup() => Resolve()?.ObjectHealth.HealthGroup ?? 0;
 
@@ -148,6 +181,33 @@ public sealed class ZLine
         4 => args.Arg4,
         _ => 0
     };
+
+    private static void WriteArg(Line line, int index, int value)
+    {
+        switch (index)
+        {
+            case 0:
+                line.Args.Arg0 = value;
+                line.Args.Arg0Str = null;
+                break;
+            case 1:
+                line.Args.Arg1 = value;
+                break;
+            case 2:
+                line.Args.Arg2 = value;
+                break;
+            case 3:
+                line.Args.Arg3 = value;
+                break;
+            case 4:
+                line.Args.Arg4 = value;
+                break;
+            default:
+                return;
+        }
+
+        line.DataChanges |= LineDataTypes.Args;
+    }
 
     private Line? Resolve()
     {

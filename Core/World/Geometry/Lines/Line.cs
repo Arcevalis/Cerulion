@@ -179,6 +179,9 @@ public sealed class Line
         if ((DataChanges & LineDataTypes.BlockSound) != 0)
             lineModel.BlockSound = Flags.BlockSound;
 
+        if ((DataChanges & LineDataTypes.Health) != 0)
+            lineModel.Health = ObjectHealth.Health;
+
         return lineModel;
     }
 
@@ -208,6 +211,9 @@ public sealed class Line
 
         if ((DataChanges & LineDataTypes.BlockSound) != 0)
             Flags.BlockSound = lineModel.BlockSound;
+
+        if ((DataChanges & LineDataTypes.Health) != 0 && lineModel.Health.HasValue)
+            world.SetLineHealth(this, lineModel.Health.Value);
     }
 
     private static void ApplySideModel(IWorld world, Side side, SideModel sideModel)

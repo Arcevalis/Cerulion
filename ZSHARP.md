@@ -12,7 +12,8 @@ way `ACS.md` and `UDMF.md` are kept current.
 **Milestone M4 (in progress).** Declarations still load through DECORATE, and executable script code is compiled to C# and
 run per entity or per world. On top of M1, a class can now use inline state code, the tier 1 `Actor` and
 `EventHandler` surface, `CVARINFO` globals, `ThinkerIterator`, `Level`, local arrays, the `is` operator and
-cross object script field and function access. Script fields are saved. The acceptance target, Nash
+cross object script field and function access. A level's sectors, lines and sides are read through handles and
+written back through the engine's own setters. Script fields are saved. The acceptance target, Nash
 Muhandes' RadiusDebug, loads, runs and renders its MODELDEF model without a single diagnostic.
 
 ## Pipeline
@@ -183,33 +184,42 @@ three arrays are live views over the world's own lists.
 | `Sector` member | Type | Notes |
 |---|---|---|
 | `Index()`, `sectornum` | `int` | The sector's index. |
-| `lightlevel`, `special` | `int` | The light level, and the sector special as this engine interprets it: a Hexen or UDMF map's number is the map's own, while a Doom format special is translated at load, so a Doom secret sector reads 73 (the engine's `Secret`) where the reference reports the raw 9. |
-| `friction`, `gravity` | `double` | |
+| `lightlevel` | `int` | Read and written. A write goes through the engine's sector light setter, which also sets both planes, so the change reaches the renderer's light pass for floors, ceilings and walls. That setter is the one every light special in the engine uses, so a plane light written separately earlier is overwritten by a later sector write; the reference's setter touches only the sector field. |
+| `special` | `int` | Read only. The sector's special as this engine interprets it: a Hexen or UDMF map's number is the map's own, while a Doom format special is translated at load, so a Doom secret sector reads 73 (the engine's `Secret`) where the reference reports the raw 9. The behaviour behind it is set up at load, so writing the number would not apply the effect. |
+| `friction`, `gravity` | `double` | Read and written. |
 | `floorplane`, `ceilingplane` | `SecPlane` | |
 | `CenterFloor()`, `CenterCeiling()` | `double` | The plane's height at the sector's centre point, which is the bounding box centre for more than three lines and the endpoint average otherwise. |
 | `lines` | `Array<Line>` | The sector's lines. |
 | `CountTags()`, `GetTag(int)` | `int` | All of a sector's tags, not just the first. |
 | `GetTexture(int)` | `TextureID` | The flat, where 0 is `Sector.floor` and 1 `Sector.ceiling`. |
 | `GetLightLevel()` | `int` | |
-| `GetXOffset`, `GetYOffset`, `GetXScale`, `GetYScale` | `double` | The plane's texture offset and scale, which is the value the renderer uses. A plane the engine has not scaled reads 1.0. |
+| `SetLightLevel(int)`, `ChangeLightLevel(int)` | | The reference's two light functions. The value is clamped to the engine's `short` range, not to 0..255, exactly as the reference clamps it. |
+| `GetPlaneLight(int)`, `SetPlaneLight(int, int)` | `int` | One plane's own light, which a light transfer line also writes. A plane light is not what the renderer's light buffer reads for a flat or a wall (that is the sector's `lightlevel`), so a plane-only change is stored and saved but usually invisible; use `lightlevel` to change what is drawn. |
+| `SetTexture(int, TextureID)` | | A flat by name. The name is looked up in the flat namespace, and a name the mapset does not define leaves the plane as it was and logs `ZS0006` once. |
+| `SetXOffset`, `AddXOffset`, `SetYOffset`, `AddYOffset` | `(int, double)` | The plane's texture offset, where 0 is `Sector.floor` and 1 `Sector.ceiling`. |
+| `SetXScale`, `SetYScale` | `(int, double)` | The plane's texture scale, one axis at a time. The engine stores 0 for "unscaled", which is why a single axis can be set without disturbing the other. |
+| `SetAngle(int, double)` | | The plane's texture rotation in degrees, which is the unit the reference's `SetAngle` takes; the engine stores the radian value the renderer rotates the texture coordinates by. |
+| `SetFade(Color)`, `SetFogDensity(int)` | | The sector's fog colour and density, which the engine keeps together: each call keeps the other value. |
 
 | `Line` member | Type | Notes |
 |---|---|---|
 | `Index()` | `int` | The line's index. |
 | `v1`, `v2`, `delta` | `Vector2` | This engine has no shared vertex pool, so the endpoint is its position rather than a `Vertex`; `l.v1.p` is `l.v1` here. |
-| `special` | `int` | The engine's special number. A Doom format map's special is translated at load, as the reference does. |
-| `alpha` | `double` | |
+| `special` | `int` | Read and written. The engine's special number; a Doom format map's special is translated at load, as the reference does. A write keeps the line's arguments and updates the blockmap, so a hitscan reaches the line with its new special. |
+| `alpha` | `double` | Read only, because the wall geometry is baked and this engine has no event that would redraw it. |
 | `frontsector`, `backsector` | `Sector` | The back sector is an invalid handle on a one sided line. |
 | `sidedef` | `Array<Side>` | Two entries; the second is invalid on a one sided line. |
-| `args` | `Array<int>` | The five special arguments. |
+| `args` | `Array<int>` | The five special arguments, read and written element by element (`args[0] = 1`). The array itself cannot be replaced. Writing the first argument clears the UDMF string form of it. |
 | `GetHealth()`, `GetHealthGroup()` | `int` | |
+| `SetHealth(int)` | | Arms a line the map did not make destructible: the value is clamped at zero and the line gets its own health rather than sharing the engine's default instance. |
 
 | `Side` member | Type | Notes |
 |---|---|---|
 | `Index()` | `int` | The side's index. |
 | `sector`, `linedef` | `Sector`, `Line` | |
-| `Light` | `int` | The side's raw light level. |
+| `Light` | `int` | The side's raw light level, read only: it is baked into the wall geometry, which this engine only rebuilds on a sector or plane change. |
 | `GetTexture(int)` | `TextureID` | 0 is `Side.top`, 1 `Side.mid` and 2 `Side.bottom`. |
+| `SetTexture(int, TextureID)` | | A wall texture by name, resolved in the wall texture namespace, with the same refusal and `ZS0006` warning as a flat. |
 | `GetTextureXOffset`, `GetTextureYOffset` (int), `GetTextureXScale`, `GetTextureYScale` (int) | `double` | The engine keeps one offset for the whole side and applies it to all three tiers, so every tier reads the same offset. |
 
 | `SecPlane` member | Type | Notes |
@@ -233,12 +243,25 @@ the world that loads it, so it names the same object after a load. A field of an
 used to break the whole script; a status bar is exempt because it is rebuilt from the live world and never
 saved. Static fields are not saved at all.
 
+**Writing.** A writable member is a property or a function of the handle, and every one of them calls the
+engine's own setter, which is what makes the change real. The renderer reconciles from events
+(`SectorLightChanged`, `PlaneTextureChanged`, `SideTextureChanged`, `SectorPlaneTransformed`,
+`SectorFogColorChanged`) rather than from the data change flags, so a write that only set the field would be
+invisible; the same setters raise the flags the save stores, so a write survives a save and load. A member with
+no engine path stays read only instead of being silently ineffective, which is why `Line.alpha`, `Side.Light`,
+the side offsets and scales, `Sector.special` and the plane flags cannot be written. A texture or flat name the
+mapset does not define is refused with a `ZS0006` warning for the same reason, and writing through an invalid
+handle still does nothing, an element of `args` included.
+
 **Not exposed.** `Vertex` and `Level.Vertexes` (no shared pool), the natives that return several values at
 once (`Line.GetMidTexturePosition`, `Sector.GetFriction`, `FindLowestFloorSurrounding`, …), `Line.flags` and
 `Side.Flags` (this engine keeps line and side flags as named fields, not the reference's bit mask, so a bit
-test would report false for a flag the map set), `Level.gravity` / `aircontrol` / `airfriction` / `maptime` /
-`starttime`, `Level.ExecuteSpecial`, the UDMF property getters, portals and 3D floor objects, array mutation
-(`Push`, `Pop`, `Resize`, …), `foreach` and geometry creation. A member that is not here is an unknown member
+test would report false for a flag the map set), `Side.SetTextureXOffset` and the side scale setters,
+`Sector.SetSpecial` / `TransferSpecial` / `SetColor` / `SetAlpha` / `SetBase` / `SetPlaneTexZ`, the optional
+`floorclip` argument of the reference's `Sector.SetTexture` (this engine has no floor clip state to adjust, so
+the member takes two arguments), `Level.gravity` / `aircontrol` / `airfriction` / `maptime` / `starttime`,
+`Level.ExecuteSpecial`, the UDMF property getters, portals and 3D floor objects, array mutation (`Push`,
+`Pop`, `Resize`, …), `foreach` and geometry creation. A member that is not here is an unknown member
 diagnostic rather than a silent zero.
 
 ### Engine constants
@@ -660,7 +683,8 @@ doomednums
 | M3f (done) | Behaviours for inventory items and weapons: a ZScript weapon gets its own script fields, functions and inline state code on a hidden holder entity, `invoker` is the weapon for its psprite frames, `Weapon` is a native type, and `ZMAPINFO`/`GameInfo` event handler lists decide which handlers run. Acceptance: `zsweapon.zip` runs a script weapon's hooks, state block, overlay and save; `zshandlers.zip` runs one listed handler out of two. |
 | M4a (done) | The M3f follow-ups: `defaultmap` properties reach every map and `airsupply` is reachable and converted, a sprite layer's caller is separate from the class whose block runs, and a weapon class exposes its DECORATE properties read only. |
 | M4b (done) | `LevelLocals` as a real typed value, the live `Level.Sectors` / `Lines` / `Sides` arrays, read-only `Sector` / `Line` / `Side` / `SecPlane` handles with save-as-index and inert invalid handles. Acceptance: `zslevel.zip` reads every member against the engine. |
-| M4c | Geometry mutation through the engine's own setters, so the renderer reconciles and the save sees it: lights, textures, plane offsets and one step of a floor or ceiling move, plus line activation. |
+| M4c.1 (done) | Writable level state through the engine's own setters: a sector's light, friction, gravity, plane light, flats, plane offsets, scales, angles and fog; a line's special, arguments and health; a side's wall textures. Acceptance: `zsgeom.zip` writes all of them and the test compares the script's reading, the engine's state, the data change flags and a save round trip. |
+| M4c.2 | The rest of the mutation milestone: one step of a floor or ceiling move (`Sector.MoveFloor` / `MoveCeiling` with the reference's `MOVE_*` results) and `Line.Activate`. |
 | M4d | `Actor.LineTrace` with `out FLineTraceData`, including `out` parameters in the language. |
 | M4e | A script state layout signature, so a save from a different version of a mod's class resets its fields instead of misreading them. |
 | M5 | Menus and parameterised weapon actions. |
@@ -685,9 +709,20 @@ doomednums
   `SetPSprite`, `baseScale`, rotation, pivot, the vertex offsets, translations, render styles and flip/mirror are
   not modelled; `PSPF_FLIP`, `PSPF_MIRROR` and `PSPF_RENDERSTYLE` are stored but not drawn.
 - No array fields, `new`, `foreach` or `try` / `catch`. An array local can be read and written element by
-  element (`values[i] = 1`); an out of range index faults the behavior. A geometry array (`Level.Sectors`, a
-  sector's `lines`, a line's `args`) is a live read-only view: writing an element that way is a fault, and the
-  write surface for it belongs to the mutation milestone.
+  element (`values[i] = 1`); an out of range index faults the behavior. A geometry array is a live view of the
+  world: a line's `args` is writable element by element, while a view of objects (`Level.Sectors`, a sector's
+  `lines`) is refused at compile time, because the world's own list is not a script value.
+- A local or a field named `sector`, `line`, `side` or `secplane` shadows the native type of that name, because
+  every name is matched without case. Inside that scope `Sector.floor` is reported as an unknown member rather
+  than silently folding to 0, which is the trade the binder makes; rename the local (`Sector sec = …`) and the
+  plane and tier constants resolve again.
+- `Line.SetHealth` writes the line it is called on. The reference also moves a line's health *group*, which
+  every member of the group reads through; this engine keeps the group's own health field unused (only the
+  group's line list is read, and only to zero every member when one is destroyed) and damages each line
+  through its own value, so a grouped line is set on its own. A mod that drives a group has to set each line.
+  `GetHealth()` likewise reports the line's own value rather than the group's. An armed line is also only
+  reachable by a hitscan when it has a special, because that path is gated on the blockmap's "has a special"
+  flag; radius explosions reach any armed line, and writing a special makes the hitscan path work.
 - `Sector.special` is the engine's interpreted special. A Doom format map's sector special is translated at
   load (so 9 reads 73, the engine's `Secret`), while a Hexen or UDMF map keeps the map's number. A mod that
   compares the raw Doom number should not rely on it here; `Sector` also reads its flags through the engine's

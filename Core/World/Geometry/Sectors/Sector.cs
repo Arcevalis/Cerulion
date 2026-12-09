@@ -452,7 +452,7 @@ public sealed class Sector : SectorSoundSource, IFloorCeilingAnchor
                 if (Floor.RenderOffsets.Rotate != 0)
                     sectorModel.FloorRotate = Floor.RenderOffsets.Rotate;
                 if (Ceiling.RenderOffsets.Rotate != 0)
-                    sectorModel.CeilingRotate = Floor.RenderOffsets.Rotate;
+                    sectorModel.CeilingRotate = Ceiling.RenderOffsets.Rotate;
             }
             if ((DataChanges & SectorDataTypes.Scale) != 0)
             {

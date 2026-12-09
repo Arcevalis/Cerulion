@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2302 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2319 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,10 +54,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2302 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2319 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
-| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers}.zip`. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom}.zip`. |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -368,6 +368,24 @@ public class MyTests
   `WorldModel.RandomStreams` and restored on load, the client ones are not. Always obtain a stream with `Get(name)` so it is
   created and seeded once, and remember the default stream is the empty name: `SetRandomSeed(42)` does not seed
   `Random[Loot]`. A script's `Random` calls must never move the Doom generator that drives monsters and demos.
+- **A wrapper's write is a property setter that calls an engine setter, never a field write.** The renderer reconciles
+  from world events (`SectorLightChanged`, `PlaneTextureChanged`, `SideTextureChanged`, `SectorPlaneTransformed`,
+  `SectorFogColorChanged`), not from `DataChanges`, so a setter that only assigned the field would leave the screen
+  unchanged; the same engine setters raise the flags the save stores. That is why `lightlevel`, `friction`, `gravity`,
+  a line's `special`, the elements of its `args`, `SetTexture` and the plane transform members call `IWorld` or the
+  `Sector`/`SectorPlane` API, and why `Line.alpha`, `Side.Light`, the side offsets and `Sector.special` are read only:
+  the first three are baked into the static geometry with no invalidation event and the last has behaviour set up at load,
+  so a write would be a silent no-op. `IScriptArray` element writes are allowed only for a field-held array of values
+  (`Line.args`); a view of objects (`Level.Sectors`) is refused at bind time.
+- **A script angle is degrees; the engine stores radians.** `ZEntityRef.Angle` and `ZSector.SetAngle` both convert with
+  `MathHelper.ToRadians`, because the reference declares these members in degrees (`PARAM_ANGLE` →
+  `DAngle::fromDeg` in `vmthunks.cpp`), while `Entity.AngleRadians` and `SectorPlane.RenderOffsets.Rotate` are radians
+  (`Vec2D.Rotate` is a `cos`/`sin` rotation). A new angle member must convert too, and so must its test.
+- **`Line.ObjectHealth` defaults to one shared instance.** `Line.ObjectHealth` starts as the static
+  `ObjectHealth.Default`, so a write must give the line its own copy first or it changes every line in the map and flips
+  every destructible check. `WorldBase.SetLineHealth` owns that (and turns on `m_explosionTraverseLines`, which is
+  computed at load, so a script-armed line is actually visited by a radius explosion); a line's health persists as
+  `LineModel.Health` under `LineDataTypes.Health`, because the save model did not carry it before.
 - **A wrapper class is a CLR reference, not an entity handle.** `ZPlayerInfo`, `ZPSprite` and the level geometry types
   are reference types with an `IsValid` property, so `if (p)` and `p == null` lower to a null-safe `?.IsValid` (the
   operand may be a null literal) and a `null` literal lowers to `null` (an entity class still lowers to

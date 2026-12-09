@@ -249,5 +249,16 @@ public class ZScriptLevel
         stale.LightLevel.Should().Be(0, "an invalid handle reads defaults rather than throwing");
         stale.CenterFloor().Should().Be(0.0);
         stale.Lines.Size().Should().Be(0);
+
+        // A write is inert too, and an element write into a geometry view is inert rather
+        // than a fault, so a script that forgets to check the handle does not go inert.
+        ZLine staleLine = LineField(Probe(world), FieldMarkLine);
+        staleLine.IsValid.Should().BeFalse();
+        stale.LightLevel = 64;
+        staleLine.Special = 1;
+        staleLine.SetHealth(50);
+        staleLine.Args[0] = 5;
+        staleLine.Args.Size().Should().Be(5, "a stale argument view keeps its length");
+        staleLine.Args[0].Should().Be(0);
     }
 }

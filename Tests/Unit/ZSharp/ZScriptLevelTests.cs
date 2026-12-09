@@ -232,15 +232,17 @@ public class ZScriptLevelTests
         source.Should().NotContain("ZScriptState.WriteEntity(writer, ");
     }
 
-    [Fact(DisplayName = "A handle member is read only until the mutation milestone")]
+    [Fact(DisplayName = "A handle's engine owned members are read only")]
     public void RejectsHandleWrite()
     {
+        // A sector's number names it in the world's list, so it cannot be written; the
+        // mutable members are covered by ZScriptGeometryTests.
         ShouldReject("""
             class ZsProbe : Actor
             {
                 override void Tick()
                 {
-                    Level.Sectors[0].lightlevel = 128;
+                    Level.Sectors[0].sectornum = 2;
                 }
             }
             """, "is read only");

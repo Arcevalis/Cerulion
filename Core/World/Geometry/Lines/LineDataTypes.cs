@@ -14,4 +14,5 @@ public enum LineDataTypes
     BlockFlags = 64,
     BlockSound = 128,
     Special = 256,
+    Health = 512,
 }

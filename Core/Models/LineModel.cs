@@ -15,4 +15,5 @@ public struct LineModel
     public float? Alpha;
     public bool BlockSound;
     public ZDoomLineSpecialType Special;
+    public int? Health;
 }

@@ -231,6 +231,7 @@ public interface IWorld : IDisposable
     void SetSectorColorMap(Sector sector, Colormap? colormap);
     void SetSectorFogColor(Sector sector, Color color, float density);
     void SetSectorPlaneAngle(SectorPlane plane, double angleRadians);
+    void SetSectorPlaneOffset(SectorPlane plane, Vec2D offset);
     void SetSectorPlaneScale(SectorPlane plane, Vec2D scale);
     void SetSectorGravity(Sector sector, double gravity);
     void SetSectorSound(Sector sector, ReadOnlySpan<char> sound, float volume);
@@ -240,6 +241,7 @@ public interface IWorld : IDisposable
     void SetLineBlockFlags(int lineId, ZDoomLineBlockFlags setFlags, ZDoomLineBlockFlags clearFlags);
     void SetLineBlockFlags(Line line, in LineBlockFlags flags);
     void SetLineSpecial(Line line, ZDoomLineSpecialType type, in SpecialArgs args);
+    void SetLineHealth(Line line, int health);
     void ToggleFreeCamMode();
     void SectorInstantKillEffect(Entity entity, InstantKillEffect effect);
     void ResetGametick();

@@ -1,6 +1,8 @@
 using System;
 using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
 using Cerulion.Maps.Specials.ZDoom;
+using Cerulion.Resources;
 using Cerulion.Util;
 using Cerulion.World;
 using Cerulion.World.Geometry.Lines;
@@ -52,7 +54,26 @@ public sealed class ZSector
 
     public int Sectornum => Index();
 
-    public int LightLevel => Resolve()?.LightLevel ?? 0;
+    /// <summary>
+    /// The sector's light, which the reference declares as a plain writable field and
+    /// this engine writes through <see cref="IWorld.SetSectorLightLevel"/>, the same
+    /// setter every light special uses, so the renderer's light pass sees it.
+    /// </summary>
+    /// <remarks>
+    /// The engine's setter also writes both planes' light, so a later plane-only write is
+    /// what a reader sees afterwards, and a plane light set earlier is lost. That is the
+    /// engine's own model (its light specials behave the same way), and it differs from
+    /// the reference, whose sector setter touches only the sector's field.
+    /// </remarks>
+    public int LightLevel
+    {
+        get => Resolve()?.LightLevel ?? 0;
+        set
+        {
+            if (Resolve() is { } sector)
+                WorldStatic.World.SetSectorLightLevel(sector, ClampLight(value));
+        }
+    }
 
     /// <summary>
     /// The sector's special, as this engine interprets it. A Doom format map's special is
@@ -62,9 +83,27 @@ public sealed class ZSector
     /// </summary>
     public int Special => (int)(Resolve()?.SectorSpecialType ?? ZDoomSectorSpecialType.None);
 
-    public double Friction => Resolve()?.Friction ?? Constants.DefaultFriction;
+    /// <summary>
+    /// The sector's friction, which the reference declares as a writable field. It is a
+    /// physics value with no renderer state behind it, so the write is the engine's own
+    /// <see cref="Sector.SetFriction"/> and needs no reconciliation pass.
+    /// </summary>
+    public double Friction
+    {
+        get => Resolve()?.Friction ?? Constants.DefaultFriction;
+        set => Resolve()?.SetFriction(value);
+    }
 
-    public double Gravity => Resolve()?.Gravity ?? 1.0;
+    /// <summary>The sector's gravity, written through the engine so the save keeps it.</summary>
+    public double Gravity
+    {
+        get => Resolve()?.Gravity ?? 1.0;
+        set
+        {
+            if (Resolve() is { } sector)
+                WorldStatic.World.SetSectorGravity(sector, value);
+        }
+    }
 
     public ZSecPlane FloorPlane => new(m_worldId, m_index, ceiling: false);
 
@@ -158,6 +197,140 @@ public sealed class ZSector
     public double GetXScale(int position) => ScaleOrOne(Plane(position)?.RenderOffsets.Scale.X ?? 0.0);
 
     public double GetYScale(int position) => ScaleOrOne(Plane(position)?.RenderOffsets.Scale.Y ?? 0.0);
+
+    /// <summary>The reference's <c>SetLightLevel</c>, which clamps to the sector's short.</summary>
+    public void SetLightLevel(int lightLevel) => LightLevel = lightLevel;
+
+    /// <summary>
+    /// The reference's <c>ChangeLightLevel</c>, which adds to the current level and clamps
+    /// the sum rather than the argument.
+    /// </summary>
+    public void ChangeLightLevel(int delta)
+    {
+        if (Resolve() is { } sector)
+            WorldStatic.World.SetSectorLightLevel(sector, ClampLight(sector.LightLevel + delta));
+    }
+
+    /// <summary>
+    /// One plane's light, which is the flat's own light level and may differ from the
+    /// sector's after <see cref="SetPlaneLight"/>.
+    /// </summary>
+    public int GetPlaneLight(int position) => Plane(position)?.LightLevel ?? 0;
+
+    /// <summary>
+    /// Sets one plane's light through the engine's plane setter. The reference writes the
+    /// plane field directly and does not clamp; the cast to the engine's <c>short</c> is
+    /// the same one the sector setter applies.
+    /// </summary>
+    public void SetPlaneLight(int position, int level)
+    {
+        Sector? sector = Resolve();
+        if (sector == null)
+            return;
+
+        if (position == CeilingPosition)
+            WorldStatic.World.SetSectorCeilingLightLevel(sector, ClampLight(level));
+        else
+            WorldStatic.World.SetSectorFloorLightLevel(sector, ClampLight(level));
+    }
+
+    public void SetXOffset(int position, double offset) =>
+        SetOffset(position, offset, Plane(position)?.RenderOffsets.Offset.Y ?? 0.0);
+
+    public void SetYOffset(int position, double offset) =>
+        SetOffset(position, Plane(position)?.RenderOffsets.Offset.X ?? 0.0, offset);
+
+    public void AddXOffset(int position, double offset)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null)
+            SetOffset(position, plane.RenderOffsets.Offset.X + offset, plane.RenderOffsets.Offset.Y);
+    }
+
+    public void AddYOffset(int position, double offset)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null)
+            SetOffset(position, plane.RenderOffsets.Offset.X, plane.RenderOffsets.Offset.Y + offset);
+    }
+
+    /// <summary>Sets the horizontal scale, leaving the vertical one alone.</summary>
+    public void SetXScale(int position, double scale)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null)
+            WorldStatic.World.SetSectorPlaneScale(plane, new Vec2D(scale, plane.RenderOffsets.Scale.Y));
+    }
+
+    /// <summary>Sets the vertical scale, leaving the horizontal one alone.</summary>
+    public void SetYScale(int position, double scale)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null)
+            WorldStatic.World.SetSectorPlaneScale(plane, new Vec2D(plane.RenderOffsets.Scale.X, scale));
+    }
+
+    /// <summary>
+    /// The plane's texture rotation, in degrees, which is what the reference's <c>SetAngle</c>
+    /// takes. The engine keeps the rotation in radians, so the value is converted the same
+    /// way every other script angle is (<see cref="MathHelper.ToRadians"/>).
+    /// </summary>
+    public void SetAngle(int position, double degrees)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null)
+            WorldStatic.World.SetSectorPlaneAngle(plane, MathHelper.ToRadians(degrees));
+    }
+
+    /// <summary>
+    /// Sets a plane's flat by name. Unlike the reference, whose argument is a handle the
+    /// mod already resolved, the name is looked up in the flat namespace, and a name the
+    /// mapset does not define leaves the plane as it was.
+    /// </summary>
+    public void SetTexture(int position, string name)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null && ZTexture.TryResolve(name, ResourceNamespace.Flats, out int handle))
+            WorldStatic.World.SetPlaneTexture(plane, handle);
+    }
+
+    /// <summary>
+    /// The reference's <c>SetFade</c>: the colour of the sector's fog. The engine keeps
+    /// the colour and the density together, so the current density is passed back in.
+    /// </summary>
+    public void SetFade(int color)
+    {
+        Sector? sector = Resolve();
+        if (sector == null)
+            return;
+
+        // The engine keeps a fog colour with no alpha, so the colour is built without one
+        // and the engine's own SetFog normalizes it the same way.
+        var fade = new Color(0, (byte)ZColors.Red(color), (byte)ZColors.Green(color), (byte)ZColors.Blue(color));
+        WorldStatic.World.SetSectorFogColor(sector, fade, sector.FogDensity);
+    }
+
+    /// <summary>The reference's <c>SetFogDensity</c>, keeping the sector's fog colour.</summary>
+    public void SetFogDensity(int density)
+    {
+        if (Resolve() is { } sector)
+            WorldStatic.World.SetSectorFogColor(sector, sector.FogColor, density);
+    }
+
+    private void SetOffset(int position, double x, double y)
+    {
+        SectorPlane? plane = Plane(position);
+        if (plane != null)
+            WorldStatic.World.SetSectorPlaneOffset(plane, new Vec2D(x, y));
+    }
+
+    /// <summary>
+    /// The reference clamps a light level to the engine's short range, not to 0..255: a
+    /// sector may be darker than 0 and brighter than 255, and the renderer clamps only
+    /// when it converts to a byte.
+    /// </summary>
+    private static short ClampLight(int level) =>
+        (short)Math.Clamp(level, short.MinValue, short.MaxValue);
 
     private static double ScaleOrOne(double scale) => scale == 0.0 ? 1.0 : scale;
 

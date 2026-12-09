@@ -292,16 +292,22 @@ public static class ZSharpNativeClasses
         new(name, type, ZSharpSpan.None, ZSharpConstantValue.FromBoolean(defaultValue));
 
     /// <summary>
-    /// The value members of <c>Sector</c>. Everything is read only: writing a sector
-    /// goes through the engine's own setters, which is the next milestone's scope.
+    /// The value members of <c>Sector</c>. The members the reference declares as plain
+    /// writable fields are writable here, and each write goes through the engine setter
+    /// that reconciles it, so the renderer and the save see it. Everything the reference
+    /// has no engine value for stays read only (see the comment on <c>special</c>).
     /// </summary>
     private static void AddSectorMembers()
     {
         AddWrapperField(Sector, "sectornum", ZSharpTypeInfo.Int, "Sectornum");
-        AddWrapperField(Sector, "lightlevel", ZSharpTypeInfo.Int, "LightLevel");
+        AddWrapperField(Sector, "lightlevel", ZSharpTypeInfo.Int, "LightLevel", readOnly: false);
+
+        // The reference's `special` is a writable field, but this engine's is a translated
+        // enumerated type whose behaviour is set up at map load, so a write would change
+        // the number without applying the effect. It stays read only rather than lying.
         AddWrapperField(Sector, "special", ZSharpTypeInfo.Int, "Special");
-        AddWrapperField(Sector, "friction", ZSharpTypeInfo.Double, "Friction");
-        AddWrapperField(Sector, "gravity", ZSharpTypeInfo.Double, "Gravity");
+        AddWrapperField(Sector, "friction", ZSharpTypeInfo.Double, "Friction", readOnly: false);
+        AddWrapperField(Sector, "gravity", ZSharpTypeInfo.Double, "Gravity", readOnly: false);
         AddWrapperField(Sector, "floorplane", SecPlane.Type, "FloorPlane");
         AddWrapperField(Sector, "ceilingplane", SecPlane.Type, "CeilingPlane");
         AddWrapperField(Sector, "lines", ZSharpTypeInfo.ForArray(Line.Type), "Lines");
@@ -317,14 +323,43 @@ public static class ZSharpNativeClasses
         AddWrapperMethod(Sector, "GetYOffset", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
         AddWrapperMethod(Sector, "GetXScale", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
         AddWrapperMethod(Sector, "GetYScale", ZSharpTypeInfo.Double, [Parameter("position", ZSharpTypeInfo.Int)]);
+
+        AddWrapperMethod(Sector, "SetTexture", ZSharpTypeInfo.Void, [Parameter("position", ZSharpTypeInfo.Int),
+            Parameter("tex", ZSharpTypeInfo.TextureId)]);
+        AddWrapperMethod(Sector, "SetLightLevel", ZSharpTypeInfo.Void, [Parameter("newval", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "ChangeLightLevel", ZSharpTypeInfo.Void, [Parameter("newval", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "GetPlaneLight", ZSharpTypeInfo.Int, [Parameter("pos", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "SetPlaneLight", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("level", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Sector, "SetXOffset", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("offset", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "AddXOffset", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("offset", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "SetYOffset", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("offset", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "AddYOffset", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("offset", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "SetXScale", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("scale", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "SetYScale", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("scale", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "SetAngle", ZSharpTypeInfo.Void, [Parameter("pos", ZSharpTypeInfo.Int),
+            Parameter("angle", ZSharpTypeInfo.Double)]);
+        AddWrapperMethod(Sector, "SetFade", ZSharpTypeInfo.Void, [Parameter("color", ZSharpTypeInfo.Color)]);
+        AddWrapperMethod(Sector, "SetFogDensity", ZSharpTypeInfo.Void, [Parameter("dens", ZSharpTypeInfo.Int)]);
     }
 
+    /// <summary>
+    /// The members of <c>Line</c>. <c>special</c> and the elements of <c>args</c> are
+    /// writable; the array itself is not, because a script must not replace the line's
+    /// argument block with one of its own.
+    /// </summary>
     private static void AddLineMembers()
     {
         AddWrapperField(Line, "v1", ZSharpTypeInfo.Vector2, "V1");
         AddWrapperField(Line, "v2", ZSharpTypeInfo.Vector2, "V2");
         AddWrapperField(Line, "delta", ZSharpTypeInfo.Vector2, "Delta");
-        AddWrapperField(Line, "special", ZSharpTypeInfo.Int, "Special");
+        AddWrapperField(Line, "special", ZSharpTypeInfo.Int, "Special", readOnly: false);
         AddWrapperField(Line, "alpha", ZSharpTypeInfo.Double, "Alpha");
         AddWrapperField(Line, "frontsector", Sector.Type, "FrontSector");
         AddWrapperField(Line, "backsector", Sector.Type, "BackSector");
@@ -334,8 +369,14 @@ public static class ZSharpNativeClasses
         AddWrapperMethod(Line, "Index", ZSharpTypeInfo.Int, []);
         AddWrapperMethod(Line, "GetHealth", ZSharpTypeInfo.Int, []);
         AddWrapperMethod(Line, "GetHealthGroup", ZSharpTypeInfo.Int, []);
+        AddWrapperMethod(Line, "SetHealth", ZSharpTypeInfo.Void, [Parameter("newhealth", ZSharpTypeInfo.Int)]);
     }
 
+    /// <summary>
+    /// The members of <c>Side</c>. Only the textures are writable: the wall light and the
+    /// side's offsets are baked into the static geometry with no invalidation event, so a
+    /// write would not be drawn and is refused instead.
+    /// </summary>
     private static void AddSideMembers()
     {
         AddWrapperField(Side, "sector", Sector.Type, "Sector");
@@ -344,6 +385,8 @@ public static class ZSharpNativeClasses
 
         AddWrapperMethod(Side, "Index", ZSharpTypeInfo.Int, []);
         AddWrapperMethod(Side, "GetTexture", ZSharpTypeInfo.TextureId, [Parameter("which", ZSharpTypeInfo.Int)]);
+        AddWrapperMethod(Side, "SetTexture", ZSharpTypeInfo.Void, [Parameter("which", ZSharpTypeInfo.Int),
+            Parameter("tex", ZSharpTypeInfo.TextureId)]);
         AddWrapperMethod(Side, "GetTextureXOffset", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);
         AddWrapperMethod(Side, "GetTextureYOffset", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);
         AddWrapperMethod(Side, "GetTextureXScale", ZSharpTypeInfo.Double, [Parameter("which", ZSharpTypeInfo.Int)]);

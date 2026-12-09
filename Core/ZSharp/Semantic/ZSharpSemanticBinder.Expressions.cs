@@ -1006,6 +1006,13 @@ public sealed partial class ZSharpSemanticBinder
                 // An array is a reference type, so writing an element goes through
                 // its indexer and never replaces the local itself.
                 return index;
+            case ZSharpBoundIndex { Target: ZSharpBoundFieldAccess field } index
+                when field.Type.Element is { IsClass: false }:
+                // A field can hold a live engine view (`Line.args`) whose element is a
+                // value, which is writable. A view of objects (`Level.Sectors`, a
+                // sector's lines) is engine owned and read only, and a script made array
+                // cannot be a field at all, so this is the whole writable case.
+                return index;
             case ZSharpBoundCVar:
                 return bound;
             case ZSharpBoundError:
