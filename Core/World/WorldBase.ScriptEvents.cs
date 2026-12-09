@@ -96,7 +96,7 @@ public abstract partial class WorldBase
         List<(string Name, string Source)> names = [];
         HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
 
-        Add(GameInfo.EventHandlers, "GAMEINFO EventHandlers");
+        Add(GameInfo.EventHandlers, "MAPINFO gameinfo EventHandlers");
         Add(MapInfo.EventHandlers, "ZMAPINFO EventHandlers");
         return names;
 

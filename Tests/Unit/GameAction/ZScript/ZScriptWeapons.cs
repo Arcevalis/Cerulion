@@ -4,6 +4,7 @@ using System.Reflection;
 using Cerulion.Models;
 using Cerulion.Resources.IWad;
 using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.Properties.Components;
 using Cerulion.World.Entities.Inventories;
 using Cerulion.World.Entities.Players;
 using Cerulion.World.Impl.SinglePlayer;
@@ -27,6 +28,14 @@ public class ZScriptWeapons
     private const string Mod = "zsweapon.pk3";
 
     private const string ClassName = "ZsScriptGun";
+
+    /// <summary>
+    /// The fixture's weapon field order: shots, tics, effects, glowTics, ammoUse,
+    /// ammoType. Named so a fixture reorder fails here instead of silently retargeting
+    /// an assertion.
+    /// </summary>
+    private const int FieldAmmoUse = 4;
+    private const int FieldAmmoType = 5;
 
     private static SinglePlayerWorld LoadWorld(string testKey, WorldModel? worldModel = null) =>
         WorldAllocator.LoadMap(Resource, "box.WAD", "MAP01", testKey, _ => { }, IWadType.Doom2, cacheWorld: false,
@@ -58,15 +67,51 @@ public class ZScriptWeapons
     /// generated <c>F{slot}_{declarationIndex}</c>, and the declaration order is the
     /// one the fixture writes: shots, tics, effects, glowTics.
     /// </summary>
-    private static int Field(Weapon weapon, int index)
+    private static int Field(Weapon weapon, int index) => Field(weapon.ScriptBehavior!, index);
+
+    /// <summary>
+    /// One generated script field of a behavior. A behavior whose holder is gone is
+    /// inert but still readable, which is what a test after a removal needs.
+    /// </summary>
+    private static int Field(ZBehavior behavior, int index)
     {
-        ZBehavior behavior = weapon.ScriptBehavior!;
         string slot = behavior.GetType().Name.Replace("ZsClass", string.Empty, StringComparison.Ordinal);
         FieldInfo? field = behavior.GetType().GetField($"F{slot}_{index}",
             BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
-        field.Should().NotBeNull($"the weapon class declares field {index}");
+        field.Should().NotBeNull($"the class declares field {index}");
         return (int)field!.GetValue(behavior)!;
+    }
+
+    /// <summary>A generated string field of a behavior, which a <c>name</c> lowers to.</summary>
+    private static string StringField(ZBehavior behavior, int index)
+    {
+        string slot = behavior.GetType().Name.Replace("ZsClass", string.Empty, StringComparison.Ordinal);
+        FieldInfo? field = behavior.GetType().GetField($"F{slot}_{index}",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+
+        field.Should().NotBeNull($"the class declares field {index}");
+        return (string)field!.GetValue(behavior)!;
+    }
+
+    [Fact(DisplayName = "A weapon class's DECORATE properties are readable")]
+    public void WeaponPropertiesRead()
+    {
+        var world = LoadWorld(nameof(WeaponPropertiesRead));
+
+        Weapon weapon = Gun(world);
+        ZBehavior behavior = weapon.ScriptBehavior!;
+        WeaponProperty definition = weapon.Definition.Properties.Weapons;
+
+        // The class inherits Pistol's ammo rules, which DECORATE writes in the generic
+        // forms; the script reads them through the first attack's names, as the
+        // reference's property aliases do. `self` reaches them because a class whose
+        // parent is a DECORATE weapon resolves to the native Weapon class.
+        definition.AmmoType.Should().Be("Clip", "Pistol declares Weapon.AmmoType \"Clip\"");
+        definition.AmmoUse.Should().Be(1, "Pistol declares Weapon.AmmoUse 1");
+
+        Field(behavior, FieldAmmoUse).Should().Be(1, "self.AmmoUse1 plus the default self.MinSelAmmo1");
+        StringField(behavior, FieldAmmoType).Should().Be("Clip");
     }
 
     [Fact(DisplayName = "A script weapon class runs on a hidden entity")]
@@ -145,7 +190,7 @@ public class ZScriptWeapons
         PSprite? glow = world.Player.FindPSprite(1001);
         glow.Should().NotBeNull();
         glow!.Definition!.Name.Should().Be(ClassName, "the call site is a weapon state, so the weapon's label wins");
-        glow.OwnerWeapon.Should().BeSameAs(weapon);
+        glow.Caller.Should().BeSameAs(weapon);
 
         Field(weapon, 3).Should().BeGreaterThan(0);
         holder.Radius.Should().BeGreaterThan(radius);
@@ -175,11 +220,11 @@ public class ZScriptWeapons
         Field(restored, 1).Should().BeGreaterThanOrEqualTo(tics);
 
         // The restored holder is adopted, not duplicated, and the overlay keeps the
-        // weapon as its owner so a state block's invoker still resolves.
+        // weapon as its caller so a state block's invoker still resolves.
         GameActions.GetEntities(reloaded, ClassName).Count(x => x.IsInventoryEffect).Should().Be(1);
         PSprite? glow = reloaded.Player.FindPSprite(1001);
         glow.Should().NotBeNull();
-        glow!.OwnerWeapon.Should().BeSameAs(restored);
+        glow!.Caller.Should().BeSameAs(restored);
     }
 
     [Fact(DisplayName = "Taking a script weapon destroys its holder")]
@@ -232,22 +277,77 @@ public class ZScriptWeapons
 
         Weapon weapon = Gun(world);
         Entity holder = weapon.ScriptEntity!;
-        double radius = holder.Radius;
+        double playerRadius = world.Player.Radius;
+        double holderRadius = holder.Radius;
 
         // The player class's own Spawn state creates layer 1002 with a label only the
         // weapon defines, so the frame belongs to the weapon class even though the
-        // call is the player's. The layer's owner has to follow the frame, or the
-        // block is skipped and the frame animates for nothing.
+        // call is the player's. The block runs on the weapon's holder, but the
+        // layer's caller is the player pawn: that is the reference's
+        // CallAction(self, stateowner) split, where a player state passes itself.
         GameActions.TickWorld(world, 5);
 
         PSprite? layer = world.Player.FindPSprite(1002);
         layer.Should().NotBeNull();
         layer!.Definition!.Name.Should().Be(ClassName, "the label only exists in the weapon class");
-        layer.OwnerWeapon.Should().BeSameAs(weapon, "the owner follows the definition the frame came from");
+        layer.Caller.Should().BeNull("the player's own state pointed the layer, so the pawn is the caller");
 
         Field(weapon, 3).Should().BeGreaterThan(0, "the frame belongs to the weapon class, so its block runs");
-        holder.Radius.Should().BeGreaterThan(radius);
+        world.Player.Radius.Should().BeGreaterThan(playerRadius, "invoker is the player pawn, so it grew");
+        holder.Radius.Should().Be(holderRadius, "the holder is the block's behavior, not its invoker");
         world.Player.Health.Should().Be(100, "the player's own Glow label was never the one picked");
+    }
+
+    [Fact(DisplayName = "An overlay from a weapon state keeps the weapon as invoker")]
+    public void OverlayInvokerIsTheReadyWeapon()
+    {
+        var world = LoadWorld(nameof(OverlayInvokerIsTheReadyWeapon));
+
+        Player player = world.Player;
+        Weapon weapon = Gun(world);
+        Entity holder = weapon.ScriptEntity!;
+        double playerRadius = player.Radius;
+        double radius = holder.Radius;
+
+        // The weapon's Fire block creates layer 1003 with a label only the player
+        // class defines. The frame therefore belongs to the player, whose block runs,
+        // but the layer was pointed by a weapon state, so invoker is the weapon.
+        Fire(world);
+
+        PSprite? layer = player.FindPSprite(1003);
+        layer.Should().NotBeNull();
+        layer!.Definition!.Name.Should().Be("ZsGunPlayer", "only the player class defines that label");
+        layer.Caller.Should().BeSameAs(weapon, "the weapon state pointed the layer");
+
+        player.Radius.Should().BeGreaterThan(playerRadius, "self is the pawn, so the block wrote its radius");
+        holder.Radius.Should().BeGreaterThan(radius, "invoker is the weapon, so its holder grew");
+        player.Health.Should().Be(100, "the player's Glow block, which would have healed, was never picked");
+    }
+
+    [Fact(DisplayName = "Removing a weapon clears the caller of its overlays")]
+    public void RemovedWeaponClearsTheCaller()
+    {
+        var world = LoadWorld(nameof(RemovedWeaponClearsTheCaller));
+
+        Player player = world.Player;
+        Weapon weapon = Gun(world);
+
+        Fire(world);
+
+        PSprite? glow = player.FindPSprite(1001);
+        glow.Should().NotBeNull();
+        glow!.Caller.Should().BeSameAs(weapon);
+
+        player.Inventory.Remove(ClassName, 1);
+
+        // The reference's Caller is a pointer to the weapon actor, so it clears when
+        // the weapon is destroyed; the layer itself keeps animating. Its block stops
+        // because the holder that runs it is gone, not because the caller cleared, and
+        // it would resume if the class were given back.
+        glow.Caller.Should().BeNull("the weapon that pointed the layer is gone");
+        GameActions.TickWorld(world, 5);
+
+        glow.IsEmpty.Should().BeFalse("an orphaned overlay still animates");
     }
 
     [Fact(DisplayName = "A weapon without a script class creates no holder")]

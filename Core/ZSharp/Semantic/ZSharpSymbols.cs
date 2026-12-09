@@ -73,7 +73,30 @@ public enum ZSharpNativeField
     PSpriteScale,
     PSpriteTics,
     PSpriteSprite,
-    PSpriteFrame
+    PSpriteFrame,
+
+    // ── Weapon ──────────────────────────────────────────────────────────────
+    // A weapon class is DECORATE side, so these read the definition's
+    // WeaponProperty through the holder the handle resolves to. They are read
+    // only: the property belongs to every instance of the class.
+
+    WeaponAmmoType1,
+    WeaponAmmoType2,
+    WeaponAmmoUse1,
+    WeaponAmmoUse2,
+    WeaponAmmoGive1,
+    WeaponAmmoGive2,
+    WeaponMinSelAmmo1,
+    WeaponMinSelAmmo2,
+    WeaponKickBack,
+    WeaponBobSpeed,
+    WeaponBobRangeX,
+    WeaponBobRangeY,
+    WeaponReadySound,
+    WeaponUpSound,
+    WeaponSelectionOrder,
+    WeaponSlotNumber,
+    WeaponSisterWeapon
 }
 
 /// <summary>

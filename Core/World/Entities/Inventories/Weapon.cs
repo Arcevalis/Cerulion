@@ -176,16 +176,17 @@ public class Weapon : InventoryItem, ITickable
         ReadyToFire = false;
 
         // The table advances each layer with the dispatch context a frame action
-        // reads: the frame's definition and this weapon as the state's owner.
+        // reads: the definition whose frame runs and the caller that pointed the
+        // layer (the weapon layer belongs to the animated weapon).
         if (Sprite is { } sprite)
-            Owner.PSprites.TickLayer(sprite, this);
+            Owner.PSprites.TickLayer(sprite);
 
         Owner.WeaponFlashState = true;
 
         if (Owner.PSprites.Find(PSpriteLayers.Flash) is { } flash)
         {
             flash.CopyPreviousOffset();
-            Owner.PSprites.TickLayer(flash, this);
+            Owner.PSprites.TickLayer(flash);
         }
 
         Owner.WeaponFlashState = false;

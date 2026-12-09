@@ -9,7 +9,7 @@ way `ACS.md` and `UDMF.md` are kept current.
 
 ## Status
 
-**Milestone M3 (in progress).** Declarations still load through DECORATE, and executable script code is compiled to C# and
+**Milestone M4 (in progress).** Declarations still load through DECORATE, and executable script code is compiled to C# and
 run per entity or per world. On top of M1, a class can now use inline state code, the tier 1 `Actor` and
 `EventHandler` surface, `CVARINFO` globals, `ThinkerIterator`, `Level`, local arrays, the `is` operator and
 cross object script field and function access. Script fields are saved. The acceptance target, Nash
@@ -23,7 +23,10 @@ script object base, a render-phase screen seam and a second frame action dispatc
 M3a to M3c turn that into a HUD: `Screen`, `Font` and `TexMan` draw from a frame hook, a `BaseStatusBar`
 subclass can own the status bar, and an `EventHandler` can draw under and over it with `RenderUnderlay` and
 `RenderOverlay`. The acceptance mod, `Tests/Resources/hudlab.zip`, draws its own bar, an underlay rule and a
-moving overlay in-client. Psprites (`FindPSprite`, `A_Overlay`) and randomness are the remaining half of M3.
+moving overlay in-client. M3d added psprites (`FindPSprite`, `A_Overlay`) and randomness; M3e the acceptance
+mod and documentation; M3f behaviours for inventory items and script weapons. M4 begins with the follow-ups
+that review left open: the sprite layer's caller is now separate from the class whose block runs, a weapon
+class exposes its DECORATE properties read only, and a `defaultmap` property reaches the maps copied from it.
 
 ## Pipeline
 
@@ -51,7 +54,7 @@ ZSCRIPT lump -> lexer -> parser -> semantic binder (typed tree)
 | `class Name replaces Other` | Later definitions win, matching DECORATE. |
 | `default { ... }` | Properties, `+FLAG` / `-FLAG`, and bare flags. Values are constant folded. |
 | `states { ... }` | Labels, frames, durations (`4`, `-1`, `random(a, b)`), frame keywords (`Bright`, `Fast`, `Slow`, `NoDelay`, `CanRaise`, `Light`, `Offset`), numeric sprite names such as `0000`, and `A_*` actions. A trailing `;` is allowed after frames, branches and `goto`. |
-| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. It runs when the frame is entered and sees `self` and `invoker`, the object that owns the state (the actor itself for an actor frame), and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. The block's id is unique to the compilation unit, so a frame that runs under a different class's behavior cannot match another class's block. A weapon class has no behavior (see the gaps), so its blocks do not run. |
+| Inline state code | `POSS A 4 { Health = 100; }` compiles as a block bound to that frame. It runs when the frame is entered and sees `self` and `invoker`, the actor the frame acts on and the state owner that pointed the layer, and its `return` value is accepted for compatibility; `Fail` / `Stop` still come from the state. The block's id is unique to the compilation unit, so a frame that runs under a different class's behavior cannot match another class's block. A weapon class's blocks run on its hidden holder entity (see "Script execution"). |
 | `Stop`, `Loop`, `Wait`, `Fail`, `Goto Label+offset` | As their DECORATE equivalents. `Goto Super::Label` is rewritten to the declared parent class. |
 | `const` | `const NAME = expr;`, `const TYPE NAME = expr;`, and comma separated lists. |
 | `enum` | `enum Name { A, B = 4, C }`. Members are reachable as `Name.Member` and, when unambiguous, bare `Member`. |
@@ -125,6 +128,30 @@ downcast, or a cast between classes that are not related, emits the check.
 | `PlayerInfo player` | The player whose body this is, or an invalid handle for a non player. `player.FindPSprite(PSP_WEAPON)` is how a script reaches its sprite layers. |
 | `A_Overlay(...)` and the rest of the psprites family | See "Player sprites". |
 | `ThinkerIterator` | `ThinkerIterator.Create("Actor")`, then `Actor(it.Next())` in a loop. |
+
+### Native `Weapon` surface
+
+A weapon class is DECORATE side, so these read the definition the class was built with. They are read only:
+one value belongs to every instance of the class, and writing it would change all of them.
+
+| Member | Notes |
+|---|---|
+| `name AmmoType1`, `name AmmoType2` | The ammo the first and second attack use. The reference declares them `class<Ammo>`; this engine has no class handles, so they are names. Each falls back to the generic `Weapon.AmmoType` when only that was declared. |
+| `int AmmoUse1`, `AmmoUse2`, `AmmoGive1`, `AmmoGive2` | Ammo used per shot, and given on pickup. The first attack's value falls back to the generic `Weapon.AmmoUse` / `Weapon.AmmoGive`. |
+| `int MinSelAmmo1`, `MinSelAmmo2` | Ammo needed to auto-select the weapon. `MinSelectionAmmo1` is the DECORATE property spelling; it is not a ZScript member, as in the reference. |
+| `int Kickback`, `SelectionOrder`, `SlotNumber` | Weapon behaviour and slot ordering. |
+| `float BobSpeed`, `BobRangeX`, `BobRangeY` | Bobbing, as the reference declares it. |
+| `name ReadySound`, `UpSound` | The sounds played when the weapon is ready and raises. This engine has no `sound` type, so they are names. |
+| `Weapon SisterWeapon` | The named sister weapon, as its hidden holder. Only a script weapon has one, so an unscripted sister reads as an invalid handle. |
+
+A class whose parent is a DECORATE weapon (such as `class MyGun : Pistol`) resolves its base to this
+class, so `self.AmmoUse1` reads the definition. A weapon reached through `invoker` is an `Actor` handle, so
+cast it first: `Weapon(invoker).AmmoUse1`.
+
+The generic and numbered DECORATE forms are separate fields in this engine, so the numbered one wins when
+it was declared and the generic one fills in otherwise. The reference has one field per attack with two
+property spellings, so its rule is simply "the last declaration wins"; the two differ only for a class that
+declares both forms, which is rare.
 
 ### Globals and engine values
 
@@ -201,8 +228,11 @@ compiled but nothing lists does not run, and the log names it once per map so th
 name that is not a compiled `EventHandler` class is a warning, not a fatal error: the world still loads. A
 handler subclass that declares nothing shares its base class's generated type, so listing either name
 instantiates the one instance that type holds, and it is saved under the class that owns the type. An
-`abstract` handler is never instantiated. The `GAMEINFO` lump's `AddEventHandlers` is still not read; only the
-`gameinfo` block inside the map info is.
+`abstract` handler is never instantiated. These keys are read from the `gameinfo` block only; the separate
+`GAMEINFO` lump is a startup-info file (`STARTUPTITLE` and friends) and has no event handler keys in the
+reference either, so there is nothing to read there. An old, unbraced `MAPINFO` block has no `=` (the
+reference's parser skips assignment only for the braced format), so a list there is written
+`EventHandlers "A", "B"`; a `ZMAPINFO` block is braced and uses `= `.
 
 A loaded save restores each listed handler's fields; a saved handler whose class is no longer listed is
 dropped with a log line.
@@ -307,7 +337,7 @@ cannot disturb a vanilla weapon.
 | Member | Notes |
 |---|---|
 | `PSprite PlayerInfo.FindPSprite(int layer)` | The layer, or an invalid handle a script tests with `if (psp)`. |
-| `int ID`, `PlayerInfo Owner`, `Actor Caller` | Read only. A weapon is an inventory item with no entity, so `Caller` is the player. |
+| `int ID`, `PlayerInfo Owner`, `Actor Caller` | `Caller` is the weapon that pointed the layer, as its hidden holder entity, or the player when a player state did; it is read and write, and a write maps the actor's class to the weapon this player owns (or clears it). `ID` and `Owner` are read only. |
 | `double X`, `Y` | Read and write, in the 320x200 units the HUD draws in: 32 is the top of the weapon area and 128 the bottom. |
 | `double Alpha`, `Vector2 Scale`, `int Tics` | Read and write. `Alpha` is clamped to 0..1, and `Tics` is the frame's remaining time. `Scale` is assigned as a whole vector; a component write (`psp.Scale.X = 1`) is rejected. |
 | `Name Sprite`, `int Frame` | Read only: the sprite lump and the frame letter index the layer is on. |
@@ -459,13 +489,20 @@ parent cannot be found are reported as `ZS0008`, never dropped silently.
   that owns the frame, and the ordinal is unique to the whole unit, so a frame that belongs to another class
   than the one ticking cannot run the wrong block. A subclass that declares its own blocks still runs the ones
   it inherits from its generated base.
-- **`self` and `invoker` in a state block.** `self` is the object the frame acts on and `invoker` is the object
-  that owns the state. For an actor frame they are the same handle. For a weapon sprite frame `self` is the
-  player pawn and `invoker` is the weapon's hidden holder entity (a weapon is not an entity itself), which is the
-  reference's `CallAction(Owner->mo, Caller, …)` split: `A_Overlay` and the other `A_*` actions read the player,
-  and a weapon class's own fields are reached through `invoker` (or by casting it, `MyGun(invoker)`). A layer's
-  owner follows the definition its frame came from, not the call that re-pointed it, so a frame that resolved to
-  the weapon class runs the weapon's block even when a player state asked for it.
+- **`self` and `invoker` in a state block.** `self` is the object the frame acts on and `invoker` is the state
+  owner that pointed the sprite layer, which is the reference's `DPSprite.Caller`. For an actor frame they are
+  the same handle. For a weapon sprite frame `self` is the player pawn and `invoker` is the weapon's hidden holder
+  entity (a weapon is not an entity itself), which is the reference's `CallAction(Owner->mo, Caller, …)` split:
+  `A_Overlay` and the other `A_*` actions read the player, and a weapon class's own fields are reached through
+  `invoker` (or by casting it, `MyGun(invoker)`). The two are independent: the class whose block runs is the one
+  the frame's label resolved to, and the caller is whatever created or last re-pointed the layer. So a weapon
+  state that overlays a label only the player class defines runs the player's block with the weapon as `invoker`,
+  while a player state that overlays a weapon label runs the weapon's block with the player pawn as `invoker`. A
+  layer's caller is cleared when the weapon that set it leaves the inventory, because the reference's pointer
+  clears with the actor; the frame keeps animating and a block that belongs to that weapon class stops, since the
+  class has no holder any more (it resumes if the class is given back). A block that still runs on such a layer,
+  because it belongs to the player's class, sees the player pawn as `invoker` rather than faulting the way the
+  reference's null state owner would.
 - **Inventory effects.** A scripted item held by a player is backed by a hidden entity owned by the player. Its
   `Tick` calls the class's `DoEffect` and then its `Tick` override, and its disposal calls `OnDestroy`, which is
   what RadiusDebug uses to keep one debug model per actor. The entity never enters the blockmap, physics or
@@ -478,7 +515,8 @@ parent cannot be found are reported as `ZS0008`, never dropped silently.
   would tick for the rest of the map. The holder is not animating the weapon's pickup `Spawn` chain. A save
   carries the holder like any other inventory effect, so the class's fields come back; a save written before
   weapon behaviours existed gets a holder when it loads. `Weapon` is a native type, so `Weapon(invoker)` and
-  `is Weapon` bind, but it exposes no engine weapon properties: a script reads the class's own fields.
+  `is Weapon` bind, and it exposes the DECORATE weapon properties read only (`AmmoType1`, `AmmoUse1`,
+  `AmmoGive1`, `KickBack`, `BobSpeed`, `ReadySound`, …); the class's own script fields are the rest of its state.
 - **World event handlers.** The listed `EventHandler` classes are created after the world is populated and
   disposed with it. `WorldTick` runs after entity ticking; the thing events come from spawn, destroy and
   death. They use the same budget and fault policy as a behavior.
@@ -553,8 +591,8 @@ doomednums
   ranged tick on `EntityFrame`. There is no `-seed` or `rngseed` command, and the world seed is a fixed
   constant so a demo replays a scripted mod's randomness.
 - A weapon class runs, but only through the engine's own weapon code. Its `states` are the player's sprite
-  layers, so a script cannot read or set the engine weapon properties (`AmmoUse1`, `ReadySound`, the flags):
-  those stay DECORATE side, and the class's own fields are what a script reads. A parameterised weapon action
+  layers, so a script reads the DECORATE weapon properties through `Weapon` but cannot write them or set the
+  weapon flags: those stay DECORATE side. A parameterised weapon action
   (`A_FireBullets`, `A_ReFire`, …) can still only be a frame action, because a script call has no frame
   arguments; a block can call the argument-less actions and the sprite layer natives. A weapon's `Tick` sees
   the holder as `self`, so `self.player` is null there (as in the reference) — `self.Owner.player` is the
@@ -586,12 +624,13 @@ doomednums
 - `Console.Printf` supports `%s`, `%d`, `%f` and `%x`; width and precision are ignored rather than
   rejected.
 - A `CustomInventory` `Pickup` / `Use` state block compiles but the pickup path does not run it.
-- `ZMAPINFO` and the map info's `gameinfo` block decide which `EventHandler` classes run; the `GAMEINFO`
-  lump's `AddEventHandlers` is not read, and there is no static / map-local handler distinction because the
-  engine only models the per-level `EventHandler`. An `abstract` handler is never instantiated: a concrete
-  subclass that shares its generated type is registered in its place, and one with no such subclass does not
-  run at all. A subclass that declares nothing shares its base class's generated type, so listing it and its
-  base is one instance.
+- `ZMAPINFO` and the map info's `gameinfo` block decide which `EventHandler` classes run, and there is no
+  static / map-local handler distinction because the engine only models the per-level `EventHandler`. The
+  separate `GAMEINFO` lump has no event handler keys in the reference either, so none are read from it: an old,
+  unbraced `MAPINFO` map block also has no `=` for these keys, so `EventHandlers "A"` is the spelling there. An
+  `abstract` handler is never instantiated: a concrete subclass that shares its generated type is registered in
+  its place, and one with no such subclass does not run at all. A subclass that declares nothing shares its base
+  class's generated type, so listing it and its base is one instance.
 - Cross object access reaches script fields and functions on another actor's behavior. It does not reach a
   class that failed to compile: the reference is rejected at compile time, so the caller stops instead of
   the whole unit failing. An engine hook (`Tick`, `DoEffect`, `PostBeginPlay`) cannot be called on another

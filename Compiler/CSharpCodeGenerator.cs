@@ -1170,6 +1170,27 @@ public sealed class CSharpCodeGenerator
         ZSharpNativeField.PSpriteTics => "Tics",
         ZSharpNativeField.PSpriteSprite => "Sprite",
         ZSharpNativeField.PSpriteFrame => "Frame",
+
+        // A weapon class's DECORATE properties, read through the definition the
+        // holder resolves to. The CLR member is on ZEntityRef, so the generated read
+        // is an ordinary property access.
+        ZSharpNativeField.WeaponAmmoType1 => "AmmoType1",
+        ZSharpNativeField.WeaponAmmoType2 => "AmmoType2",
+        ZSharpNativeField.WeaponAmmoUse1 => "AmmoUse1",
+        ZSharpNativeField.WeaponAmmoUse2 => "AmmoUse2",
+        ZSharpNativeField.WeaponAmmoGive1 => "AmmoGive1",
+        ZSharpNativeField.WeaponAmmoGive2 => "AmmoGive2",
+        ZSharpNativeField.WeaponMinSelAmmo1 => "MinSelAmmo1",
+        ZSharpNativeField.WeaponMinSelAmmo2 => "MinSelAmmo2",
+        ZSharpNativeField.WeaponKickBack => "KickBack",
+        ZSharpNativeField.WeaponBobSpeed => "BobSpeed",
+        ZSharpNativeField.WeaponBobRangeX => "BobRangeX",
+        ZSharpNativeField.WeaponBobRangeY => "BobRangeY",
+        ZSharpNativeField.WeaponReadySound => "ReadySound",
+        ZSharpNativeField.WeaponUpSound => "UpSound",
+        ZSharpNativeField.WeaponSelectionOrder => "SelectionOrder",
+        ZSharpNativeField.WeaponSlotNumber => "SlotNumber",
+        ZSharpNativeField.WeaponSisterWeapon => "SisterWeapon",
         _ => "Health"
     };
 

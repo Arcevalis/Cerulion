@@ -18,4 +18,13 @@ public interface IDefinitionSink
     /// them.
     /// </summary>
     bool Contains(string className);
+
+    /// <summary>
+    /// Whether a class of this name descends from the weapon root. A script class
+    /// that extends a DECORATE weapon resolves its base to the native
+    /// <c>Weapon</c> class, so <c>self.AmmoUse1</c> binds the way it does in the
+    /// reference. A sink that only knows names cannot answer, so the default is
+    /// false and such a class resolves to <c>Actor</c>.
+    /// </summary>
+    bool IsWeapon(string className) => false;
 }

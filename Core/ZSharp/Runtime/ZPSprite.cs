@@ -29,10 +29,34 @@ public sealed class ZPSprite
     public ZPlayerInfo Owner => new(m_sprite?.Player);
 
     /// <summary>
-    /// The actor that owns the layer's states. A weapon is an inventory item here and
-    /// has no entity, so this is the player the layer belongs to.
+    /// The actor that owns the layer's states, which is the reference's
+    /// <c>PSprite.Caller</c>: the weapon that created or re-pointed the layer (its
+    /// hidden holder entity, because a weapon is an inventory item here), or the
+    /// player when the player's own state did. A write maps the actor's class to the
+    /// weapon this player owns, or clears the caller, which is what
+    /// <c>psp.Caller = ReadyWeapon</c> does in the reference.
     /// </summary>
-    public ZEntityRef Caller => ZEntityRef.From(m_sprite?.Player);
+    public ZEntityRef Caller
+    {
+        get
+        {
+            if (m_sprite == null)
+                return default;
+
+            return m_sprite.Caller is { } weapon
+                ? ZEntityRef.From(weapon.ScriptEntity)
+                : ZEntityRef.From(m_sprite.Player);
+        }
+        set
+        {
+            if (m_sprite == null)
+                return;
+
+            m_sprite.Caller = value.Resolve()?.Definition.Name is { } name
+                ? m_sprite.Player.Inventory.Weapons.GetWeapon(name)
+                : null;
+        }
+    }
 
     public double X
     {

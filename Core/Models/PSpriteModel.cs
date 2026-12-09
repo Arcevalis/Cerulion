@@ -12,11 +12,12 @@ public sealed class PSpriteModel
     public string Definition = string.Empty;
 
     /// <summary>
-    /// The weapon whose state chain the layer runs, or empty for the player's own.
-    /// It is what a frame action sees as <c>invoker</c>, so an overlay a weapon
-    /// created keeps its owner across a load.
+    /// The weapon that pointed the layer, or empty when the player pawn did. It is
+    /// what a frame action sees as <c>invoker</c>, so an overlay a weapon created
+    /// keeps its caller across a load. The class whose block runs is
+    /// <see cref="Definition"/>, which may differ.
     /// </summary>
-    public string OwnerWeapon = string.Empty;
+    public string Caller = string.Empty;
     public int FrameIndex;
     public int Tics;
     public double X;

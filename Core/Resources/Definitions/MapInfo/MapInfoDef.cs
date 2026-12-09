@@ -50,6 +50,12 @@ public class MapInfoDef : ICloneable
     public List<BossAction> BossActions { get; set; } = [];
     public ClusterDef? ClusterDef { get; set; }
     public bool IsEndGame => EndGame != null || MapInfo.EndGameMaps.Contains(Next);
+
+    /// <summary>
+    /// How long a player can stay submerged, in tics. MAPINFO writes it in seconds
+    /// and the parser converts; zero or less means the level never drowns anyone,
+    /// which is the reference's rule for <c>airsupply 0</c>.
+    /// </summary>
     public int AirSupply { get; set; } = 20 * (int)Constants.TicksPerSecond;
 
     public bool HasOption(MapOptions option) => m_levelOptions[(int)option];
@@ -82,9 +88,12 @@ public class MapInfoDef : ICloneable
             m_levelOptions = (BitArray)m_levelOptions.Clone(),
             m_hasOptions = m_hasOptions,
             EndGame = EndGame,
+            EndGameSecret = EndGameSecret,
             EnterPic = EnterPic,
             ExitPic = ExitPic,
             EndPic = EndPic,
+            Author = Author,
+            AirSupply = AirSupply,
 
             Sky1 = (SkyDef)Sky1.Clone(),
             Sky2 = (SkyDef)Sky2.Clone(),

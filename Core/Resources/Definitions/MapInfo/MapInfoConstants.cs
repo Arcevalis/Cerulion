@@ -130,6 +130,7 @@ public partial class MapInfoDefinition
         MapExitPicName,
         MapEndPicName,
         MapAuthorName,
+        AirSupplyName,
     };
 
     private static readonly string ClusterEnterTextName = "entertext";

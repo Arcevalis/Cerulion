@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/OpenGL-3.3-5586A4?style=flat-square&logo=opengl&logoColor=white" alt="OpenGL 3.3" />
     <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-x64%20%2F%20arm64-4B275F?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0" />
-    <img src="https://img.shields.io/badge/tests-2270%20passing-brightgreen?style=flat-square" alt="Tests" />
+    <img src="https://img.shields.io/badge/tests-2277%20passing-brightgreen?style=flat-square" alt="Tests" />
   </p>
 </div>
 
@@ -141,7 +141,7 @@ Core/                    # engine library: simulation, renderer, resources, maps
 Core/ZSharp/             # ZScript frontend (lexer, parser, semantic binder) and compiled runtime
 Compiler/                # the only Roslyn user: ZScript to C# code generation, behind an interface
 Client/                  # the executable: window, input, music, console commands
-Tests/                   # xunit tests (2270), GameActions map-driven harness
+Tests/                   # xunit tests (2277), GameActions map-driven harness
 BenchmarkSuite/          # BenchmarkDotNet; benchmark WADs in Resources/
 Assets/Assets/           # game content, packed into assets.pk3 at build time
 Assets/Misc/             # logo, desktop entry

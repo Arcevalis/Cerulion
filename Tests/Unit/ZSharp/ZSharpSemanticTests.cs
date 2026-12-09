@@ -423,6 +423,39 @@ public class ZSharpSemanticTests
         ShouldHaveSemanticError(diagnostics);
     }
 
+    [Fact(DisplayName = "A DECORATE weapon parent exposes the weapon properties")]
+    public void DecorateWeaponParentExposesWeaponProperties()
+    {
+        // Pistol is a DECORATE weapon, so a class extending it is a Weapon descendant
+        // and reads the definition's properties the way the reference lets it.
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        var tree = ZSharpTestHelper.BindSemanticsWithWeapons("""
+            class ZsGun : Pistol
+            {
+                int ammo;
+
+                override void PostBeginPlay()
+                {
+                    ammo = self.AmmoUse1 + self.MinSelAmmo1 + int(self.BobSpeed);
+                }
+            }
+            """, diagnostics, ["Pistol"], ["Pistol"]);
+
+        diagnostics.Diagnostics.Should().BeEmpty();
+        tree.HasExecutableCode.Should().BeTrue();
+    }
+
+    [Fact(DisplayName = "ZScript semantics reject writing a weapon property")]
+    public void WeaponPropertyIsReadOnly()
+    {
+        var diagnostics = ZSharpTestHelper.NewDiagnostics();
+        ZSharpTestHelper.BindSemanticsWithWeapons(
+            "class ZsGun : Pistol { override void Tick() { self.AmmoUse1 = 2; } }", diagnostics,
+            ["Pistol"], ["Pistol"]);
+
+        ShouldHaveSemanticError(diagnostics);
+    }
+
     [Fact(DisplayName = "A subclass without members reuses its parent behavior")]
     public void MemberlessSubclassReusesParentBehavior()
     {

@@ -3,6 +3,7 @@ using Cerulion.Maps.Shared;
 using Cerulion.Maps.Specials;
 using Cerulion.Maps.Specials.ZDoom;
 using Cerulion.Resources.Archives.Entries;
+using Cerulion.Util;
 using Cerulion.Util.Extensions;
 using Cerulion.Util.Parser;
 using NLog;
@@ -302,8 +303,11 @@ public partial class MapInfoDefinition
                 mapDef.ParTime = existing.ParTime;
             if (mapDef.SuckTime == 0)
                 mapDef.SuckTime = existing.SuckTime;
-            if (mapDef.AirSupply == 0)
-                mapDef.AirSupply = existing.AirSupply;
+
+            // AirSupply is deliberately not merged from the previous definition: zero
+            // is a legal value that means "never drown", and the reference reseeds a
+            // level from the whole defaultinfo rather than from the map's earlier block.
+
             if (!mapDef.HasOptions())
                 mapDef.SetOptions(existing);
         }
@@ -360,7 +364,14 @@ public partial class MapInfoDefinition
         else if (item.EqualsIgnoreCase(MapAuthorName))
             mapDef.Author = parser.ConsumeString();
         else if (item.EqualsIgnoreCase(AirSupplyName))
-            mapDef.AirSupply = parser.ConsumeInteger();
+        {
+            // MAPINFO writes the supply in seconds, and the engine keeps ticks (its
+            // own default is 20 * TicksPerSecond). A value of zero or less means the
+            // level never drowns the player, which the reference gets by leaving the
+            // player's air timer alone.
+            int seconds = parser.ConsumeInteger();
+            mapDef.AirSupply = seconds <= 0 ? 0 : seconds * (int)Constants.TicksPerSecond;
+        }
     }
 
     private static void WarnMissing(string def, string item, int line) =>

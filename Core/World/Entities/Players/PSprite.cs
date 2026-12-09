@@ -83,12 +83,19 @@ public sealed class PSprite
     public EntityDefinition? Definition;
 
     /// <summary>
-    /// The weapon whose state chain this layer runs, or null when it is the player's
-    /// own. Layer 1 and 1000 belong to the animated weapon; any other layer belongs
-    /// to the weapon whose definition its frame came from, which is the class that
-    /// owns the frame's block. A frame action reads it as <c>invoker</c>.
+    /// The state owner the layer's frames run under, which is the reference's
+    /// <c>DPSprite.Caller</c>: the weapon that created or last re-pointed the layer,
+    /// or null when the player pawn created it (the reference stores the pawn itself
+    /// there, and the two behave the same as an <c>invoker</c>). It is stamped when
+    /// the layer is created or moved by <c>A_Overlay</c> and does not change as the
+    /// frame chain advances.
     /// </summary>
-    public Weapon? OwnerWeapon;
+    /// <remarks>
+    /// The class whose block runs is <see cref="Definition"/>, not this: a label may
+    /// resolve to another class than the caller, and the frame still belongs to the
+    /// class it came from. This is only what a frame action sees as <c>invoker</c>.
+    /// </remarks>
+    public Weapon? Caller;
 
     /// <summary>The layer's animation. It is a struct, so it is a field and not a property.</summary>
     public FrameState State;

@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Cerulion.Maps.Specials.ZDoom;
 using Cerulion.Resources.Definitions.MapInfo;
+using Cerulion.Util;
 using Xunit;
 
 namespace Cerulion.Tests.Unit.ParseMapInfo;
@@ -97,6 +98,72 @@ MAP MAP02
         // pushes onto it, so a map's own handler does not drop the inherited one.
         MapInfoDef own = def.MapInfo.GetMap("MAP02").MapInfo!;
         own.EventHandlers.Should().Equal("ZsDefaultHandler", "ZsMapHandler");
+    }
+
+    [Fact(DisplayName = "Default map properties are inherited by every map")]
+    public void DefaultMapPropertiesInherited()
+    {
+        // The reference seeds a level from the whole defaultinfo struct, so a
+        // property set on the default map reaches a map that never mentions it.
+        string data = @"DEFAULTMAP
+{
+	Author = ""Zed""
+	AirSupply = 100
+}
+
+MAP MAP01
+{
+}
+
+MAP MAP02
+{
+	AirSupply = 250
+}
+
+MAP MAP03
+{
+	AirSupply = 0
+}";
+
+        MapInfoDefinition def = new();
+        def.Parse(new MockPathResolver(), data, false);
+
+        // MAPINFO writes the supply in seconds; the engine keeps tics, so a mod that
+        // says 100 means the same 100 seconds the reference gives it.
+        MapInfoDef inherited = def.MapInfo.GetMap("MAP01").MapInfo!;
+        inherited.Author.Should().Be("Zed");
+        inherited.AirSupply.Should().Be(100 * (int)Constants.TicksPerSecond);
+
+        // A map that sets its own value keeps it.
+        MapInfoDef own = def.MapInfo.GetMap("MAP02").MapInfo!;
+        own.Author.Should().Be("Zed");
+        own.AirSupply.Should().Be(250 * (int)Constants.TicksPerSecond);
+
+        // Zero is not "unset": it means the level never drowns the player.
+        def.MapInfo.GetMap("MAP03").MapInfo!.AirSupply.Should().Be(0);
+    }
+
+    [Fact(DisplayName = "Clone copies the inherited map properties")]
+    public void CloneCopiesInheritedProperties()
+    {
+        // Clone seeds a map from the default map, so every field a map can inherit
+        // has to survive it; one it forgets is silently dropped from every map of the
+        // file. The display name caches are derived later, so they are not asserted.
+        MapInfoDef original = new()
+        {
+            Author = "Zed",
+            AirSupply = 42,
+            EndGameSecret = new EndGameDef { Pic = "END01" },
+            Sky1 = new SkyDef { Name = "SKYA" }
+        };
+
+        MapInfoDef clone = (MapInfoDef)original.Clone();
+
+        clone.Author.Should().Be("Zed");
+        clone.AirSupply.Should().Be(42);
+        clone.EndGameSecret.Should().NotBeNull();
+        clone.EndGameSecret!.Pic.Should().Be("END01");
+        clone.Sky1.Name.Should().Be("SKYA");
     }
 
 	private static void AssertBossAction(BossAction action, string actor, ZDoomLineSpecialType type, params int[] args)

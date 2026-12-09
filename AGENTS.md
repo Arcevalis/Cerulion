@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2270 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2277 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2270 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2277 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers}.zip`. |
@@ -64,6 +64,30 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 
 `--no-build` is only safe right after a successful `dotnet build`; editing anything under `Assets/Assets/` requires a
 rebuild so `assets.pk3` (and the copy in `Tests/bin`) is refreshed.
+
+### Review every stage
+
+A milestone or sub-milestone is not finished when the tests pass. **Before reporting any stage as done, run one subagent
+code review of the whole stage diff** (the working tree against the last commit, or the stage's commits against their
+base) and fix every blocking finding before moving on:
+
+- **One review per stage.** Do not send the reviewer back to check the fixes or start a second round. Verify each fix
+  yourself — reproduce the finding, change the code, confirm the new test fails without the fix — and report what changed
+  and what you rejected. A further review is the next stage's job, on the next stage's diff.
+- Give the reviewer the stage's scope in its own words — what the stage set out to do, which files it touched, and which
+  behaviour is subtle enough to get wrong — because a fresh subagent does not see this conversation.
+- Tell it to check the diff against the reference port in `/mnt/blue/GZDoom/UZDoom` where semantics are claimed, and to
+  distrust both the code and the commit message: a comment that asserts reference behaviour is a claim to verify at the
+  cited `file:line`, not evidence.
+- Ask for findings by severity (blocking / non-blocking / nit), each with evidence (a failing test, a reproduction, or
+  the reference line), so a report can be acted on without a second investigation.
+- Verify each blocking finding yourself before changing anything. A review is an input, not an instruction: a wrong
+  finding fixed "because the reviewer said so" is a new bug with a paper trail. Reproduce it first, then fix it, then
+  confirm the new test fails without the fix.
+- The reviewer reads and runs things; it never edits the tree or commits. Keep the review's job separate from the
+  implementation's so a stale checkout can never hide a regression.
+- A stage that the review found nothing blocking in still gets the review; "no findings" is the result that says the
+  stage is reviewable, not a reason to skip it.
 
 ## Test harness
 
@@ -284,10 +308,16 @@ public class MyTests
   (`ZSharpParseContext.StateCodeCount`), so a frame can only ever match its own class's block. `A_ZSharpStateCode` picks
   the behavior by the definition the sprite table recorded for the frame (`Player.StateDefinition`), so a weapon sprite
   frame runs the weapon class's block and a frame that fell back to the player class runs the player's. An inline block's
-  `self` is the object the frame acts on and `invoker` is the object that owns the state: for an actor frame both are the
-  entity, for a weapon sprite frame `self` is the player pawn and `invoker` is the weapon (the reference's
-  `CallAction(Owner->mo, Caller, …)` split). `ZBehavior.RunStateCode(ordinal, self, invoker)` swaps the behavior's `Self`
-  field for the block, so a weapon block's `self.Health` is the player's. Generated `OnStateCode` falls back to
+  `self` is the object the frame acts on and `invoker` is the state owner that pointed the layer, the reference's
+  `DPSprite.Caller` (`Player.StateCallerWeapon`): for an actor frame both are the entity, for a weapon sprite frame `self`
+  is the player pawn and `invoker` is the weapon, and a layer a player state pointed has the pawn as its caller. The two are
+  independent — the definition picks the block, the caller is `invoker` — so a weapon state overlaying a player-class label
+  runs the player's block with the weapon as `invoker`. `ZBehavior.RunStateCode(ordinal, self, invoker)` swaps the
+  behavior's `Self` field for the block, so a weapon block's `self.Health` is the player's. A weapon that leaves the
+  inventory clears the caller of the layers it pointed (the reference's pointer nulls with the actor); the frame keeps
+  animating, and a block of that weapon class stops because its holder is gone (it resumes if the class is owned again),
+  while a block of another class that still runs on that layer gets the player pawn as `invoker` instead of faulting.
+  Generated `OnStateCode` falls back to
   `base.OnStateCode`, so a subclass that declares its own blocks still runs inherited ones.
 - **A player's sprite layers are one ordered table.** `Player.PSprites` owns the animation of the weapon (layer 1), its
   flash (1000) and every overlay a mod adds, so `Weapon` has no frame state of its own: its methods set and tick layers
@@ -311,9 +341,11 @@ public class MyTests
   the animated weapon only, and the label is a string here (with the reference's `"Label+2"` offset syntax) because there
   is no script `State` type. Any other layer resolves against the weapon whose state is running, else the player's own
   class, and the animated weapon is the last fallback, so a label both classes define (such as `Spawn`) means the
-  caller's. That is the reference's rule; the transient `Player.StateOwnerWeapon` is what tells the table who
-  called. A layer's `OwnerWeapon` then follows the definition the frame actually resolved to, not the caller, so the class
-  that owns the frame is the class whose block runs. `A_OverlayOffset`, `A_OverlayScale`,
+  caller's. The reference resolves the label at compile time against the class that owns the call; the extra fallbacks
+  are a deliberate leniency for labels we cannot reject. The transient `Player.StateCallerWeapon` is what tells the table
+  who called. The layer's `Caller` (the reference's `DPSprite.Caller`) is stamped from that caller when the layer is
+  created or re-pointed and is what a frame action sees as `invoker`; the class whose block runs is the definition the
+  frame resolved to, so the two are independent. `A_OverlayOffset`, `A_OverlayScale`,
   `A_OverlayFlags`, `A_ClearOverlays` and `A_WeaponOffset` share their implementation with the DECORATE actions through
   `PSpriteTable`; never fork the semantics between the script native and the frame action. Setting a frame runs its action,
   and that action may call `A_Overlay` again, so `PSpriteTable.SetState` has a nesting cap: past it the frame is set without

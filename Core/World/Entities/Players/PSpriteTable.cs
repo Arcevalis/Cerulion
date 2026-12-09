@@ -55,7 +55,14 @@ public sealed class PSpriteTable
     /// The layer, created when it does not exist yet. A weapon or flash layer needs
     /// an animation weapon to belong to; without one there is nothing to create.
     /// </summary>
-    public PSprite? GetOrCreate(int layer)
+    public PSprite? GetOrCreate(int layer) => GetOrCreate(layer, CallerFor(layer));
+
+    /// <summary>
+    /// The layer, created with an explicit caller. <c>A_Overlay</c> passes the state
+    /// owner of the call, which is the reference's rule even for the weapon layer: a
+    /// player state that sets layer 1 owns it with the pawn, not the weapon.
+    /// </summary>
+    private PSprite? GetOrCreate(int layer, Weapon? caller)
     {
         if (m_layers.TryGetValue(layer, out PSprite? existing))
             return existing;
@@ -70,7 +77,7 @@ public sealed class PSpriteTable
 
         PSprite sprite = new(layer, m_player, definition, new FrameState(options))
         {
-            OwnerWeapon = OwnerWeaponFor(layer, definition)
+            Caller = caller
         };
         m_layers[layer] = sprite;
         return sprite;
@@ -82,7 +89,15 @@ public sealed class PSpriteTable
     /// Moves a layer to a state label. The label may carry the reference's
     /// <c>"Label+2"</c> offset, which is added to <paramref name="offset"/>.
     /// </summary>
-    public bool SetState(int layer, string label, int offset = 0, bool warn = true)
+    /// <remarks>
+    /// This is the engine's own entry point, so a new layer starts under
+    /// <see cref="CallerFor"/>; <c>A_Overlay</c> goes through
+    /// <see cref="Overlay"/> and stamps the state owner of the call instead.
+    /// </remarks>
+    public bool SetState(int layer, string label, int offset = 0, bool warn = true) =>
+        SetState(layer, label, offset, warn, CallerFor(layer));
+
+    private bool SetState(int layer, string label, int offset, bool warn, Weapon? caller)
     {
         // Resolve first: a label that does not exist must not leave an empty layer
         // behind, or a later nooverride call would be refused by the layer it made.
@@ -97,16 +112,17 @@ public sealed class PSpriteTable
             return false;
         }
 
-        PSprite? sprite = GetOrCreate(layer);
+        PSprite? sprite = GetOrCreate(layer, caller);
         if (sprite == null)
             return false;
 
         sprite.Definition = definition;
 
-        // The owner follows the definition the label resolved to, not the caller: a
-        // label can come from the player class or from the animated weapon, and the
-        // block belongs to whichever class owns the frame.
-        sprite.OwnerWeapon = OwnerWeaponFor(layer, definition);
+        // The caller is the state owner of the call that moved the layer, which is
+        // what the reference stamps as DPSprite.Caller: the weapon for a weapon
+        // state, the player pawn (null here) for the player's own state. The class
+        // whose block runs is the definition the label resolved to, not this.
+        sprite.Caller = caller;
         int target = frameIndex + offset;
 
         if (m_stateSetDepth >= MaxNestedStateSets)
@@ -118,11 +134,11 @@ public sealed class PSpriteTable
         }
 
         // Setting a frame runs its action, and the action reads the definition the
-        // frame belongs to and the weapon that owns the chain.
+        // frame belongs to and the caller it was pointed by.
         EntityDefinition? previousDefinition = m_player.StateDefinition;
-        Weapon? previousWeapon = m_player.StateOwnerWeapon;
+        Weapon? previousCaller = m_player.StateCallerWeapon;
         m_player.StateDefinition = definition;
-        m_player.StateOwnerWeapon = sprite.OwnerWeapon;
+        m_player.StateCallerWeapon = sprite.Caller;
 
         m_stateSetDepth++;
         try
@@ -133,7 +149,7 @@ public sealed class PSpriteTable
         {
             m_stateSetDepth--;
             m_player.StateDefinition = previousDefinition;
-            m_player.StateOwnerWeapon = previousWeapon;
+            m_player.StateCallerWeapon = previousCaller;
         }
 
         return true;
@@ -149,12 +165,12 @@ public sealed class PSpriteTable
         if (sprite == null)
             return;
 
-        sprite.OwnerWeapon = OwnerWeaponFor(layer, sprite.Definition);
+        sprite.Caller = CallerFor(layer);
 
         EntityDefinition? previousDefinition = m_player.StateDefinition;
-        Weapon? previousWeapon = m_player.StateOwnerWeapon;
+        Weapon? previousCaller = m_player.StateCallerWeapon;
         m_player.StateDefinition = sprite.Definition;
-        m_player.StateOwnerWeapon = sprite.OwnerWeapon;
+        m_player.StateCallerWeapon = sprite.Caller;
 
         try
         {
@@ -163,7 +179,7 @@ public sealed class PSpriteTable
         finally
         {
             m_player.StateDefinition = previousDefinition;
-            m_player.StateOwnerWeapon = previousWeapon;
+            m_player.StateCallerWeapon = previousCaller;
         }
     }
 
@@ -195,10 +211,16 @@ public sealed class PSpriteTable
         if (noOverride && m_layers.ContainsKey(layer))
             return false;
 
-        if (string.IsNullOrEmpty(label))
-            return GetOrCreate(layer) != null;
+        // The caller is the state owner of the state that ran A_Overlay, not the
+        // animated weapon: the reference hands the action's stateowner to
+        // P_CreatePsprite even for the weapon layer, so a player state owns layer 1
+        // with the pawn.
+        Weapon? caller = m_player.StateCallerWeapon;
 
-        return SetState(layer, label);
+        if (string.IsNullOrEmpty(label))
+            return GetOrCreate(layer, caller) != null;
+
+        return SetState(layer, label, 0, true, caller);
     }
 
     /// <summary><c>A_OverlayOffset</c>, and <c>A_WeaponOffset</c> for layer 1.</summary>
@@ -356,23 +378,23 @@ public sealed class PSpriteTable
                 continue;
 
             sprite.CopyPreviousOffset();
-            TickLayer(sprite, sprite.OwnerWeapon);
+            TickLayer(sprite);
         }
     }
 
     /// <summary>
     /// Advances one layer's state chain with the dispatch context a frame action
-    /// reads: the definition whose frame is running, and the weapon that owns the
-    /// chain (null for the player's own states). Every entry into a layer's chain
+    /// reads: the definition whose frame is running, and the caller that pointed the
+    /// layer (null for the player's own states). Every entry into a layer's chain
     /// goes through here or through <see cref="SetState"/>, so a block always sees
     /// the right <c>self</c> and <c>invoker</c>.
     /// </summary>
-    internal void TickLayer(PSprite sprite, Weapon? ownerWeapon)
+    internal void TickLayer(PSprite sprite)
     {
         EntityDefinition? previousDefinition = m_player.StateDefinition;
-        Weapon? previousWeapon = m_player.StateOwnerWeapon;
+        Weapon? previousCaller = m_player.StateCallerWeapon;
         m_player.StateDefinition = sprite.Definition;
-        m_player.StateOwnerWeapon = ownerWeapon;
+        m_player.StateCallerWeapon = sprite.Caller;
 
         try
         {
@@ -381,34 +403,33 @@ public sealed class PSpriteTable
         finally
         {
             m_player.StateDefinition = previousDefinition;
-            m_player.StateOwnerWeapon = previousWeapon;
+            m_player.StateCallerWeapon = previousCaller;
         }
     }
 
     /// <summary>
-    /// The weapon whose state chain a layer runs, or null when the layer is the
-    /// player's own. Layer 1 and 1000 belong to the animated weapon. Any other layer
-    /// belongs to the weapon whose definition the frame came from, because a label
-    /// may resolve against the caller, the player class or the animated weapon, and
-    /// the block that runs belongs to the class that owns the frame. The reference
-    /// stamps the state owner on every <c>A_Overlay</c> for the same reason.
+    /// Forgets a weapon as the caller of every layer that pointed at it. A removed
+    /// weapon is destroyed in the reference and its <c>DPSprite.Caller</c> pointer
+    /// clears with it, so its layers keep animating but no longer run a block that
+    /// needs a holder. A null <paramref name="weapon"/> clears every layer, which is
+    /// what a cleared inventory needs.
     /// </summary>
-    private Weapon? OwnerWeaponFor(int layer, EntityDefinition? definition)
+    internal void ClearCaller(Weapon? weapon)
     {
-        if (layer is PSpriteLayers.Weapon or PSpriteLayers.Flash)
-            return AnimatedWeapon;
-
-        if (definition == null)
-            return m_player.StateOwnerWeapon;
-
-        if (m_player.StateOwnerWeapon is { } caller && ReferenceEquals(caller.Definition, definition))
-            return caller;
-
-        if (AnimatedWeapon is { } animated && ReferenceEquals(animated.Definition, definition))
-            return animated;
-
-        return null;
+        foreach (PSprite sprite in m_layers.Values)
+        {
+            if (weapon == null || ReferenceEquals(sprite.Caller, weapon))
+                sprite.Caller = null;
+        }
     }
+
+    /// <summary>
+    /// The state owner a new layer starts under: the animated weapon for the weapon
+    /// and its flash, and the caller of the state running right now for every other
+    /// layer, which is what <c>A_Overlay</c> was called from.
+    /// </summary>
+    private Weapon? CallerFor(int layer) =>
+        layer is PSpriteLayers.Weapon or PSpriteLayers.Flash ? AnimatedWeapon : m_player.StateCallerWeapon;
 
     private EntityDefinition? LayerDefinition(int layer) => layer switch
     {
@@ -445,7 +466,7 @@ public sealed class PSpriteTable
         if (layer is PSpriteLayers.Weapon or PSpriteLayers.Flash)
             return TryFindFrame(AnimatedWeapon?.Definition, name, offset, out definition, out frameIndex);
 
-        Weapon? caller = m_player.StateOwnerWeapon;
+        Weapon? caller = m_player.StateCallerWeapon;
         if (caller?.Definition is { } callerDefinition &&
             TryFindFrame(callerDefinition, name, offset, out definition, out frameIndex))
         {

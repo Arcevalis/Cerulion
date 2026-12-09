@@ -3,6 +3,7 @@ using System.IO;
 using Cerulion.Geometry.Vectors;
 using Cerulion.World;
 using Cerulion.World.Entities;
+using Cerulion.World.Entities.Definition.Properties.Components;
 using NLog;
 
 namespace Cerulion.ZSharp.Runtime;
@@ -275,6 +276,77 @@ public readonly struct ZEntityRef : IEquatable<ZEntityRef>
     /// <c>if (self.player)</c> is the idiom.
     /// </summary>
     public ZPlayerInfo Player => new(Resolve()?.PlayerObj);
+
+    /// <summary>
+    /// The weapon properties a script reads from a weapon class. A weapon is not an
+    /// entity in this engine, so the handle is the class's hidden holder and the
+    /// values come from the definition's <c>WeaponProperty</c>. They are read only:
+    /// the property belongs to every instance of the class, not to this one.
+    /// </summary>
+    /// <remarks>
+    /// The engine keeps the generic DECORATE forms (<c>Weapon.AmmoType</c>,
+    /// <c>Weapon.AmmoUse</c>, <c>Weapon.AmmoGive</c>) apart from the numbered first
+    /// attack's, while the reference maps both spellings to the first attack. The
+    /// numbered field wins when it was set, and the generic form fills in otherwise,
+    /// so a script reads what the reference would.
+    /// </remarks>
+    private WeaponProperty WeaponProperties => Resolve()?.Definition.Properties.Weapons ?? default;
+
+    public string AmmoType1 => First(WeaponProperties.AmmoType1, WeaponProperties.AmmoType);
+
+    public string AmmoType2 => WeaponProperties.AmmoType2;
+
+    public int AmmoUse1 => WeaponProperties.AmmoUse1 != 0 ? WeaponProperties.AmmoUse1 : WeaponProperties.AmmoUse;
+
+    public int AmmoUse2 => WeaponProperties.AmmoUse2;
+
+    public int AmmoGive1 => WeaponProperties.AmmoGive1 != 0 ? WeaponProperties.AmmoGive1 : WeaponProperties.AmmoGive;
+
+    public int AmmoGive2 => WeaponProperties.AmmoGive2;
+
+    public int MinSelAmmo1 => WeaponProperties.MinSelectionAmmo1;
+
+    public int MinSelAmmo2 => WeaponProperties.MinSelectionAmmo2;
+
+    public int KickBack => WeaponProperties.KickBack;
+
+    // The reference declares the bob values as float, so a script can keep them in
+    // one without a narrowing cast.
+    public float BobSpeed => (float)WeaponProperties.BobSpeed;
+
+    public float BobRangeX => (float)WeaponProperties.BobRangeX;
+
+    public float BobRangeY => (float)WeaponProperties.BobRangeY;
+
+    public string ReadySound => WeaponProperties.ReadySound;
+
+    public string UpSound => WeaponProperties.UpSound;
+
+    public int SelectionOrder => WeaponProperties.SelectionOrder;
+
+    public int SlotNumber => WeaponProperties.SlotNumber;
+
+    private static string First(string specific, string generic) => specific.Length > 0 ? specific : generic;
+
+    /// <summary>
+    /// The sister weapon the class names, as a handle. Only a script weapon has an
+    /// entity to return (its hidden holder), so an unscripted sister reads as an
+    /// invalid handle instead of inventing one.
+    /// </summary>
+    public ZEntityRef SisterWeapon
+    {
+        get
+        {
+            if (Resolve()?.Owner()?.PlayerObj is not { } player)
+                return default;
+
+            string name = WeaponProperties.SisterWeapon;
+            if (name.Length == 0)
+                return default;
+
+            return From(player.Inventory.Weapons.GetWeapon(name)?.ScriptEntity);
+        }
+    }
 
     /// <summary>
     /// A ZScript <c>is</c> check. The engine classes match any live entity, and an

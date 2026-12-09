@@ -133,13 +133,14 @@ public class Player : Entity
     public bool WeaponFlashState;
 
     /// <summary>
-    /// The definition whose frame is being dispatched right now, and the weapon that
-    /// owns that state chain (null for the player's own states). They describe the
+    /// The definition whose frame is being dispatched right now, and the caller that
+    /// pointed the layer it belongs to (null when the player pawn is the caller, as
+    /// the reference's <c>DPSprite.Caller</c> stores the pawn). They describe the
     /// frame action that is running, not the player, so they are never saved; a
     /// frame action reads them to pick the behaviour and the <c>invoker</c>.
     /// </summary>
     internal EntityDefinition? StateDefinition;
-    internal Weapon? StateOwnerWeapon;
+    internal Weapon? StateCallerWeapon;
 
     // Possible line with middle texture clipping player's view.
     public bool ViewLineClip;
@@ -328,6 +329,11 @@ public class Player : Entity
             ForceLowerWeapon(setTop: false);
             ForceSwitchWeapon();
         }
+
+        // The removed weapon no longer exists for a script layer: the reference's
+        // Caller pointer clears with the actor, so its overlays keep animating but
+        // stop resolving an invoker that needs the weapon's holder.
+        PSprites.ClearCaller(removeWeapon);
     }
 
     private void Inventory_WeaponsCleared(object? sender, EventArgs e)
@@ -335,6 +341,7 @@ public class Player : Entity
         if (Weapon != null || PendingWeapon != null)
             ForceLowerWeapon(setTop: false);
         PendingWeapon = null;
+        PSprites.ClearCaller(null);
     }
 
     public void SetAttacker(Entity? entity) =>
@@ -406,7 +413,7 @@ public class Player : Entity
             {
                 Id = sprite.Id,
                 Definition = sprite.Definition?.Name ?? string.Empty,
-                OwnerWeapon = sprite.OwnerWeapon?.Definition.Name ?? string.Empty,
+                Caller = sprite.Caller?.Definition.Name ?? string.Empty,
                 FrameIndex = sprite.State.FrameIndex,
                 Tics = sprite.State.CurrentTick,
                 X = sprite.X,
@@ -445,9 +452,7 @@ public class Player : Entity
                 continue;
 
             sprite.Definition = definition;
-            sprite.OwnerWeapon = model.OwnerWeapon.Length == 0
-                ? null
-                : Inventory.Weapons.GetWeapon(model.OwnerWeapon);
+            sprite.Caller = ResolveRestoredCaller(model);
             sprite.State = new FrameState(this, new FrameStateModel
             {
                 FrameIndex = model.FrameIndex,
@@ -473,6 +478,27 @@ public class Player : Entity
             PrevWeaponOffset = WeaponOffset;
             SetWeaponFrameState(AnimationWeapon, Constants.FrameStates.Select);
         }
+    }
+
+    /// <summary>
+    /// The weapon a restored layer was pointed by. A name that is no longer owned
+    /// cannot be resolved, so the layer keeps no caller and its block reads the pawn
+    /// as <c>invoker</c>; the reference's pointer would have been null in that case
+    /// too. A save written before the caller was saved carries none at all.
+    /// </summary>
+    private Weapon? ResolveRestoredCaller(PSpriteModel model)
+    {
+        if (model.Caller.Length == 0)
+            return null;
+
+        Weapon? weapon = Inventory.Weapons.GetWeapon(model.Caller);
+        if (weapon == null)
+        {
+            Log.Info("ZScript: sprite layer {0} was pointed by '{1}', which this save no longer owns; it starts without a caller",
+                model.Id, model.Caller);
+        }
+
+        return weapon;
     }
 
     /// <summary>
@@ -1028,7 +1054,9 @@ public class Player : Entity
 
     private void CheckAirSupply()
     {
-        if (WaterSubmersionLevel < SubmersionLevel.Full || IsInvulnerable)
+        // A supply of zero or less means the level never drowns the player, which is
+        // the reference's rule for `airsupply 0`; the timer is left refreshed.
+        if (World.MapInfo.AirSupply <= 0 || WaterSubmersionLevel < SubmersionLevel.Full || IsInvulnerable)
             ResetAirSupply();
         else
             AirTicks--;

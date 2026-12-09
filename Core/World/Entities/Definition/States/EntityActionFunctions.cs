@@ -2383,10 +2383,13 @@ public static class EntityActionFunctions
     /// </summary>
     /// <remarks>
     /// The block belongs to the class that owns the frame, which the sprite table
-    /// records while it advances a layer. A weapon sprite frame therefore runs the
-    /// weapon class's block with <c>self</c> = the player pawn and <c>invoker</c> =
-    /// the weapon, which is the reference's <c>CallAction(Owner-&gt;mo, Caller, …)</c>
-    /// split; a player frame runs the player's own block with both as the player.
+    /// records while it advances a layer; the caller that pointed the layer is what
+    /// the block sees as <c>invoker</c>. A weapon sprite frame runs the weapon
+    /// class's block with <c>self</c> = the player pawn and <c>invoker</c> = the
+    /// weapon, which is the reference's <c>CallAction(Owner-&gt;mo, Caller, …)</c>
+    /// split; a frame whose label resolved to the player's own class runs the
+    /// player's block, and a layer the player's own state created has the player as
+    /// the caller.
     /// </remarks>
     private static void A_ZSharpStateCode(Entity entity, in FrameArgs args)
     {
@@ -2394,23 +2397,27 @@ public static class EntityActionFunctions
             return;
 
         Player? player = entity.PlayerObj;
-        Weapon? ownerWeapon = player?.StateOwnerWeapon;
+        Weapon? caller = player?.StateCallerWeapon;
         EntityDefinition definition = player?.StateDefinition ?? entity.Definition;
 
-        // The frame's class owns the block. A weapon sprite frame resolves against
-        // the weapon, so the weapon's behavior runs it; a frame that fell back to
-        // the player's class, or any player frame, runs the entity's own behavior.
+        // The frame's class owns the block, so the definition the label resolved to
+        // picks the behavior. A frame that belongs to a weapon class runs on that
+        // weapon's holder even when the player's own state pointed the layer; a
+        // weapon that left the inventory has no holder, so its block cannot run.
         ZBehavior? behavior = entity.ScriptBehavior;
-        if (ownerWeapon != null && ReferenceEquals(definition, ownerWeapon.Definition) &&
-            ownerWeapon.ScriptEntity?.ScriptBehavior is { } weaponBehavior)
+        if (player != null && !ReferenceEquals(definition, player.Definition))
         {
+            Weapon? owner = player.Inventory.Weapons.GetWeapon(definition.Name);
+            if (owner?.ScriptEntity?.ScriptBehavior is not { } weaponBehavior)
+                return;
+
             behavior = weaponBehavior;
         }
 
         if (behavior == null)
             return;
 
-        ZEntityRef invoker = ownerWeapon?.ScriptEntity is { } holder
+        ZEntityRef invoker = caller?.ScriptEntity is { } holder
             ? ZEntityRef.From(holder)
             : ZEntityRef.From(entity);
 

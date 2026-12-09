@@ -64,13 +64,30 @@ public static class ZSharpTestHelper
             .Bind(script, [new ZSharpSourceFile(FileName, zscript)]);
     }
 
-    private sealed class KnownActorSink(IEnumerable<string> names) : IDefinitionSink
+    /// <summary>
+    /// Binds like <see cref="BindSemantics"/>, but also tells the binder which known
+    /// parents descend from the weapon root, so a class extending a DECORATE weapon
+    /// resolves its base the way the real definition store resolves it.
+    /// </summary>
+    public static ZSharpBoundTree BindSemanticsWithWeapons(string zscript, ZSharpDiagnosticBag diagnostics,
+        IEnumerable<string> knownActors, IEnumerable<string> weapons)
+    {
+        ZSharpScript script = Parse(zscript, diagnostics);
+        return new ZSharpSemanticBinder(diagnostics, new KnownActorSink(knownActors, weapons))
+            .Bind(script, [new ZSharpSourceFile(FileName, zscript)]);
+    }
+
+    private sealed class KnownActorSink(IEnumerable<string> names, IEnumerable<string>? weapons = null)
+        : IDefinitionSink
     {
         private readonly HashSet<string> m_names = new(names, StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> m_weapons = new(weapons ?? [], StringComparer.OrdinalIgnoreCase);
 
         public void Add(ActorDefinition definition) => m_names.Add(definition.Name);
 
         public bool Contains(string className) => m_names.Contains(className);
+
+        public bool IsWeapon(string className) => m_weapons.Contains(className);
     }
 
     public static List<ActorDefinition> Bind(ZSharpClassDecl declaration, ZSharpDiagnosticBag diagnostics)

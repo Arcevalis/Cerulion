@@ -199,8 +199,11 @@ public sealed partial class ZSharpSemanticBinder
         if (m_classes.TryGetValue(parent, out ZSharpClassInfo? scriptParent))
             return scriptParent;
 
+        // A DECORATE parent keeps its own definition, but a weapon parent is an
+        // actor whose ZScript surface is the native Weapon class: a script class that
+        // extends Pistol reads AmmoUse1 and the rest the way the reference lets it.
         if (m_definitions != null && m_definitions.Contains(parent))
-            return ZSharpNativeClasses.Actor;
+            return m_definitions.IsWeapon(parent) ? ZSharpNativeClasses.Weapon : ZSharpNativeClasses.Actor;
 
         // The lowering pass already reports an unknown parent as ZS0008. Here the
         // class simply cannot execute.

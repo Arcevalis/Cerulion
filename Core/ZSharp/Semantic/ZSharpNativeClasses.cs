@@ -41,9 +41,9 @@ public static class ZSharpNativeClasses
 
     /// <summary>
     /// The weapon root. A script weapon class extends it, and it is the type
-    /// <c>invoker</c> is cast to on a weapon sprite frame. It has no members: the
-    /// engine's weapon properties are DECORATE side, so a script reads the class's
-    /// own fields instead.
+    /// <c>invoker</c> is cast to on a weapon sprite frame. Its members are the
+    /// DECORATE weapon properties a script reads (see <see cref="AddWeaponMembers"/>);
+    /// a script weapon's own fields are the generated class's.
     /// </summary>
     public static ZSharpClassInfo Weapon { get; }
 
@@ -75,6 +75,7 @@ public static class ZSharpNativeClasses
         // class exists so `invoker` and `is` can name it; a script weapon's own
         // fields live on its generated class, not here.
         Weapon = new ZSharpClassInfo("Weapon", ZSharpSpan.None, Actor, isNative: true, classIndex: 10);
+        AddWeaponMembers();
 
         ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
             [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
@@ -165,6 +166,39 @@ public static class ZSharpNativeClasses
         AddPlayerInfoMembers();
         AddRenderEventMembers();
         AddPSpriteMembers();
+    }
+
+    /// <summary>
+    /// The DECORATE weapon properties a script reads. A weapon class has no members of
+    /// its own here: its fields are the generated class's, and these are the values the
+    /// definition was built with. They are read only, because one property belongs to
+    /// every instance of the class.
+    /// </summary>
+    private static void AddWeaponMembers()
+    {
+        AddWeaponField("AmmoType1", ZSharpTypeInfo.Name, ZSharpNativeField.WeaponAmmoType1);
+        AddWeaponField("AmmoType2", ZSharpTypeInfo.Name, ZSharpNativeField.WeaponAmmoType2);
+        AddWeaponField("AmmoUse1", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponAmmoUse1);
+        AddWeaponField("AmmoUse2", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponAmmoUse2);
+        AddWeaponField("AmmoGive1", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponAmmoGive1);
+        AddWeaponField("AmmoGive2", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponAmmoGive2);
+        AddWeaponField("MinSelAmmo1", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponMinSelAmmo1);
+        AddWeaponField("MinSelAmmo2", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponMinSelAmmo2);
+        AddWeaponField("Kickback", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponKickBack);
+        AddWeaponField("BobSpeed", ZSharpTypeInfo.Float, ZSharpNativeField.WeaponBobSpeed);
+        AddWeaponField("BobRangeX", ZSharpTypeInfo.Float, ZSharpNativeField.WeaponBobRangeX);
+        AddWeaponField("BobRangeY", ZSharpTypeInfo.Float, ZSharpNativeField.WeaponBobRangeY);
+        AddWeaponField("ReadySound", ZSharpTypeInfo.Name, ZSharpNativeField.WeaponReadySound);
+        AddWeaponField("UpSound", ZSharpTypeInfo.Name, ZSharpNativeField.WeaponUpSound);
+        AddWeaponField("SelectionOrder", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponSelectionOrder);
+        AddWeaponField("SlotNumber", ZSharpTypeInfo.Int, ZSharpNativeField.WeaponSlotNumber);
+        AddWeaponField("SisterWeapon", Weapon.Type, ZSharpNativeField.WeaponSisterWeapon);
+    }
+
+    private static void AddWeaponField(string name, ZSharpTypeInfo type, ZSharpNativeField native)
+    {
+        Weapon.TryAddField(new ZSharpFieldInfo(name, Weapon, type, isStatic: false, isReadOnly: true,
+            isPrivate: false, isProtected: false, initializer: null, slot: -1, native, ZSharpSpan.None));
     }
 
     /// <summary>
