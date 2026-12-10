@@ -133,6 +133,55 @@ public class Player : Entity
     public bool WeaponFlashState;
 
     /// <summary>
+    /// PROP_FROZEN: the player can look and fire, but cannot move.
+    /// </summary>
+    public bool Frozen;
+
+    /// <summary>
+    /// PROP_TOTALLYFROZEN: only +use survives, as the reference's CheckFrozen leaves it. A script
+    /// uses this to hold the player still while it plays an intro, and clears it when it is over. Not
+    /// saved, unlike the reference's cheat flags.
+    /// </summary>
+    public bool TotallyFrozen;
+
+    /// <summary>
+    /// Applies an ACS <c>SetPlayerProperty</c>, returning false for a property this engine does not
+    /// implement so the caller can report it instead of silently doing nothing.
+    /// </summary>
+    /// <remarks>
+    /// Only the cheat-style flags a script can meaningfully set here are implemented: frozen,
+    /// totally frozen and god mode. The powerup properties are left out because a script gives a
+    /// powerup with <c>GiveInventory</c>, and the movement flags (fly, noclip) are engine cheats with
+    /// their own state that a script would fight with. Unlike the reference, these flags are not
+    /// saved: a save taken mid intro reloads the map's script thread but not the freeze, which is
+    /// why the HUD state below is deliberately not saved either.
+    /// </remarks>
+    public bool SetPlayerProperty(int property, bool on)
+    {
+        switch (property)
+        {
+            case 0: // PROP_FROZEN
+                Frozen = on;
+                return true;
+            case 4: // PROP_TOTALLYFROZEN
+                TotallyFrozen = on;
+                return true;
+            case 21: // PROP_GODMODE
+                // Set, not toggle: the cheat path flips the flag and prints the cheat message, so a
+                // script that sets god mode twice would turn it off.
+                if (on)
+                    Cheats.SetCheatActive(CheatType.God);
+                else
+                    Cheats.SetCheatInactive(CheatType.God);
+
+                Flags.SetInvulnerable(on);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
     /// The definition whose frame is being dispatched right now, and the caller that
     /// pointed the layer it belongs to (null when the player pawn is the caller, as
     /// the reference's <c>DPSprite.Caller</c> stores the pawn). They describe the
@@ -1175,6 +1224,19 @@ public class Player : Entity
     public void HandleTickCommand()
     {
         m_strafeCommand = TickCommand.Has(TickCommands.Strafe);
+
+        // PROP_TOTALLYFROZEN leaves only +use, exactly as the reference's CheckFrozen keeps BT_USE
+        // and zeroes every other input, including looking and firing. Clearing the command is what
+        // stops the weapon tick from seeing an attack button.
+        if (TotallyFrozen)
+        {
+            if (TickCommand.Has(TickCommands.Use))
+                WorldStatic.World.EntityUse(this);
+
+            TickCommand.Clear();
+            return;
+        }
+
         if (TickCommand.Has(TickCommands.Use))
             WorldStatic.World.EntityUse(this);
 
@@ -1186,6 +1248,13 @@ public class Player : Entity
 
         if (TickCommand.PitchTurn != 0)
             AddToPitch(TickCommand.PitchTurn, false);
+
+        // PROP_FROZEN blocks movement but not looking or firing.
+        if (Frozen)
+        {
+            TickCommand.ForwardMoveSpeed = 0;
+            TickCommand.SideMoveSpeed = 0;
+        }
 
         Vec3D movement = Vec3D.Zero;
         movement += CalculateForwardMovement(TickCommand.ForwardMoveSpeed);

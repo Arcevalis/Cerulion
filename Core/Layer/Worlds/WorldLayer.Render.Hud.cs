@@ -132,6 +132,10 @@ public partial class WorldLayer
         if ((m_renderHudOptions & RenderHudOptions.Crosshair) != 0 && m_config.Hud.Crosshair)
             DrawCrosshair(hud);
 
+        // The ACS HUD (an intro's fade and its messages) covers the view and the weapon, and the
+        // engine's own info and status bar draw over it.
+        AcsHudRenderer.Draw(hud, World.AcsHud);
+
         if ((m_renderHudOptions & RenderHudOptions.Hud) != 0)
         {
             SetHudPadding(hud);

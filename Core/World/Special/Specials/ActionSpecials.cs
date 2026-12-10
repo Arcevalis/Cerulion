@@ -1,4 +1,4 @@
-﻿using Cerulion.ACS;
+using Cerulion.ACS;
 using Cerulion.Audio;
 using Cerulion.Geometry.Vectors;
 using Cerulion.Maps.Specials;
@@ -7,6 +7,7 @@ using Cerulion.Resources;
 using Cerulion.Util;
 using Cerulion.Util.Container;
 using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
 using Cerulion.World.Geometry.Lines;
 using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.Geometry.Walls;
@@ -279,6 +280,28 @@ public static class ActionSpecials
             target.Flags.SetDormant();
 
         return true;
+    }
+
+    public static bool SetPlayerProperty(Entity activator, IWorld world, in SpecialArgs args)
+    {
+        // SetPlayerProperty (who, value, property): who 0 is the activator, anything else is every
+        // player in the game, not "player 1" (the reference's arg0 != 0 loop).
+        bool on = args.Arg1 != 0;
+        int property = args.Arg2;
+        bool applied = false;
+
+        if (args.Arg0 == 0)
+        {
+            if (activator.PlayerObj != null)
+                applied = activator.PlayerObj.SetPlayerProperty(property, on);
+        }
+        else
+        {
+            foreach (Player player in world.EntityManager.Players)
+                applied |= player.SetPlayerProperty(property, on);
+        }
+
+        return applied;
     }
 
     public static bool HealThing(Entity activator, IWorld world, in SpecialArgs args)

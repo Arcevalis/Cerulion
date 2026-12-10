@@ -23,6 +23,15 @@ public interface IMusicPlayer : IDisposable
     void SetVolume();
 
     /// <summary>
+    /// Scales the configured volume for something the world asked for, 0 (silent) to 1 (unchanged).
+    /// </summary>
+    /// <remarks>
+    /// This is how an ACS <c>SetMusicVolume</c> reaches the player: it multiplies the volume the
+    /// player configured instead of replacing it, and it applies immediately. A new map resets it.
+    /// </remarks>
+    void SetVolumeScale(float scale);
+
+    /// <summary>
     /// The data to play.
     /// </summary>
     /// <param name="entry">The entry containing the music data.</param>

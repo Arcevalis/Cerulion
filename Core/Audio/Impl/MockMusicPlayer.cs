@@ -1,4 +1,4 @@
-﻿using Cerulion.Audio;
+using Cerulion.Audio;
 using Cerulion.Resources.Archives.Entries;
 
 namespace Cerulion.Audio.Impl
@@ -16,6 +16,11 @@ namespace Cerulion.Audio.Impl
         }
 
         public void SetVolume()
+        {
+
+        }
+
+        public void SetVolumeScale(float scale)
         {
 
         }

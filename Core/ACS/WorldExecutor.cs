@@ -1,4 +1,5 @@
 using Cerulion.Geometry.Vectors;
+using Cerulion.Graphics;
 using Cerulion.Maps.Shared;
 using Cerulion.Maps.Specials;
 using Cerulion.Maps.Specials.ZDoom;
@@ -6,13 +7,14 @@ using Cerulion.Resources.Definitions.MapInfo;
 using Cerulion.Util;
 using Cerulion.Util.Extensions;
 using Cerulion.World;
+using Cerulion.World.Acs;
 using Cerulion.World.Entities;
 using Cerulion.World.Geometry.Lines;
 using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.Geometry.Sides;
 using Cerulion.World.Geometry.Walls;
 using Cerulion.World.Special.Specials;
-using HelionACS;
+using CerulionACS;
 using NLog;
 using System;
 using System.Collections.Generic;
@@ -25,6 +27,19 @@ public class WorldExecutor : Executor
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
     private byte[] SaveBuffer = new byte[1024 * 1024];
     private IWorld m_world;
+
+    /// <summary>
+    /// The value <c>HudMessage</c> pushes to mark where its optional arguments begin.
+    /// </summary>
+    /// <remarks>
+    /// ACSVM drops a fixed number of stack arguments per host opcode, but how many optional
+    /// arguments a HudMessage has is decided by the compiler at the call site (0 to 3). The marker
+    /// is pushed by <c>PCD_OPTHUDMESSAGE</c>, the end opcode counts down to it and drops exactly
+    /// what it found, so the thread's stack stays balanced. Without it every message would leak its
+    /// optional arguments into a stack that is only reserved in chunks of 256 words.
+    /// </remarks>
+    private const uint HudMessageMarker = 0x7FFF5A5A;
+    private AcsHudMessage? m_pendingHudMessage;
 
     public static ThreadInfoData CreateThreadInfoData(Entity? activator, Line? line, bool frontSide)
     {
@@ -128,22 +143,23 @@ public class WorldExecutor : Executor
         AddCodeDataACS0V(155, "",        3, CF_LocalSetMusic);
         AddCodeDataACS0V(156, "WSWW",    0, CF_LocalSetMusic);
         // 157-157: ACSVM internal codes.
-        //AddCodeDataACS0V(158, "",        1, CF_PrintLocale);
-        //AddCodeDataACS0V(159, "",        0, CF_PrintHudMore);
-        //AddCodeDataACS0V(160, "",        0, CF_PrintHudOpt);
-        //AddCodeDataACS0V(161, "",        0, CF_PrintHudEnd);
-        //AddCodeDataACS0V(162, "",        0, CF_PrintHudEndB);
+        //AddCodeDataACS0V(158, "", 1, CF_PrintLocale);
+        AddCodeDataACS0V(159, "",        0, CF_HudMessageStart);
+        AddCodeDataACS0V(160, "",        6, CF_HudMessageOptions);
+        AddCodeDataACS0V(161, "",        0, CF_HudMessageEnd);
+        AddCodeDataACS0V(162, "",        0, CF_HudMessageEnd);
         // 163-164: Unused codes.
-        //AddCodeDataACS0V(165, "",        1, CF_SetFont);
-        //AddCodeDataACS0V(166, "WS",      0, CF_SetFont);
+        AddCodeDataACS0V(165, "",        1, CF_SetFont);
+        AddCodeDataACS0V(166, "WS",      0, CF_SetFont);
         // 167-173: ACSVM internal codes.
         AddCodeDataACS0I(174, "BB",      0, CF_Random);
         // 175-179: ACSVM internal codes.
         AddCodeDataACS0V(180, "",        7, CF_SetThingSpecial);
         // 181-189: ACSVM internal codes.
-        //AddCodeDataACS0V(190, "",        5, CF_FadeTo);
+        //AddCodeDataACS0V(189, "", 0, CF_?);
+        AddCodeDataACS0V(190, "",        5, CF_FadeTo);
         //AddCodeDataACS0V(191, "",        9, CF_FadeRange);
-        //AddCodeDataACS0V(192, "",        0, CF_FadeCancel);
+        AddCodeDataACS0V(192, "",        0, CF_FadeCancel);
         //AddCodeDataACS0I(193, "",        1, CF_PlayMovie);
         //AddCodeDataACS0V(194, "",        8, CF_SetFloorTrig);
         //AddCodeDataACS0V(195, "",        8, CF_SetCeilTrig);
@@ -172,7 +188,7 @@ public class WorldExecutor : Executor
         //AddCodeDataACS0I(251, "",        0, CF_GetScreenH);
         //AddCodeDataACS0V(252, "",        7, CF_Thing_Projectile2);
         // 253-253: ACSVM internal codes.
-        //AddCodeDataACS0V(254, "",        3, CF_SetHudSize);
+        AddCodeDataACS0V(254, "",        3, CF_SetHudSize);
         //AddCodeDataACS0I(255, "",        1, CF_GetCVar);
         // 256-257: ACSVM internal codes.
         //AddCodeDataACS0I(258, "",        0, CF_GetLineRowOffset);
@@ -244,6 +260,8 @@ public class WorldExecutor : Executor
         // 
 
         // 0-0: ACSVM internal funcs.
+        AddFuncDataACS0V( 61, CF_PlaySound);
+        AddFuncDataACS0V( 97, CF_SetMusicVolume);
         AddFuncDataACS0I(  1, CF_GetLineUDMFInt);
         AddFuncDataACS0F(  2, CF_GetLineUDMFFixed);
         AddFuncDataACS0I(  3, CF_GetThingUDMFInt);
@@ -298,7 +316,6 @@ public class WorldExecutor : Executor
         //AddFuncDataACS0S( 58, CF_GetUserCVarString);
         //AddFuncDataACS0V( 59, CF_SetUserCVarString);
         //AddFuncDataACS0V( 60, CF_LineAttack);
-        //AddFuncDataACS0V( 61, CF_PlaySound);
         //AddFuncDataACS0V( 62, CF_StopSound);
         // 63-67: ACSVM internal funcs.
         //AddFuncDataACS0S( 68, CF_GetThingType);
@@ -330,7 +347,6 @@ public class WorldExecutor : Executor
         //AddFuncDataACS0V( 94, CF_SetSectorDamage);
         //AddFuncDataACS0V( 95, CF_SetSectorTerrain);
         //AddFuncDataACS0V( 96, CF_SpawnParticle);
-        //AddFuncDataACS0V( 97, CF_SetMusicVolume);
         //AddFuncDataACS0B( 98, CF_CheckProximity);
         //AddFuncDataACS0B( 99, CF_CheckActorState);
 
@@ -410,11 +426,16 @@ public class WorldExecutor : Executor
             arg4 = 128 + args.Get(2);
         }
 
-        m_world.SpecialManager.AddActivatedLineSpecial(
+        var added = m_world.SpecialManager.AddActivatedLineSpecial(
             thread.GetActivator(m_world) ?? m_world.Player,
             zdoomSpec,
             new SpecialArgs(arg0, arg1, arg2, arg3, arg4)
         );
+
+        // -loglevel debug only. A script line special is otherwise invisible: ACSVM does not wait
+        // for the result, so an unimplemented or refused special does nothing and says nothing.
+        Log.Debug("ACS line special {Spec} ({Name}) args {Arg0} {Arg1} {Arg2} {Arg3} {Arg4} added {Added}",
+            spec, zdoomSpec, arg0, arg1, arg2, arg3, arg4, added);
         return 0;
     }
 
@@ -425,7 +446,10 @@ public class WorldExecutor : Executor
         {
             var mapName = moduleName.AsSpan(BehaviorPrefix.Length..);
             if (mapName.EqualsIgnoreCase(m_world.MapName))
+            {
+                Log.Debug("ACS loaded {Module}: {Size} bytes", moduleName, m_world.Behavior?.Length ?? 0);
                 return m_world.Behavior ?? [];
+            }
 
             Log.Error($"ACS LoadModule doesn't match loaded map: {moduleName} {m_world.MapName}");
         }
@@ -1162,4 +1186,199 @@ public class WorldExecutor : Executor
         else if (activator.PlayerObj != null)
             m_world.DisplayMessage(new DisplayMessageArgs(printBuf, activator.PlayerObj, null, IsCentered: true));
     }
+
+    // The HudMessage opcodes. ACC emits them as a group: PCD_MOREHUDMESSAGE, the six fixed
+    // arguments (type, id, colour, x, y, hold time), PCD_OPTHUDMESSAGE, the 0 to 3 optional
+    // arguments, then PCD_ENDHUDMESSAGE. A message with no optional arguments has no
+    // PCD_OPTHUDMESSAGE at all, which is why the end opcode handles both shapes.
+
+    public void CF_HudMessageStart(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        m_pendingHudMessage = null;
+    }
+
+    public void CF_HudMessageOptions(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        m_pendingHudMessage = CreateHudMessage(thread, args.GetU(0), (uint)args.Get(1), (uint)args.Get(2),
+            args.GetDouble(3), args.GetDouble(4), args.GetDouble(5));
+        thread.PushStack(HudMessageMarker);
+    }
+
+    public void CF_HudMessageEnd(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        var message = m_pendingHudMessage;
+        m_pendingHudMessage = null;
+
+        if (message != null)
+        {
+            int optionals = CountHudMessageOptionals(thread);
+            ApplyHudMessageOptionals(thread, message, optionals);
+            thread.DropStack((uint)(optionals + 1));
+        }
+        else
+        {
+            // No PCD_OPTHUDMESSAGE: the six fixed arguments are still the top of the stack.
+            message = CreateHudMessage(thread, thread.GetStack(6), thread.GetStack(5), thread.GetStack(4),
+                FromFixed(thread.GetStack(3)), FromFixed(thread.GetStack(2)), FromFixed(thread.GetStack(1)));
+            thread.DropStack(6);
+        }
+
+        if (message == null)
+            return;
+
+        // A message keeps the font and the HUD size it was drawn under: a script may select another
+        // font for a later message while this one is still fading out.
+        message.FontName = m_world.AcsHud.FontName;
+        message.FontHeight = m_world.AcsHud.FontHeight;
+        message.HudSize = m_world.AcsHud.Size;
+
+        m_world.AcsHud.AddMessage(message, m_world.LevelTime);
+        Log.Debug("ACS HudMessage: type {Type} id {Id} at {X},{Y} hold {Hold} in {In} out {Out} alpha {Alpha} text {Text}",
+            message.Type, message.Id, message.X, message.Y, message.HoldTime, message.InTime, message.OutTime,
+            message.Alpha, message.Text);
+    }
+
+    public void CF_SetFont(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        (string name, int height) = AcsHud.ResolveFont(thread.GetString(args.GetU(0)));
+        if (name.Length == 0 || m_world.ArchiveCollection.GetFont(name) == null)
+        {
+            // The reference stores the name without checking it and only falls back when it builds a
+            // message, so a script that named a missing picture does not lose every message after it.
+            Log.Debug("ACS SetFont: no font or image named {Name}, using the small font", name);
+            m_world.AcsHud.SetFont(AcsHud.DefaultFont);
+            return;
+        }
+
+        m_world.AcsHud.SetFont(name, height);
+    }
+
+    public void CF_SetHudSize(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        // Only the messages use this size; the engine's own HUD and status bar keep their layout.
+        m_world.AcsHud.SetSize(args.Get(0), args.Get(1));
+    }
+
+    public void CF_FadeTo(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        var color = new Color((byte)Math.Clamp(args.Get(0), 0, 255), (byte)Math.Clamp(args.Get(1), 0, 255),
+            (byte)Math.Clamp(args.Get(2), 0, 255));
+        m_world.AcsHud.FadeTo(color, args.GetDouble(3), args.GetDouble(4), m_world.LevelTime);
+        Log.Debug("ACS FadeTo: {Color} amount {Amount} over {Seconds}s", color, args.GetDouble(3), args.GetDouble(4));
+    }
+
+    public void CF_FadeCancel(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        m_world.AcsHud.CancelFade();
+    }
+
+    public void CF_PlaySound(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        // PlaySound(tid, "sound"[, channel[, volume[, looping[, attenuation[, local]]]]]).
+        // The channel, looping and attenuation arguments have no equivalent here.
+        var sound = args.GetStringSpan(thread, 1);
+        if (sound.Length == 0)
+            return;
+
+        var entity = args.GetTidOrActivator(thread, m_world, 0);
+        if (entity == null)
+            return;
+
+        double volume = args.Length > 3 ? Math.Clamp(args.GetDouble(3), 0.0, 1.0) : 1.0;
+        m_world.SetEntitySound(entity, sound, (float)volume);
+    }
+
+    public void CF_SetMusicVolume(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        m_world.SetMusicVolume(args.GetDouble(0));
+    }
+
+    private static AcsHudMessage CreateHudMessage(ThreadHandle thread, uint type, uint id, uint color,
+        double x, double y, double holdTime)
+    {
+        const uint ColorStringFlag = 0x40000000;
+        const uint AlphaFlag = 0x10000000;
+
+        AcsHudMessage message = new()
+        {
+            Type = (AcsHudMessageType)(type & 0xFF),
+            Id = (int)id,
+            Color = (type & ColorStringFlag) != 0 ? AcsHudColors.FromName(thread.GetString(color)) : (int)color,
+            HasAlphaFlag = (type & AlphaFlag) != 0,
+            X = x,
+            Y = y,
+            HoldTime = holdTime,
+            Text = thread.GetPrintBuf(),
+        };
+
+        // The reference's defaults for a message that omits the optional arguments. They have to be
+        // set here rather than left at zero, or a FADEINOUT message from a script that passes only
+        // the fixed arguments would appear and disappear on the same tic.
+        if (message.Type == AcsHudMessageType.FadeInOut)
+        {
+            message.InTime = 0.5;
+            message.OutTime = 0.5;
+        }
+        else if (message.Type is AcsHudMessageType.FadeOut or AcsHudMessageType.TypeOnFadeOut)
+        {
+            message.OutTime = 0.5;
+        }
+
+        return message;
+    }
+
+    /// <summary>Counts the optional HudMessage arguments, i.e. the words above the stack marker.</summary>
+    private static int CountHudMessageOptionals(ThreadHandle thread)
+    {
+        for (int count = 0; count <= 3; count++)
+        {
+            if (thread.GetStack((uint)(count + 1)) == HudMessageMarker)
+                return count;
+        }
+
+        // Only reachable if a script left a message half started, which ACC never emits.
+        return 0;
+    }
+
+    private static void ApplyHudMessageOptionals(ThreadHandle thread, AcsHudMessage message, int count)
+    {
+        if (count <= 0)
+            return;
+
+        // The stack is read from the top down; the first optional is the deepest.
+        double optional0 = HudMessageOptional(thread, count, 0);
+        double optional1 = count > 1 ? HudMessageOptional(thread, count, 1) : 0.0;
+        double optional2 = count > 2 ? HudMessageOptional(thread, count, 2) : 0.0;
+
+        switch (message.Type)
+        {
+            case AcsHudMessageType.FadeOut:
+                message.OutTime = optional0;
+                message.Alpha = count > 1 ? optional1 : 1.0;
+                break;
+            case AcsHudMessageType.TypeOnFadeOut:
+                // The type-on animation itself is not reproduced; only its fade out matters.
+                message.OutTime = count > 1 ? optional1 : 0.5;
+                message.Alpha = count > 2 ? optional2 : 1.0;
+                break;
+            case AcsHudMessageType.FadeInOut:
+                message.InTime = Math.Max(0.0, optional0);
+                message.OutTime = count > 1 ? optional1 : 0.5;
+                message.Alpha = count > 2 ? optional2 : 1.0;
+                break;
+            default:
+                message.Alpha = optional0;
+                break;
+        }
+
+        // The reference only applies the alpha argument when the script asked for it; without the
+        // flag the message is fully opaque and the extras are only fade timing.
+        if (!message.HasAlphaFlag)
+            message.Alpha = 1.0;
+    }
+
+    private static double HudMessageOptional(ThreadHandle thread, int count, int pushOrder) =>
+        FromFixed(thread.GetStack((uint)(count - pushOrder)));
+
+    private static double FromFixed(uint value) => MathHelper.FromFixed(unchecked((int)value));
 }

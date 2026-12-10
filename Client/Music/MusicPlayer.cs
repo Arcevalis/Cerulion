@@ -1,4 +1,4 @@
-﻿namespace Cerulion.Client.Music;
+namespace Cerulion.Client.Music;
 
 using Cerulion.Audio;
 using Cerulion.Resources.Archives.Collection;
@@ -22,6 +22,9 @@ public class MusicPlayer : IMusicPlayer
 
     private string m_lastEntryPath = string.Empty;
     private bool m_disposed;
+
+    /// <summary>The per world multiplier an ACS SetMusicVolume asked for, 1 until one does.</summary>
+    private float m_volumeScale = 1f;
 
     private readonly PathsManager m_pathsManager;
     private readonly ConfigAudio m_configAudio;
@@ -363,11 +366,21 @@ public class MusicPlayer : IMusicPlayer
         m_zMusicPlayer.Volume = CalcVolume();
     }
 
+    public void SetVolumeScale(float scale)
+    {
+        m_volumeScale = Math.Clamp(scale, 0f, 1f);
+        SetVolume();
+    }
+
     private float CalcVolume()
     {
+        float volume;
         if (m_isMidi && m_configAudio.Synthesizer.Value == Synth.FluidSynth)
-            return (float)m_configAudio.FluidSynthVolumeNormalized;
-        return (float)m_configAudio.DefaultMusicVolumeNormalized * 0.5f;
+            volume = (float)m_configAudio.FluidSynthVolumeNormalized;
+        else
+            volume = (float)m_configAudio.DefaultMusicVolumeNormalized * 0.5f;
+
+        return volume * m_volumeScale;
     }
 
     public bool Enabled

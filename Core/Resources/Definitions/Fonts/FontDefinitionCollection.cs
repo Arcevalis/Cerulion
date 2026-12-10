@@ -29,8 +29,11 @@ public class FontDefinitionCollection
         if (!parser.Parse(entry))
             return;
 
+        // A later definition replaces an earlier one of the same name, the way every other
+        // definition collection here layers: a mod that ships FONTDEFS for a font the IWAD already
+        // defines is the normal case, not an error.
         foreach (FontDefinition fontDefinition in parser.Definitions)
             if (fontDefinition.IsValid())
-                m_definitions.Add(fontDefinition.Name, fontDefinition);
+                m_definitions[fontDefinition.Name] = fontDefinition;
     }
 }

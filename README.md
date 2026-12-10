@@ -9,7 +9,7 @@
     <img src="https://img.shields.io/badge/OpenGL-3.3-5586A4?style=flat-square&logo=opengl&logoColor=white" alt="OpenGL 3.3" />
     <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-x64%20%2F%20arm64-4B275F?style=flat-square" alt="Platforms" />
     <img src="https://img.shields.io/badge/license-GPL--3.0-blue?style=flat-square" alt="GPL-3.0" />
-    <img src="https://img.shields.io/badge/tests-2372%20passing-brightgreen?style=flat-square" alt="Tests" />
+    <img src="https://img.shields.io/badge/tests-2392%20passing-brightgreen?style=flat-square" alt="Tests" />
   </p>
 </div>
 
@@ -38,7 +38,7 @@ compiled C# instead of an interpreted VM. Supported feature sets are tracked hon
   brightmaps and coloured sectors, switchable at runtime rather than at compile time.
 - **Real Boom/MBF21/UDMF coverage.** Line specials, generalized actions, transfer heights, 3D sectors, sector
   effects, scrolling, friction, pushers, colormaps and MBF21 flags and codepointers, all driven from the map data.
-- **ACS + scripting.** ACS runs through the `Helion.HelionACS` runtime with world callbacks implemented here; ID24
+- **ACS + scripting.** ACS runs through the `Cerulion.CerulionACS` runtime with world callbacks implemented here; ID24
   and UDMF-specific actions are supported alongside the vanilla and Boom sets.
 - **ZScript, compiled rather than interpreted.** Scripts are parsed and type checked at map load and compiled to C#
   that runs natively: actor classes, weapon classes with their own fields and inline state code, event handlers a
@@ -141,7 +141,7 @@ Core/                    # engine library: simulation, renderer, resources, maps
 Core/ZSharp/             # ZScript frontend (lexer, parser, semantic binder) and compiled runtime
 Compiler/                # the only Roslyn user: ZScript to C# code generation, behind an interface
 Client/                  # the executable: window, input, music, console commands
-Tests/                   # xunit tests (2372), GameActions map-driven harness
+Tests/                   # xunit tests (2392), GameActions map-driven harness
 BenchmarkSuite/          # BenchmarkDotNet; benchmark WADs in Resources/
 Assets/Assets/           # game content, packed into assets.pk3 at build time
 Assets/Misc/             # logo, desktop entry
@@ -172,8 +172,12 @@ fork changes the project's identity and naming:
 - Namespaces, assemblies and the executable are `Cerulion` (`Cerulion.exe`, `./Cerulion`).
 - User data lives in `Cerulion` folders; logs, screenshots and bundled graphics use the `cerulion` prefix.
 - The engine-specific UDMF namespace token is `cerulion`. Maps declaring the legacy `helion` namespace still load.
-- Third-party pieces keep their upstream names: the `Helion.*` NuGet packages (including the `Helion.HelionACS`
-  ACS runtime) and the upstream project links below.
+- Third-party pieces keep their upstream names: the `Helion.ZMusic`, `Helion.GLFW`, `Helion.OpenALSoft` and
+  `Helion.SDLControllerWrapper` NuGet packages, and the upstream project links below.
+- The ACS runtime is ours: a fork of [HelionACS](https://github.com/Helion-Engine/HelionACS) published as
+  `Cerulion.CerulionACS` (CLR namespace `CerulionACS`, native library `CerulionACS-native`). It is forked rather than
+  consumed as-is because the engine needs host calls upstream does not expose; see its `README.md` for the additions
+  and how to build and pack it.
 
 Upstream is still the authoritative project for the original engine; bugs that reproduce there belong in the
 [upstream issue tracker](https://github.com/Helion-Engine/Helion/issues).
@@ -185,7 +189,7 @@ Upstream is still the authoritative project for the original engine; bugs that r
 | `Could not find IWAD` / IWAD selection screen loops | Pass `-iwad <path>`, set `DOOMWADDIR`, or drop the IWAD next to the executable. |
 | Window never opens, process exits immediately | Read `errorlog.txt` in the user folder. Usually a missing GL 3.3 driver, a missing native lib, or an unsupported CPU/RID. |
 | No music, or a crash in the audio init | Install `libsndfile` and `mpg123` (Linux), or fix the OpenAL runtime. |
-| `errorlog.txt` mentions `HelionACS-native` or native link errors | You built AOT without the native dev packages; see [`INSTALL.adoc`](INSTALL.adoc). |
+| `errorlog.txt` mentions `CerulionACS-native` or native link errors | You built AOT without the native dev packages; see [`INSTALL.adoc`](INSTALL.adoc). |
 | Maps render but play slowly on a huge map | Check Options → Render; make sure the static renderer is on and the shading/true-colour settings match your GPU. |
 | Settings seem to reset | You are in portable mode (a `config.ini` next to the binary) and writing to a read-only folder. |
 | Old saves fail to load after an update | Save files record the engine version that wrote them; keep the matching build or start a new game. |

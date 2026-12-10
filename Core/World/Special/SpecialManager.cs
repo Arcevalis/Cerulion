@@ -26,6 +26,7 @@ using Cerulion.World.Special.Specials;
 using Cerulion.World.Special.Switches;
 using Cerulion.World.Static;
 using Cerulion.World.Stats;
+using NLog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -64,6 +65,7 @@ public sealed class SpecialManager : ITickable, IDisposable
             return reverse ? DoorSlowSoundReverse : DoorSlowSound;
     }
 
+    private static readonly Logger Log = LogManager.GetCurrentClassLogger();
     private static readonly SectorSoundData DoorFastSound = new(Constants.DoorOpenFastSound, Constants.DoorCloseFastSound, null);
     private static readonly SectorSoundData DoorFastSoundReverse = new(Constants.DoorCloseFastSound, Constants.DoorOpenFastSound, null);
     private static readonly SectorSoundData DoorSlowSound = new(Constants.DoorOpenSlowSound, Constants.DoorCloseSlowSound, null);
@@ -275,7 +277,19 @@ public sealed class SpecialManager : ITickable, IDisposable
             m_dummyLine.SetActivated(false);
         m_dummyLine.Args = specialArgs;
         m_dummyLine.Special.Set(specialType, LineActivationType.Tag, compat ?? LineSpecialCompatibility.Default);
-        return TryAddActivatedLineSpecial(new(ActivationContext.CrossLine, activator, m_dummyLine, true));
+        bool added = TryAddActivatedLineSpecial(new(ActivationContext.CrossLine, activator, m_dummyLine, true));
+
+        if (!added)
+        {
+            // -loglevel debug only. A special this engine does not implement, or one whose
+            // activation is refused, currently fails without a word, which reads exactly like a
+            // script that never called it. ACSVM does not look at the result.
+            Log.Debug("Line special {Name} args {Arg0} {Arg1} {Arg2} {Arg3} {Arg4} not activated by {Activator}",
+                specialType, specialArgs.Arg0, specialArgs.Arg1, specialArgs.Arg2, specialArgs.Arg3, specialArgs.Arg4,
+                activator.Definition.Name);
+        }
+
+        return added;
     }
 
     public bool TryAddActivatedLineSpecial(in EntityActivateSpecial args)
@@ -1513,6 +1527,9 @@ public sealed class SpecialManager : ITickable, IDisposable
 
             case ZDoomLineSpecialType.HealThing:
                 return ActionSpecials.HealThing(args.Entity, m_world, line.Args);
+
+            case ZDoomLineSpecialType.SetPlayerProperty:
+                return ActionSpecials.SetPlayerProperty(args.Entity, m_world, line.Args);
 
             case ZDoomLineSpecialType.ThingHate:
                 return ActionSpecials.ThingHate(args.Entity, world, line.Args);

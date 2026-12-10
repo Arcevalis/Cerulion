@@ -148,6 +148,11 @@ public interface IWorld : IDisposable
     CompatibilityMapDefinition? CompatibilityMapDefinition { get; }
     MapType MapType { get; }
     ACS.WorldExecutor AcsExecutor { get; }
+
+    /// <summary>
+    /// The HUD a script owns: its font, its size, its screen fade and its messages. Never saved.
+    /// </summary>
+    Acs.AcsHud AcsHud { get; }
     byte[]? Behavior { get; }
     Entity TestClampEntity { get; }
 
@@ -263,6 +268,12 @@ public interface IWorld : IDisposable
     void SetSectorSound(Sector sector, ReadOnlySpan<char> sound, float volume);
     void SetEntityPosition(Entity entity, Vec3D pos);
     void SetEntitySound(Entity entity, ReadOnlySpan<char> sound, float volume);
+
+    /// <summary>
+    /// Applies the per world music volume an ACS <c>SetMusicVolume</c> asked for, 0 to 1. It scales
+    /// the configured volume instead of replacing it.
+    /// </summary>
+    void SetMusicVolume(double volume);
     void PlayStaticSound(Player? player, ReadOnlySpan<char> sound, float volume);
     void SetLineBlockFlags(int lineId, ZDoomLineBlockFlags setFlags, ZDoomLineBlockFlags clearFlags);
     void SetLineBlockFlags(Line line, in LineBlockFlags flags);

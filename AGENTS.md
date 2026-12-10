@@ -14,11 +14,11 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Renderer | `Core/Render/` | OpenGL 3.3: static geometry + dynamic reconciliation, flood-fill portals, 3D sectors, sprites, sky spheres, HUD, transitions, profiling counts. |
 | Resources | `Core/Resources/` | `Wad`/`PK3`/`DirectoryArchive`, `ArchiveCollection`, texture/flat management, definition parsers (DEHACKED, DECORATE, MAPINFO, ZMAPINFO, UMAPINFO, ANIMDEFS, gameconf, …). |
 | Maps | `Core/Maps/` | Doom/Hexen/UDMF parsing, `UdmfMapWriter`, BSP construction (bundled zdbsp-sharp), GL nodes. |
-| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, semantic binder) and the compiled execution runtime (`ZBehavior`, `ZEventHandler`, `ZEntityRef`, cache). No VM; see `ZSHARP.md`. |
+| Scripting | `Core/ZSharp/` | ZScript frontend (lexer, parser, AST, semantic binder) and the compiled execution runtime (`ZBehavior`, `ZEventHandler`, `ZEntityRef`, cache). No VM; see `ZSHARP.md`. ACS runs on the `CerulionACS` VM (our fork of ACSVM) through `Core/ACS/`; see `ACS.md`. |
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2372 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2392 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -47,14 +47,14 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
   `Scripts/buildAndPackageAppImage.sh` → `Cerulion.AppImage`; `Scripts/buildAndPackageDeb.sh <version>` →
   `Cerulion-<version>.deb`. `Scripts/buildAndPrepareAppDir.sh` takes `PUBLISH_PROFILE=AOT` for the smaller artifact.
   `Justfile` wraps build (`build` self-contained, `build-aot` AOT) and the installs.
-- If Core fails on missing `HelionACS`/`ThreadHandle`, the restore is stale: `dotnet restore`.
+- If Core fails on missing `CerulionACS`/`ThreadHandle`, the restore is stale: `dotnet restore`.
 
 ## Verify
 
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2372 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2392 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom,zsmove,zstrace}.zip`. |
@@ -300,7 +300,52 @@ public class MyTests
   first frame), `DrawCrosshair` replaces the engine crosshair when overridden, and `GetTopOfStatusBar` offsets the weapon.
 - **A script draws in truecolor.** `WorldLayer` turns palette drawing off around the status bar and the frame hooks: with it on,
   a mod's `Font.CR_*` tint would be translated through the palette. A tint also multiplies the glyph, so Doom's `SmallFont` is
-  already red and cannot be recoloured; HudLab uses `SmallFontGrayscale` for that reason.
+  already red and cannot be recoloured; HudLab uses `SmallFontGrayscale` for that reason. `AcsHudRenderer` does the same
+  around its messages, for the same reason: a truecolour picture font drawn with the palette on comes out black. It also
+  draws a *tinted* message with `SmallFontGrayscale` (`AcsHudRenderer.FontFor`), because the reference recolours a glyph
+  through the palette while a multiply tint would leave `CR_GRAY` text dark red; an untinted message keeps the font's own
+  colours, as the reference's `CR_UNTRANSLATED` does.
+- **An unregistered ACS opcode or function kills the script thread.** ACSVM translates a module's bytecode once at load and
+  emits `Code::Kill` for anything the host did not register (`Tracer.cpp`: `UnknownCode` for an opcode, `UnknownFunc` for a
+  function). The thread then ends silently: no log, no partial effect, and nothing after that statement ever runs. That is
+  why a map's intro can do nothing at all while `ACS.md` lists everything around it, and why the diagnostics matter: with
+  `-loglevel debug` every script line special is logged with whether the engine accepted it, and every `HudMessage` with
+  what it asked for. Add support in the order the script calls it, or the script still dies at the first gap. Line specials
+  are the opposite: they always return 0 to the VM and never kill.
+- **`HudMessage` drops its own stack arguments.** The VM drops a fixed number of words per host opcode, but how many optional
+  arguments a message has is decided at the call site (0 to 3). `PCD_OPTHUDMESSAGE` pushes a marker
+  (`WorldExecutor.HudMessageMarker`) after the six fixed arguments and `PCD_ENDHUDMESSAGE` counts down to it and drops what
+  it found through `ThreadHandle.DropStack`. Without that each message would leak its optional arguments into a stack ACSVM
+  only reserves in chunks, and a HUD loop would corrupt the heap. `DropStack` is the one API this engine needed from its
+  `CerulionACS` fork. A message with no optional arguments emits no `PCD_OPTHUDMESSAGE` at all, which is why the end opcode
+  reads the six fixed arguments from the stack in that case.
+- **The ACS HUD is per world, ticked, and deliberately not saved.** `WorldBase.AcsHud` holds the script's font, its
+  `SetHudSize`, its screen fade and its messages. `WorldBase.Tick` advances it right after `AcsExecutor.Exec()`, a message
+  replaces the one in its id slot (id 0 is the anonymous one), and only a *plain* message treats a zero hold time as
+  "until replaced". A message keeps the font and the HUD size it was created under, as the reference's `DHUDMessage` does,
+  because a script may select another font for a later message while an earlier one is still fading. Nothing here is
+  saved, so a save taken mid intro resumes the script thread without the screen state or the freeze; the reference does
+  save its messages, its fade thinker and the player's cheats, so that is a known gap rather than a design choice.
+  `AcsHudRenderer` draws the HUD through `IHudRenderContext`, so it shares the engine's queue and painter order; the
+  engine's own HUD and status bar draw over it. `SetHudSize` affects messages only, never the status bar. Coordinates
+  below 1 are a fraction of the view, at or above 1 are HUD size units, and the tenths digit picks the alignment (0
+  centred, 1 left, 2 right), as `DHUDMessage::Draw` does; its other two rules are implemented there too, so `|x|` past 1
+  wraps back into the view and centres the text (the mid-print idiom) and a fourth tenth centres the text inside the box.
+  A sized message is drawn inside a virtual dimension pushed with the **window's** aspect ratio, not the HUD size's: the
+  reference scales x and y independently, while the HUD size's own ratio would letterbox it (a 640x400 HUD would be
+  1728 pixels wide on a 1920 pixel window) and anchor it at the left edge.
+- **A font name may be a picture.** `ArchiveCollection.GetFont` falls back to a single picture font (`SinglePictureFont`, one
+  glyph `A` covering the whole image) when a name is neither a FONTDEFS nor a TTF font but is an image, which is the
+  `SetFont("E1M1LS")` + `HudMessage(s:"A")` idiom. A FONTDEFS is either a `FONTS` or a `FONTDEFS` entry (the reference's lump
+  name), and a definition a mod ships *replaces* the engine's of the same name rather than failing, because tightening a font
+  the IWAD already defines is the normal case. `AcsHud.ResolveFont` maps the reference's built-in font names first, or a
+  mod asking for the big Doom font would get the mapset's raw `BIGFONT` picture lump instead. It also returns the height to
+  draw at: this engine ships one Doom text font, so `SMALLFONT` and `BIGFONT` both resolve to it, and `BIGFONT` keeps the
+  reference font's 12 unit height (`AcsHud.BigFontHeight`) so a caption is still the size the script asked for. Size picks a
+  font by name: `LargeHudFont` is the status bar *number* font, so aliasing `BIGFONT` to it drew every character as a digit.
+  A message captures that height with its font and HUD size, and a sized message is drawn inside its HUD size
+  (a pushed virtual dimension, the reference's `DTA_VirtualWidth`/`DTA_VirtualHeight` pair) so position and glyphs scale
+  together.
 - **Scripts draw only through the captured screen target.** `ZScreen` holds an ambient `[ThreadStatic]` `IZScreenTarget` and the
   frame's `ZRenderFrame`, captured with `Begin`/`End` (a pair is never nested) around a frame hook and released in a `finally`.
   A drawing native reads `ZScreen.Current` and, when it is null, drops the draw and logs `ZS0021` once per class instead of
@@ -474,10 +519,15 @@ public class MyTests
 The fork was renamed Helion → Cerulion. Keep it consistent:
 
 - **Do not rename** these third-party/upstream identifiers:
-  - NuGet packages `Helion.HelionACS`, `Helion.ZMusic`, `Helion.GLFW`, `Helion.OpenALSoft`, `Helion.SDLControllerWrapper`.
-  - The `HelionACS` CLR namespace (`using HelionACS;`) and the `HelionACS-native` `DirectPInvoke` entry.
+  - NuGet packages `Helion.ZMusic`, `Helion.GLFW`, `Helion.OpenALSoft`, `Helion.SDLControllerWrapper`.
   - Upstream links (`github.com/Helion-Engine/Helion`, the Doomworld thread) and the GPLv3 attribution in `README.md`.
   - The legacy `helion` UDMF namespace token accepted in `Core/Maps/Udmf/UdmfMap.cs`.
+- The ACS runtime is ours, not upstream's: `Cerulion.CerulionACS`, CLR namespace `CerulionACS`, native library
+  `CerulionACS-native`. It is a fork of [HelionACS](https://github.com/Helion-Engine/HelionACS) kept in a sibling checkout
+  (`../CerulionACS` from the repo root) because the engine needs host calls upstream does not expose. Build and pack it
+  there (`README.md` in that checkout), then bump `Core/Core.csproj`. A version that is not published yet has to be
+  restored from its `dist/` folder, and this repo's `nuget.config` clears inherited sources, so pass the source
+  explicitly: `dotnet restore --source ../CerulionACS/dist --source https://api.nuget.org/v3/index.json`.
 - Everything else uses `Cerulion`/`cerulion`: namespaces, `RootNamespace`/`AssemblyName`, MSBuild properties, file names,
   packaging scripts, CI artifact names, docs.
 - Logo assets are generated from `Assets/Misc/Cerulion.png`: `Client/cerulion.ico` (16–256 px), `Scripts/appImageResources/Cerulion.png`

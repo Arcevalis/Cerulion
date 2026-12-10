@@ -35,6 +35,7 @@ using Cerulion.Util.Loggers;
 using Cerulion.Util.Profiling;
 using Cerulion.Util.RandomGenerators;
 using Cerulion.Util.Timing;
+using Cerulion.World.Acs;
 using Cerulion.World.Blockmap;
 using Cerulion.World.Bsp;
 using Cerulion.World.Cheats;
@@ -212,6 +213,22 @@ public abstract partial class WorldBase : IWorld
 
     public WorldExecutor AcsExecutor { get; private set; }
     public byte[]? Behavior => m_map.Behavior;
+
+    /// <summary>
+    /// The HUD a script owns: its font, the size it set, its screen fade and its messages.
+    /// </summary>
+    /// <remarks>
+    /// Per world and never saved, like the reference's client side HUD state: a save taken mid
+    /// intro must not restore a half faded screen or a message that was already fading out.
+    /// </remarks>
+    public AcsHud AcsHud { get; } = new();
+
+    /// <summary>
+    /// A per world multiplier applied on top of the configured music volume, set by an ACS
+    /// <c>SetMusicVolume</c>. Reset to 1 when a map starts.
+    /// </summary>
+    public double MusicVolume { get; private set; } = 1.0;
+
     public Entity TestClampEntity { get; private set; }
 
     public bool HasDehacked;
@@ -852,6 +869,11 @@ public abstract partial class WorldBase : IWorld
         if (WorldStatic.Sector3D)
             WorldStatic.InfinitelyTallThings = false;
 
+        // A map that reuses the world keeps the object, so the HUD a script owns starts empty.
+        AcsHud.Clear();
+        MusicVolume = 1.0;
+        AudioSystem.Music.SetVolumeScale(1f);
+
         AddMapSpecial();
         InitBossBrainTargets();
         SetupMusicChangers();
@@ -867,8 +889,8 @@ public abstract partial class WorldBase : IWorld
 
         if (worldModel == null)
         {
-            StartScript(HelionACS.ScriptType.Open, [], null, null, false);
-            StartScript(HelionACS.ScriptType.Enter, [], Player, null, false);
+            StartScript(CerulionACS.ScriptType.Open, [], null, null, false);
+            StartScript(CerulionACS.ScriptType.Enter, [], Player, null, false);
         }
 
         SetEntityLightSectors();
@@ -883,7 +905,7 @@ public abstract partial class WorldBase : IWorld
             AcsExecutor.Exec();
     }
 
-    private void StartScript(HelionACS.ScriptType type, uint[] args, Entity? activator, Line? line, bool frontSide)
+    private void StartScript(CerulionACS.ScriptType type, uint[] args, Entity? activator, Line? line, bool frontSide)
     {
         if (m_map.HasBehavior)
             AcsExecutor.ScriptStartType(type, args, WorldExecutor.CreateThreadInfoData(activator, line, frontSide));
@@ -1130,6 +1152,7 @@ public abstract partial class WorldBase : IWorld
             TickScriptEventHandlers();
             TickScriptStatusBar();
             AcsExecutor.Exec();
+            AcsHud.TickHud(LevelTime);
             SpecialManager.Tick();
             TickScrollers();
 
@@ -3224,7 +3247,7 @@ public abstract partial class WorldBase : IWorld
         {
             HandleObituary(deathEntity.PlayerObj, deathSource, damageType);
             ApplyVooDooKill(deathEntity.PlayerObj, deathSource, gibbed);
-            StartScript(HelionACS.ScriptType.Death, [], deathEntity, null, false);
+            StartScript(CerulionACS.ScriptType.Death, [], deathEntity, null, false);
         }
 
         ActivateEntitySpecial(deathSource ?? deathEntity, deathEntity);
@@ -4497,6 +4520,17 @@ public abstract partial class WorldBase : IWorld
         SoundManager.CreateSoundOn(entity, sound, new SoundParams(entity, volume: volume));
     }
 
+    /// <summary>
+    /// Applies the per world music volume a script asked for with <c>SetMusicVolume</c>. It scales
+    /// the configured volume rather than replacing it, so a mod cannot make the game louder than
+    /// the player configured.
+    /// </summary>
+    public void SetMusicVolume(double volume)
+    {
+        MusicVolume = Math.Clamp(volume, 0.0, 1.0);
+        AudioSystem.Music.SetVolumeScale((float)MusicVolume);
+    }
+
     public void PlayStaticSound(Player? player, ReadOnlySpan<char> sound, float volume)
     {
         if (player == null || player == Player)
@@ -5062,7 +5096,7 @@ public abstract partial class WorldBase : IWorld
         NotifyScriptStatusBarPlayerRespawned();
 
         CreateTeleportFog(player);
-        StartScript(HelionACS.ScriptType.Respawn, [], player, null, false);
+        StartScript(CerulionACS.ScriptType.Respawn, [], player, null, false);
         return player;
     }
 

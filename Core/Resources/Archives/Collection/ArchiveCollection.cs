@@ -284,6 +284,16 @@ public class ArchiveCollection : IResources, IPathResolver
             return ttfFont;
         }
 
+        // A name that is not a font but is an image is a single picture font, which is how a mod
+        // asks for a full screen graphic to be drawn as a HUD message (SetFont("E1M1LS") then
+        // HudMessage(s:"A")). The reference does the same in CreateSinglePicFont.
+        if (ImageRetriever.Get(name, ResourceNamespace.Graphics) is { Width: > 0, Height: > 0 } picture)
+        {
+            Font pictureFont = SinglePictureFont.From(name, picture);
+            m_fonts[name] = pictureFont;
+            return pictureFont;
+        }
+
         return null;
     }
 

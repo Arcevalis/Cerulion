@@ -132,6 +132,8 @@ public class DefinitionEntries
         m_entryNameToAction["DECORATE"] = entry => ParseDecorate(entry);
         m_entryNameToAction["ZSCRIPT"] = entry => ZScript.Add(entry);
         m_entryNameToAction["FONTS"] = entry => Fonts.AddFontDefinitions(entry);
+        // The lump name the reference uses for the same file, which a mod ships as a wad lump.
+        m_entryNameToAction["FONTDEFS"] = entry => Fonts.AddFontDefinitions(entry);
         m_entryNameToAction["SNDINFO"] = entry => ParseEntry(ParseSoundInfo, entry);
         m_entryNameToAction["LANGUAGE"] = entry => ParseEntry(ParseLanguage, entry);
         m_entryNameToAction["LANGUAGECOMPAT"] = entry => ParseEntry(ParseLanguageCompatibility, entry);

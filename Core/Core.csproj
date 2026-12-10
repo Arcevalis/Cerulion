@@ -33,6 +33,6 @@
     <PackageReference Include="ini-parser-net8" Version="2.6.2.1" />
     <PackageReference Include="xBRZNet" Version="1.2.0" />
     <PackageReference Include="zdbspSharp" Version="1.0.9" />
-    <PackageReference Include="Helion.HelionACS" Version="0.1.1-pre.52" />
+    <PackageReference Include="Cerulion.CerulionACS" Version="0.1.1-pre.53" />
   </ItemGroup>
 </Project>

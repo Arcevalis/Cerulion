@@ -45,7 +45,7 @@
     <DirectPInvoke Include="glfw3.dll" />
     <DirectPInvoke Include="SDL2.dll" />
     <DirectPInvoke Include="AL" />
-    <DirectPInvoke Include="HelionACS-native" />
+    <DirectPInvoke Include="CerulionACS-native" />
   </ItemGroup>
 
   <ItemGroup Condition="('$(PublishAot)' == 'true') AND ('$(RuntimeIdentifier)'=='win-x64')">
