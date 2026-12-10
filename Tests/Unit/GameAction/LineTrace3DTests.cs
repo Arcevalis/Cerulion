@@ -28,7 +28,7 @@ public class LineTrace3DTests : IDisposable
     private readonly SinglePlayerWorld World;
 
     /// <summary>Three dimensional sectors only exist when the world says so.</summary>
-    private bool Sector3D => WorldStatic.Sector3D;
+    private static bool Sector3D => WorldStatic.Sector3D;
 
     public LineTrace3DTests()
     {

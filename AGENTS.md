@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2353 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2372 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2353 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2372 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom,zsmove,zstrace}.zip`. |
@@ -221,10 +221,16 @@ public class MyTests
   member. `ZSharpSemanticBinder.MakeCast` drops a cast that cannot fail (the same class or an upcast), so only a
   downcast, or a cast between unrelated classes, emits the check. `Class(x)` and `x as Class` both go through
   `MakeCast`: never construct a `ZSharpBoundCast` directly.
-- **Script fields are saved.** `EntityModel.ScriptState` carries a generated per-class blob written by
+- **Script fields are saved, behind a layout signature.** `EntityModel.ScriptState` carries a generated per-class blob written by
   `ZBehavior.SaveScriptState`; `ZEntityRef` state stores only the entity id and rebinds to the current world on load. Static
-  fields are deliberately not saved, they are rebuilt from their initializers. A malformed blob faults the behavior instead
-  of failing the save. Handler state travels in `WorldModel.EventHandlerStates`.
+  fields are deliberately not saved, they are rebuilt from their initializers. Handler state travels in
+  `WorldModel.EventHandlerStates`. The blob starts with an envelope (`ZScriptHost.StateFormatVersion`, then
+  `StateLayoutSignature`, hashed by `ZSharpSaveLayout.SignatureOf` from the saved fields' names and declared types of the
+  class and its generated bases). A blob whose envelope does not match resets the fields, logs `ZS0022` once per class and
+  leaves the class running; a body that cannot be read after a valid envelope still faults the behavior (`ZS0020`). One
+  classifier, `ZSharpSaveLayout.EncodingOf`, decides what is saved, and both the generated writer and reader use it: a new
+  savable type must be added there and given write/read statements in `EmitScriptState`, or it is silently not saved and not
+  signed. Never hash a slot number or a generated field name — the signature must survive a recompile of the same script.
 - **Scripted inventory effects are hidden entities.** A player's inventory has no actors, so `ActorActions.GiveInventory`
   creates a hidden entity (`EntityManager.Create(..., owner, inventoryEffect: true)`) whose `Tick` calls `DoEffect` and whose
   disposal calls `OnDestroy`. That entity is skipped by physics, damage and rendering; do not make it visible or blockmapped.
@@ -260,6 +266,14 @@ public class MyTests
   world state, not your rename.
 - **`assets.pk3` is generated.** It is gitignored; both `Tests` and `Client` post-build targets zip `Assets/Assets` into
   `bin/.../assets.pk3`. A stale copy makes tests fail in confusing ways (missing sprites/definitions).
+- **An image file defines a texture.** A wad defines one for every lump between `TX_START` and `TX_END`, a pk3 or directory
+  archive for every file whose first path segment is a `textures` folder, both named after the entry.
+  `DefinitionEntries.CreateImageDefinitionsFrom` owns that. Only `textures` counts here, which is a Cerulion choice rather
+  than reference behaviour: `patches` and `hires` share the textures namespace so a declared texture can reference their
+  files, but the reference also turns a `patches` file into a wall patch texture the map can name, and this engine does
+  not. A declared definition always wins: both image passes skip a name `Definitions.Textures` already holds, because the
+  tracker overwrites and `TEXTURES` is parsed before that pass. Miss the registration and every wall and flat an archive's
+  textures folder provides resolves to `-`, which renders as black with no error in the log.
 - **UID/entry order matters** inside `assets.pk3` only for duplicate names; the zip is rebuilt from the source tree.
 - **AOT**: any new native call needs `DirectPInvoke` (and `LinkerArg` when linking statically); AOT builds are single-file and
   cannot cross-compile. `Publish/` is gitignored output.

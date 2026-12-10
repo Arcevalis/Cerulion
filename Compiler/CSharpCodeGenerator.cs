@@ -285,6 +285,11 @@ public sealed class CSharpCodeGenerator
     /// they belong to the class, not the entity, and are rebuilt from their
     /// initializers when the script loads.
     /// </summary>
+    /// <remarks>
+    /// Which field is saved, and as what, comes from <see cref="ZSharpSaveLayout"/>: the
+    /// binder hashed the same saved field list into the layout signature, so a type the
+    /// writer skips is also a field the signature does not cover.
+    /// </remarks>
     private void EmitScriptState(ZSharpBoundClass boundClass)
     {
         List<ZSharpBoundField> fields = [];
@@ -297,6 +302,15 @@ public sealed class CSharpCodeGenerator
         if (fields.Count == 0)
             return;
 
+        // A class that writes nothing keeps its base's signature, which is its layout.
+        if (ZSharpSaveLayout.SavedFields(boundClass).Count > 0)
+        {
+            string signature = boundClass.SaveLayoutSignature.ToString("X16",
+                System.Globalization.CultureInfo.InvariantCulture);
+            WriteLine("");
+            WriteLine($"public override ulong StateLayoutSignature => 0x{signature}UL;");
+        }
+
         WriteLine("");
         WriteLine("protected override void SaveScriptState(System.IO.BinaryWriter writer)");
         WriteLine("{");
@@ -305,7 +319,7 @@ public sealed class CSharpCodeGenerator
 
         foreach (var field in fields)
         {
-            if (TryWriteState(field.Field, out string write))
+            if (WriteState(field.Field) is { } write)
                 WriteLine(write);
         }
 
@@ -320,7 +334,7 @@ public sealed class CSharpCodeGenerator
 
         foreach (var field in fields)
         {
-            if (TryReadState(field.Field, out string read))
+            if (ReadState(field.Field) is { } read)
                 WriteLine(read);
         }
 
@@ -328,134 +342,53 @@ public sealed class CSharpCodeGenerator
         WriteLine("}");
     }
 
-    private static bool TryWriteState(ZSharpFieldInfo field, out string statement)
-    {
-        string name = field.CodegenName;
-
-        // A wrapper class that is not a geometry handle has no serialized form. A class
-        // whose fields are saved has already rejected one at bind time; the only classes
-        // that reach here are the ones the world rebuilds (a status bar), so the field is
-        // simply not part of the blob.
-        if (field.Type.Class is { ClrName: not null, Handle: ZSharpHandleKind.None })
-        {
-            statement = string.Empty;
-            return false;
-        }
-
-        switch (field.Type.Kind)
-        {
-            case ZSharpTypeKind.Bool:
-            case ZSharpTypeKind.Int:
-            case ZSharpTypeKind.Uint:
-            case ZSharpTypeKind.Float:
-            case ZSharpTypeKind.Double:
-            case ZSharpTypeKind.String:
-            case ZSharpTypeKind.Name:
-                statement = $"writer.Write({name});";
-                return true;
-            case ZSharpTypeKind.Vector3:
-                statement = $"ZScriptState.WriteVector(writer, {name});";
-                return true;
-            case ZSharpTypeKind.Vector2:
-                statement = $"ZScriptState.WriteVector2(writer, {name});";
-                return true;
-            case ZSharpTypeKind.Color:
-                statement = $"writer.Write({name});";
-                return true;
-            case ZSharpTypeKind.TextureID:
-            case ZSharpTypeKind.Font:
-                // Both are string backed at run time, so they save as text.
-                statement = $"writer.Write({name});";
-                return true;
-            case ZSharpTypeKind.Class:
-            case ZSharpTypeKind.Null:
-                statement = WriteStateMember(field, name);
-                return true;
-            default:
-                statement = string.Empty;
-                return false;
-        }
-    }
-
     /// <summary>
-    /// The save call for a class typed field. A geometry handle travels as its index, so
-    /// it points at the same sector, line or side after a load; an entity handle travels
-    /// as its id. The binder has already rejected the wrapper classes that have neither.
+    /// The write call for one field, or null when the field has no serialized form.
+    /// The classification is <see cref="ZSharpSaveLayout.EncodingOf"/>'s, so the
+    /// generated writer cannot save a type the layout signature does not cover.
     /// </summary>
-    private static string WriteStateMember(ZSharpFieldInfo field, string name) =>
-        field.Type.Class?.Handle switch
-        {
-            ZSharpHandleKind.Sector => $"ZScriptState.WriteSector(writer, {name});",
-            ZSharpHandleKind.Line => $"ZScriptState.WriteLine(writer, {name});",
-            ZSharpHandleKind.Side => $"ZScriptState.WriteSide(writer, {name});",
-            _ => $"ZScriptState.WriteEntity(writer, {name});"
-        };
-
-    private static bool TryReadState(ZSharpFieldInfo field, out string statement)
+    private static string? WriteState(ZSharpFieldInfo field)
     {
         string name = field.CodegenName;
 
-        // The read side matches <see cref="TryWriteState"/>: a field that was not
-        // written is not read back either.
-        if (field.Type.Class is { ClrName: not null, Handle: ZSharpHandleKind.None })
+        return ZSharpSaveLayout.EncodingOf(field) switch
         {
-            statement = string.Empty;
-            return false;
-        }
-
-        switch (field.Type.Kind)
-        {
-            case ZSharpTypeKind.Bool:
-                statement = $"{name} = reader.ReadBoolean();";
-                return true;
-            case ZSharpTypeKind.Int:
-                statement = $"{name} = reader.ReadInt32();";
-                return true;
-            case ZSharpTypeKind.Uint:
-                statement = $"{name} = reader.ReadUInt32();";
-                return true;
-            case ZSharpTypeKind.Float:
-                statement = $"{name} = reader.ReadSingle();";
-                return true;
-            case ZSharpTypeKind.Double:
-                statement = $"{name} = reader.ReadDouble();";
-                return true;
-            case ZSharpTypeKind.String:
-            case ZSharpTypeKind.Name:
-                statement = $"{name} = reader.ReadString();";
-                return true;
-            case ZSharpTypeKind.Vector3:
-                statement = $"{name} = ZScriptState.ReadVector(reader);";
-                return true;
-            case ZSharpTypeKind.Vector2:
-                statement = $"{name} = ZScriptState.ReadVector2(reader);";
-                return true;
-            case ZSharpTypeKind.Color:
-                statement = $"{name} = reader.ReadInt32();";
-                return true;
-            case ZSharpTypeKind.TextureID:
-            case ZSharpTypeKind.Font:
-                statement = $"{name} = reader.ReadString();";
-                return true;
-            case ZSharpTypeKind.Class:
-            case ZSharpTypeKind.Null:
-                statement = $"{name} = {ReadStateMember(field)};";
-                return true;
-            default:
-                statement = string.Empty;
-                return false;
-        }
+            ZSharpSaveEncoding.Bool or ZSharpSaveEncoding.Int or ZSharpSaveEncoding.Uint
+                or ZSharpSaveEncoding.Float or ZSharpSaveEncoding.Double or ZSharpSaveEncoding.String
+                or ZSharpSaveEncoding.Color => $"writer.Write({name});",
+            ZSharpSaveEncoding.Vector3 => $"ZScriptState.WriteVector(writer, {name});",
+            ZSharpSaveEncoding.Vector2 => $"ZScriptState.WriteVector2(writer, {name});",
+            ZSharpSaveEncoding.Entity => $"ZScriptState.WriteEntity(writer, {name});",
+            ZSharpSaveEncoding.Sector => $"ZScriptState.WriteSector(writer, {name});",
+            ZSharpSaveEncoding.Line => $"ZScriptState.WriteLine(writer, {name});",
+            ZSharpSaveEncoding.Side => $"ZScriptState.WriteSide(writer, {name});",
+            _ => null
+        };
     }
 
-    /// <summary>The read call matching <see cref="WriteStateMember"/>.</summary>
-    private static string ReadStateMember(ZSharpFieldInfo field) =>
-        field.Type.Class?.Handle switch
+    /// <summary>The read call matching <see cref="WriteState"/>, or null for a field it skips.</summary>
+    private static string? ReadState(ZSharpFieldInfo field)
+    {
+        string name = field.CodegenName;
+
+        return ZSharpSaveLayout.EncodingOf(field) switch
         {
-            ZSharpHandleKind.Sector => "ZScriptState.ReadSector(reader)",
-            ZSharpHandleKind.Line => "ZScriptState.ReadLine(reader)",
-            ZSharpHandleKind.Side => "ZScriptState.ReadSide(reader)",
-            _ => "ZScriptState.ReadEntity(reader)"
+            ZSharpSaveEncoding.Bool => $"{name} = reader.ReadBoolean();",
+            ZSharpSaveEncoding.Int => $"{name} = reader.ReadInt32();",
+            ZSharpSaveEncoding.Uint => $"{name} = reader.ReadUInt32();",
+            ZSharpSaveEncoding.Float => $"{name} = reader.ReadSingle();",
+            ZSharpSaveEncoding.Double => $"{name} = reader.ReadDouble();",
+            ZSharpSaveEncoding.String => $"{name} = reader.ReadString();",
+            ZSharpSaveEncoding.Vector3 => $"{name} = ZScriptState.ReadVector(reader);",
+            ZSharpSaveEncoding.Vector2 => $"{name} = ZScriptState.ReadVector2(reader);",
+            ZSharpSaveEncoding.Color => $"{name} = reader.ReadInt32();",
+            ZSharpSaveEncoding.Entity => $"{name} = ZScriptState.ReadEntity(reader);",
+            ZSharpSaveEncoding.Sector => $"{name} = ZScriptState.ReadSector(reader);",
+            ZSharpSaveEncoding.Line => $"{name} = ZScriptState.ReadLine(reader);",
+            ZSharpSaveEncoding.Side => $"{name} = ZScriptState.ReadSide(reader);",
+            _ => null
         };
+    }
 
     private void EmitMethod(ZSharpBoundMethod boundMethod)
     {

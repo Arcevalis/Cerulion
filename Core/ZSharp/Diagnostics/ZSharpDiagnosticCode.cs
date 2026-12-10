@@ -59,4 +59,12 @@ public static class ZSharpDiagnosticCode
     /// layout bug, not a broken script.
     /// </summary>
     public const string ScreenOutsideFrameHook = "ZS0021";
+
+    /// <summary>
+    /// A saved script state was written by an older state format or by a different
+    /// version of the class that loads it. Its fields are reset to their
+    /// initializers and the class keeps running; the save itself still loads.
+    /// Reported once per class.
+    /// </summary>
+    public const string ScriptStateReset = "ZS0022";
 }

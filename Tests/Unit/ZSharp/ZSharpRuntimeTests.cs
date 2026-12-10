@@ -9,6 +9,9 @@ using Cerulion.ZSharp.Diagnostics;
 using Cerulion.ZSharp.Runtime;
 using Cerulion.ZSharp.Semantic;
 using FluentAssertions;
+using NLog;
+using NLog.Config;
+using NLog.Targets;
 using Xunit;
 
 namespace Cerulion.Tests.Unit.ZSharp;
@@ -320,6 +323,185 @@ public class ZSharpRuntimeTests
         restored.WorldTick();
         counter.GetValue(restored).Should().Be(3);
         restored.IsFaulted.Should().BeFalse();
+    }
+
+    /// <summary>
+    /// One of a generated class's instance fields, in declaration order. The generated
+    /// name is <c>F{slot}_{field}</c>, and the test scripts declare a single class.
+    /// </summary>
+    private static FieldInfo InstanceField(object behavior, int index) =>
+        behavior.GetType().GetField($"F0_{index}",
+            BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)!;
+
+    [Fact(DisplayName = "ZSharp resets a behavior's fields when the saved layout changed")]
+    public void ResetsFieldsOnLayoutChange()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsLayout : Actor
+            {
+                int first;
+                String second;
+            }
+            """);
+
+        ulong savedSignature;
+        byte[] state;
+
+        using (ZSharpRuntime runtime = Load("", diagnostics, tree))
+        {
+            ZBehavior behavior = runtime.Create("ZsLayout", ZEntityRef.None)!;
+            behavior.Initialize();
+
+            InstanceField(behavior, 0).SetValue(behavior, 7);
+            InstanceField(behavior, 1).SetValue(behavior, "seven");
+
+            savedSignature = behavior.StateLayoutSignature;
+            savedSignature.Should().NotBe(0, "the class saves two fields");
+            state = behavior.SaveState();
+        }
+
+        // The same class name with the same number of fields and the two types
+        // exchanged, so a positional read would put "seven" where an int belongs and
+        // then run off the end of the blob. The initializers are not the defaults, so
+        // the assertions below can only pass if the load ran the initializers and then
+        // dropped the blob.
+        var (changedTree, changedDiagnostics) = Bind("""
+            class ZsLayout : Actor
+            {
+                String first = "fresh";
+                int second = 42;
+            }
+            """);
+
+        using ZSharpRuntime changed = Load("", changedDiagnostics, changedTree);
+        ZBehavior reloaded = changed.Create("ZsLayout", ZEntityRef.None)!;
+        reloaded.Initialize();
+
+        reloaded.StateLayoutSignature.Should().NotBe(savedSignature);
+        reloaded.LoadState(state);
+
+        reloaded.IsFaulted.Should().BeFalse("a blob this class cannot read resets it instead of faulting it");
+        InstanceField(reloaded, 0).GetValue(reloaded).Should().Be("fresh");
+        InstanceField(reloaded, 1).GetValue(reloaded).Should().Be(42);
+
+        reloaded.Tick();
+        reloaded.IsFaulted.Should().BeFalse("the class keeps running with its initializer values");
+    }
+
+    [Fact(DisplayName = "ZSharp resets fields saved by an older state format")]
+    public void ResetsOlderFormat()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsOldSaver : Actor
+            {
+                int counter;
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior behavior = runtime.Create("ZsOldSaver", ZEntityRef.None)!;
+        behavior.Initialize();
+        InstanceField(behavior, 0).GetValue(behavior).Should().Be(0);
+
+        // Format version 1 is the envelope before the layout signature, and this body
+        // would set the field if it were read.
+        using MemoryStream stream = new();
+        using (BinaryWriter writer = new(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(1);
+            writer.Write(99);
+        }
+
+        behavior.LoadState(stream.ToArray());
+
+        behavior.IsFaulted.Should().BeFalse("an older envelope is a changed class, not a broken save");
+        InstanceField(behavior, 0).GetValue(behavior).Should().Be(0, "the saved body was dropped with the envelope");
+    }
+
+    [Fact(DisplayName = "ZSharp faults a saved state whose body cannot be read")]
+    public void FaultsTruncatedBody()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsShortSaver : Actor
+            {
+                int counter;
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+        ZBehavior behavior = runtime.Create("ZsShortSaver", ZEntityRef.None)!;
+        behavior.Initialize();
+
+        // A valid envelope followed by one byte where an int belongs: the header is
+        // current, so this is a broken file rather than a changed class.
+        using MemoryStream stream = new();
+        using (BinaryWriter writer = new(stream, System.Text.Encoding.UTF8, leaveOpen: true))
+        {
+            writer.Write(2);
+            writer.Write(behavior.StateLayoutSignature);
+            writer.Write((byte)3);
+        }
+
+        behavior.LoadState(stream.ToArray());
+
+        behavior.IsFaulted.Should().BeTrue("a blob that cannot be read is a fault, not a layout change");
+    }
+
+    /// <summary>
+    /// Collects the warnings <paramref name="action"/> logs. The configuration is global,
+    /// so it is restored afterwards and the caller matches on the message it expects
+    /// rather than counting every warning another test happens to write meanwhile.
+    /// </summary>
+    private static List<string> CaptureWarnings(Action action)
+    {
+        MemoryTarget target = new("zs-warnings") { Layout = "${message}" };
+        LoggingConfiguration previous = LogManager.Configuration ?? new LoggingConfiguration();
+        LoggingConfiguration config = new();
+        config.AddTarget(target);
+        config.AddRule(LogLevel.Warn, LogLevel.Fatal, target);
+        LogManager.Configuration = config;
+
+        try
+        {
+            action();
+        }
+        finally
+        {
+            LogManager.Configuration = previous;
+        }
+
+        return [.. target.Logs];
+    }
+
+    [Fact(DisplayName = "ZSharp reports a reset once per class and names the class")]
+    public void ReportsResetOncePerClass()
+    {
+        var (tree, diagnostics) = Bind("""
+            class ZsResetOnce : Actor
+            {
+                int counter;
+            }
+            """);
+
+        using ZSharpRuntime runtime = Load("", diagnostics, tree);
+
+        // Two instances of the same class, each loading a format this build does not
+        // know: the second one must not repeat the warning.
+        List<string> warnings = CaptureWarnings(() =>
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                ZBehavior behavior = runtime.Create("ZsResetOnce", ZEntityRef.None)!;
+                behavior.Initialize();
+                behavior.LoadState([1, 0, 0, 0]);
+                behavior.IsFaulted.Should().BeFalse();
+            }
+        });
+
+        List<string> resets = [.. warnings.Where(x => x.Contains("ZS0022"))];
+        resets.Should().HaveCount(1, "the reset is reported once per class, not once per entity");
+        resets[0].Should().Contain("class 'ZsResetOnce'", "the message names the class, not the reason");
+        resets[0].Should().Contain("incompatible script state format");
     }
 
     [Fact(DisplayName = "ZSharp gives the world hooks their event")]

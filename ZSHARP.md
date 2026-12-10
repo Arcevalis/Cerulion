@@ -13,7 +13,8 @@ way `ACS.md` and `UDMF.md` are kept current.
 run per entity or per world. On top of M1, a class can now use inline state code, the tier 1 `Actor` and
 `EventHandler` surface, `CVARINFO` globals, `ThinkerIterator`, `Level`, local arrays, the `is` operator and
 cross object script field and function access. A level's sectors, lines and sides are read through handles and
-written back through the engine's own setters. Script fields are saved. The acceptance target, Nash
+written back through the engine's own setters. Script fields are saved, and a save whose class changed its
+saved fields resets that class's fields instead of misreading them. The acceptance target, Nash
 Muhandes' RadiusDebug, loads, runs and renders its MODELDEF model without a single diagnostic.
 
 ## Pipeline
@@ -642,6 +643,7 @@ that, so a malformed script cannot flood the log.
 | `ZS0019` | warning | The compilation cache could not be read or written; the build ran without it. |
 | `ZS0020` | error | A script threw or exceeded its execution budget at run time, and that behavior was disabled. |
 | `ZS0021` | warning | A drawing call was made outside a frame hook, so it had nothing to draw into. The draw is dropped and the class keeps running; the message is logged once per class. |
+| `ZS0022` | warning | A saved script state was written by an older state format or by a different version of the class. Its fields are reset to their initializers, the save still loads and the class keeps running. The message is logged once per class. |
 
 ## Loading order
 
@@ -680,6 +682,18 @@ parent cannot be found are reported as `ZS0008`, never dropped silently.
   field keeps only the entity id and rebinds to the new world. Static fields are not saved; a world event
   handler's fields travel in `WorldModel.EventHandlerStates`. Behaviors are created after every restored entity
   is linked and registered, so a field initializer that resolves `target` or `owner` finds it.
+- **Save compatibility.** A blob is written positionally, so it starts with an envelope: a state format
+  version, then a layout signature of the class's saved fields. The signature is a hash of the names and
+  declared types of the fields the class and its generated bases write, so adding, removing, renaming,
+  reordering or retyping a saved field changes it — including a change between two types that save the same
+  way, such as `String` to `Name`. A method, a `static` field, a `default` block property, the class's
+  position in the script and another class's fields do not change it, and recompiling the same script keeps
+  it. A save whose version or signature does not match the class resets that class's fields to their
+  initializers, logs `ZS0022` once per class, and lets the class keep running: the save still loads, only
+  the fields that class cannot read are dropped, so a mod that changes one class keeps every other class's
+  saved state. A body that cannot be read *after* a valid envelope still faults the behavior (`ZS0020`),
+  because that is a broken save rather than a changed class. There is no field migration: a class whose
+  saved fields changed starts that class over.
 - **Inline state code.** A block bound to a frame runs through `A_ZSHARPSTATECODE` with the block's ordinal when
   the frame is entered. The frame still owns the tic duration, so a zero tic frame runs the block and moves on
   in the same tic, matching how ZDoom runs a zero duration state. The block runs on the behavior of the class
@@ -783,7 +797,7 @@ doomednums
 | M4c.1 (done) | Writable level state through the engine's own setters: a sector's light, friction, gravity, plane light, flats, plane offsets, scales, angles and fog; a line's special, arguments and health; a side's wall textures. Acceptance: `zsgeom.zip` writes all of them and the test compares the script's reading, the engine's state, the data change flags and a save round trip. |
 | M4c.2 (done) | One step of a plane move (`Sector.MoveFloor` / `MoveCeiling` with the reference's plane-distance destination and `MOVE_*` results) and `Line.Activate`, with the reference's `SPAC_*` mask mapped onto the engine's activation contexts. Acceptance: `zsmove.zip` moves both planes of the box map, fires a real walk-over light line, and refuses a repeat, a use activation and no activation type. |
 | M4d (done) | `Actor.LineTrace` with `out FLineTraceData`, including `out` and `inout` parameters in the language. Acceptance: `zstrace.zip` casts the wall, floor, ceiling, actor, miss, absolute position, sky and no-sky rays from the box map and the test compares the reported fields with the engine's own trace and the map's geometry, including a reused result and a missing result; `skyshowcase.zip` and `sector3d-physics.zip` cover a two-sided sky line and 3D sectors. |
-| M4e | A script state layout signature, so a save from a different version of a mod's class resets its fields instead of misreading them. |
+| M4e (done) | A script state layout signature, so a save from a different version of a mod's class resets its fields instead of misreading them. Acceptance: the frontend compares the signature against every way of editing a class's saved field list, and a blob from one compilation is loaded by a second compilation of the same class with a different layout and resets its fields instead of faulting. |
 | M5 | Menus and parameterised weapon actions. |
 
 ### Known gaps worth knowing
@@ -875,6 +889,13 @@ doomednums
   `WorldThingDamaged` handler would read are not modelled.
 - Models are drawn without interpolation between MD3 tags, without skin files, and without per surface
   translation or the `FrameIndex ... frame2` interpolation actually blending.
+- The save layout signature detects a change to a class's *fields*, not to their *meaning*: a class that keeps
+  its field list but changes what a field is used for loads the old value into it, exactly as the reference does.
+  Renaming a class is a different class, because the save looks an entity up by its definition name and a handler
+  by its listed class name, so that class's saved state is not applied at all; moving a class between files keeps
+  its name and its layout, so it still loads. Nothing migrates values, so a class whose saved fields changed starts
+  over. Two layouts that hash to the same 64 bit signature would silently load, which is accepted to keep a save
+  compact.
 
 ## Related
 

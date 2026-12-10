@@ -46,6 +46,7 @@ namespace Cerulion.Resources.Definitions;
 public class DefinitionEntries
 {
     private static readonly Logger Log = LogManager.GetCurrentClassLogger();
+    private const string TexturesFolder = "textures";
 
     public readonly AnimatedDefinitions Animdefs = new();
     public readonly BoomAnimatedDefinition BoomAnimated = new();
@@ -778,15 +779,62 @@ public class DefinitionEntries
             if (archive is not Wad wadArchive)
                 continue;
 
-            var ns = ResourceNamespace.Textures;
             foreach (var textureEntry in wadArchive.TxEntries)
+                AddImageTextureDefinition(archiveCollection, processed, textureEntry);
+        }
+
+        // A pk3 or a directory archive defines a texture for every image in a textures folder, named
+        // after the file. A wad gets the same behavior for the lumps between TX_START and TX_END above.
+        foreach (var archive in archiveCollection.Archives)
+        {
+            if (archive is Wad)
+                continue;
+
+            foreach (var entry in archive.Entries)
             {
-                var name = textureEntry.Path.Name;
-                var component = new TextureDefinitionComponent(name, Vec2I.Zero);
-                var def = new TextureDefinition(name, (0, 0), ns, [component], isAutoImageTexture: true);
-                ProcessTextureDefinition(archiveCollection, processed, def);
+                if (!IsTexturesFolderImage(entry))
+                    continue;
+
+                AddImageTextureDefinition(archiveCollection, processed, entry);
             }
         }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="entry"/> is an image a pk3 or directory archive defines a texture for.
+    /// Only the first folder counts, exactly like the namespace mapping in <c>Archive</c>: a patches or
+    /// hires folder shares the textures namespace so a declared texture can reference its images, but the
+    /// entry itself is not a texture.
+    /// </summary>
+    private static bool IsTexturesFolderImage(Entry entry)
+    {
+        if (entry.Namespace != ResourceNamespace.Textures || entry.Path.Name.Length == 0)
+            return false;
+
+        // A directory archive keeps the absolute path, so the folder has to be taken from the path
+        // relative to the archive root. A pk3's path is already archive relative.
+        var path = entry.Path.FullPath.AsSpan();
+        var root = entry.Parent.Path.FullPath;
+        if (root.Length > 0 && path.StartsWith(root.AsSpan(), StringComparison.Ordinal))
+            path = path[root.Length..];
+
+        int end = path.IndexOfAny('/', '\\');
+        var folder = end < 0 ? path : path[..end];
+        return folder.Equals(TexturesFolder, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void AddImageTextureDefinition(ArchiveCollection archiveCollection, HashSet<string> processed, Entry entry)
+    {
+        var name = entry.Path.Name;
+        // A texture a TEXTURES or TEXTURE1 lump declares is composed, sized, scaled and flagged by the mod,
+        // so it wins over an image file of the same name. Without this the image would replace the declared
+        // definition, because the tracker overwrites and the lump was parsed before this pass.
+        if (archiveCollection.Definitions.Textures.Contains(name, ResourceNamespace.Textures))
+            return;
+
+        var component = new TextureDefinitionComponent(name, Vec2I.Zero);
+        var def = new TextureDefinition(name, (0, 0), ResourceNamespace.Textures, [component], isAutoImageTexture: true);
+        ProcessTextureDefinition(archiveCollection, processed, def);
     }
 
     private void ProcessTextureDefinition(ArchiveCollection archiveCollection, HashSet<string> processed, TextureDefinition def)

@@ -272,21 +272,14 @@ public abstract class GLTextureManager<GLTextureType> : IRendererTextureManager,
             textures[i] = texture;
         }
 
-        Image? fitImage = null;
+        // One scratch buffer per image type: this array can hold both indexed sprites
+        // from patches and true color sprites from pngs.
+        ArrayImageFitter fitter = new(dimension);
 
         var arraySubTextures = GenerateTextureArray(imageIndex =>
         {
             var image = images[imageIndex];
-            if (image.Dimension.Width == dimension.Width && image.Dimension.Height == dimension.Height)
-                return new(image, image.Dimension);
-
-            fitImage ??= new Image(dimension, images[0].ImageType);
-            fitImage.ClearPixels();
-            fitImage.CopyPixelsFrom(image);
-            fitImage.Offset = image.Offset;
-            fitImage.BlankRowsFromBottom = image.BlankRowsFromBottom;
-            fitImage.BlankRowsFromTop = image.BlankRowsFromTop;
-            return new(fitImage, image.Dimension);
+            return new(fitter.Fit(image), image.Dimension);
         }, images.Length, dimension, ResourceNamespace.Textures, textureFlags, textureContext, out var arrayTexture);
 
         for (int i = 0; i < images.Length; i++)

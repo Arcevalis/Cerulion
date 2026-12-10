@@ -64,6 +64,15 @@ public sealed class ZSharpBoundClass
     /// <summary>The class whose generated type this class uses, or null for none.</summary>
     public ZSharpBoundClass? BehaviorOwner;
 
+    /// <summary>
+    /// The signature of the save layout this class's generated code publishes, or 0 when
+    /// it saves no field at all. It is hashed from the saved field names and declared
+    /// types of this class and its generated bases, so a save can tell whether the class
+    /// that wrote it still has the same fields; see
+    /// <see cref="ZSharpSaveLayout.SignatureOf"/>.
+    /// </summary>
+    public ulong SaveLayoutSignature;
+
     public ZSharpBoundClass(string name, ZSharpClassInfo info)
     {
         Name = name;

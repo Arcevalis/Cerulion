@@ -81,6 +81,7 @@ public sealed partial class ZSharpSemanticBinder
         List<ZSharpBoundClass> bound = BindMembers(declarations);
         RejectUncompilableReferences();
         AssignBehaviorSlots(bound);
+        AssignSaveLayout(bound);
         AssignCodegenNames(bound);
 
         return new ZSharpBoundTree(bound, sources);
@@ -880,6 +881,20 @@ public sealed partial class ZSharpSemanticBinder
             {
                 boundClass.BehaviorOwner = FindAncestorWithBehavior(boundClass.Info.BaseClass);
             }
+        }
+    }
+
+    /// <summary>
+    /// Records the save layout signature each generated class publishes. A class that
+    /// has no generated type of its own has no layout either: it keeps its base's,
+    /// because its instances are base instances.
+    /// </summary>
+    private static void AssignSaveLayout(List<ZSharpBoundClass> bound)
+    {
+        foreach (var boundClass in bound)
+        {
+            if (boundClass.HasOwnBehavior)
+                boundClass.SaveLayoutSignature = ZSharpSaveLayout.SignatureOf(boundClass);
         }
     }
 
