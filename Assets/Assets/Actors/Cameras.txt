@@ -1,0 +1,50 @@
+// Camera path actors. The editor numbers are the reference's DoomEdNums table: a map
+// draws a path with InterpolationPoints and a MovingCamera flies it. An
+// InterpolationPoint reads its arguments as args[0] pitch (a signed byte), args[1] the
+// octics to reach it from the previous node, args[2] the octics to hold there, and
+// args[3] + 256 * args[4] the tid of the next node. A camera actor reads args[0] +
+// 256 * args[1] as the tid of the first node and args[2] as the path's flags.
+
+actor InterpolationPoint 9070
+{
+    +NOBLOCKMAP
+    +NOGRAVITY
+    +DONTSPLASH
+    +NOTONAUTOMAP
+    +INVISIBLE
+
+    RenderStyle None
+
+    States
+    {
+    Spawn:
+        TNT1 A -1
+        Stop
+    }
+}
+
+// Base for an actor that travels a camera path. Never placed by a map; the engine gives
+// MovingCamera its behaviour.
+actor PathFollower 9071
+{
+    +NOBLOCKMAP
+    +NOSECTOR
+    +NOGRAVITY
+    +DONTSPLASH
+    +NOTONAUTOMAP
+    +INVISIBLE
+
+    RenderStyle None
+    CameraHeight 0
+
+    States
+    {
+    Spawn:
+        TNT1 A -1
+        Stop
+    }
+}
+
+actor MovingCamera : PathFollower 9072
+{
+}

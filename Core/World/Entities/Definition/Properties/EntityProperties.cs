@@ -31,6 +31,13 @@ public class EntityProperties
     public double Gravity = 1.0;
     public int Health = 1000;
     public double Height = 16.0;
+
+    /// <summary>
+    /// How far above the actor's origin a camera looking through it sits. Null keeps
+    /// the reference's default, half the actor's height.
+    /// </summary>
+    public double? CameraHeight;
+
     public string HitObituary = string.Empty;
     public InventoryProperty Inventory = new();
     public double Mass = 100.0;

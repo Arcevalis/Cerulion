@@ -235,7 +235,9 @@ public class LegacyAutomapRenderer : IDisposable
 
     private void PopulateData(IWorld world, RenderInfo renderInfo, out Box2F box2F)
     {
-        Player? player = renderInfo.ViewerEntity.PlayerObj;
+        // The pan centre follows the view camera, but the markers and the arrow are
+        // the local player's, so a script camera must not blank them.
+        Player? player = renderInfo.ViewerEntity.PlayerObj ?? world.Player;
         m_mapMarkers.Clear();
         m_pipeline.Vbo.Clear();
         PopulateColoredLines(world, player);

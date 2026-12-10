@@ -231,8 +231,10 @@ public class SinglePlayerWorld : WorldBase
 
     public override ListenerParams GetListener()
     {
-        var player = GetCameraPlayer();
-        return new ListenerParams(player, player.PitchRadians);
+        // The reference's listener is the actor the view comes from, so a script
+        // camera carries the sound field with it.
+        Entity listener = GetCameraPlayer().ViewEntity;
+        return new ListenerParams(listener, listener.PitchRadians);
     }
 
     public override void Tick()

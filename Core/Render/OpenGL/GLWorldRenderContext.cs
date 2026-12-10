@@ -41,7 +41,7 @@ public class GLWorldRenderContext : IWorldRenderContext
         // Note: We never draw the automap for this, that should be handled
         // elsewhere.
         m_commands.DrawWorld(world, m_oldCamera, world.Gametick, m_context.InterpolationFrac,
-            world.GetCameraPlayer(), m_context.DrawAutomap, m_context.AutomapOffset,
+            world.GetCameraPlayer().ViewEntity, m_context.DrawAutomap, m_context.AutomapOffset,
             m_context.AutomapScale);
     }
 
@@ -53,7 +53,7 @@ public class GLWorldRenderContext : IWorldRenderContext
         m_oldCamera.Set(camera.PositionInterpolated, camera.Position, camera.YawRadians, camera.PitchRadians);
 
         m_commands.DrawAutomap(world, m_oldCamera, world.Gametick, m_context.InterpolationFrac,
-            world.GetCameraPlayer(), m_context.DrawAutomap, m_context.AutomapOffset,
+            world.GetCameraPlayer().ViewEntity, m_context.DrawAutomap, m_context.AutomapOffset,
             m_context.AutomapScale);
     }
 

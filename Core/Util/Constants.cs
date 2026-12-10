@@ -85,6 +85,8 @@ public static class Constants
     public const string AmbientSound = "AmbientSound";
     public const string TeleportDest = "TeleportDest";
     public const string MapSpot = "MapSpot";
+    public const string InterpolationPoint = "InterpolationPoint";
+    public const string MovingCamera = "MovingCamera";
 
     public const string DefaultSkyTextureName = "SKY1";
 

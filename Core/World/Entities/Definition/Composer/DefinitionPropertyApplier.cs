@@ -28,6 +28,9 @@ public static class DefinitionPropertyApplier
         if (properties.Height != null)
             definition.Properties.Height = properties.Height.Value;
 
+        if (properties.CameraHeight != null)
+            definition.Properties.CameraHeight = properties.CameraHeight.Value;
+
         if (properties.Inventory.Amount != null)
             definition.Properties.Inventory.Amount = properties.Inventory.Amount.Value;
 

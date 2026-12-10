@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2392 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2411 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,7 +54,7 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2392 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2411 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
 | ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom,zsmove,zstrace}.zip`. |
@@ -334,6 +334,20 @@ public class MyTests
   A sized message is drawn inside a virtual dimension pushed with the **window's** aspect ratio, not the HUD size's: the
   reference scales x and y independently, while the HUD size's own ratio would letterbox it (a 640x400 HUD would be
   1728 pixels wide on a 1920 pixel window) and anchor it at the left edge.
+- **A script can move the view to another actor.** `Player.CameraActor` is the reference's `player_t::camera`. While it is
+  set, `Player.ViewEntity` is the renderer's viewer entity, `Player.GetCamera` builds the view from that actor's origin
+  plus `GetCameraHeight()` (`Properties.CameraHeight`, or half its height) and its own angle and pitch, and the weapon
+  psprite and the crosshair are suppressed, because the reference asks `camera->player` for both. Input, autoaim,
+  messages, the status bar and the automap's player arrow stay on the player; the sound listener follows the view. A
+  camera that is a player's own body is that player's view, not an actor view. `ChangeCamera` sets it, and its `revert`
+  argument arms the reference's `CF_REVERTPLEASE`, which hands the view back on the first tic the player actually moves;
+  a later call with `revert` of zero leaves it armed. The camera entity id is saved in `PlayerModel.Camera` and rebound
+  in `EntityManager.FinalizeFromWorldLoad`, because the camera may be created after the player in the same save; a
+  destroyed camera clears it. Path followers (the `InterpolationPoint` nodes of editor number 9070 and a `MovingCamera`
+  of 9072) move themselves in `Tick` and
+  re-derive `Sector`/`SectorId`/`SubsectorId` from the position, because the renderer reads the view's sector and island
+  and the actor is outside the blockmap; their path progress is deliberately not saved, the same gap as the ACS HUD, and
+  their pitches are converted from the reference's positive-down convention to the engine's positive-up one.
 - **A font name may be a picture.** `ArchiveCollection.GetFont` falls back to a single picture font (`SinglePictureFont`, one
   glyph `A` covering the whole image) when a name is neither a FONTDEFS nor a TTF font but is an image, which is the
   `SetFont("E1M1LS")` + `HudMessage(s:"A")` idiom. A FONTDEFS is either a `FONTS` or a `FONTDEFS` entry (the reference's lump

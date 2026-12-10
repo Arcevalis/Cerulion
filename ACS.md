@@ -75,6 +75,7 @@ Implements functionality from the [ACS Cross-Port Support Proposal](https://gist
 | 327              | ChangeLevel          | ✘ |
 | 342              | ThingCountSector     | ✔ |
 | 343              | ThingCountNameSector | ✔ |
+| 344              | CheckPlayerCamera    | ✘ | The tid of the actor a player's view is drawn from, or -1 when there is none, the player is not in the game, or the view is another player's body. |
 
 ## Functions
 
@@ -118,6 +119,28 @@ An ACS function that the reference implements as a line special (`Thing_ChangeTI
 - `SetPlayerProperty` supports `PROP_FROZEN`, `PROP_TOTALLYFROZEN` and `PROP_GODMODE`. A totally frozen player keeps
   only `+use`, as the reference's `CheckFrozen` does; a frozen one keeps looking and firing but cannot move. The other
   properties (fly, noclip, the powerups) are accepted but do nothing: a script gives a powerup with `GiveInventory`.
-- `ChangeCamera` is not implemented, so a scripted cutscene stays in the player's view.
+- `ChangeCamera(tid, who, revert)` draws the view through the actor with that tid, or hands it back to the player
+  when the tid is zero or names nothing (the reference resolves an unknown tid to no camera, which reverts). A `who`
+  of zero applies to the activating player; anything else applies to every player in the game, and a script whose
+  activator is not a player always takes that every-player branch. `revert` arms the reference's
+  `CF_REVERTPLEASE`: the view goes back to the player on the first tic they actually move. A later `ChangeCamera`
+  with `revert` of zero leaves an armed hand-back alone, as the reference's `if (arg2)` does, and only handing the
+  view back clears it.
+- A view camera is an ordinary actor. The view is its origin plus its `CameraHeight` (half its height when the
+  definition set none), its own angle and pitch, and none of the player's bob, quake, wall clipping or mouse-look
+  offsets; the renderer draws the world from it, hides the weapon and the crosshair, and moves the sound listener to
+  it. Input, autoaim, the status bar and messages stay on the player. The camera's entity id and the revert flag are
+  saved with the player; the *pitch* and the path progress are not, so a save taken mid-cutscene comes back with the
+  same position and yaw, level and still.
+- A `MovingCamera` (editor number 9072) is a path follower over `InterpolationPoint` nodes (9070). The camera's
+  `args[0] + 256 * args[1]` names the first node, `args[2]` selects a linear path (bit 0) and whether the yaw and
+  pitch come from the node angles (bits 1 and 2) or from the direction of travel (bit 3), and `args[3]` names an
+  actor to aim at. Each node reads `args[0]` as its pitch (degrees, positive down, clamped to ±89), `args[1]` as the
+  octics to reach it (35 tics per 8), `args[2]` as the octics to hold, and `args[3] + 256 * args[4]` as the next
+  node's tid. `Thing_Activate` starts the path; it runs once, node by node, and stops at the end. A spline needs four
+  nodes and draws one segment per node past the third (n nodes, n−3 segments); it starts on the second and stops on
+  the last node it can draw towards. A linear path needs two nodes and draws n−1 segments. Path progress is not
+  saved, so a save taken mid-cutscene resumes the script with the camera still the view source but no longer moving.
+  Node and script pitches are converted to the engine's positive-up `Entity.PitchRadians` when they are read.
 - A special this engine does not implement is a no-op; the VM does not look at the result, so it neither fails nor
   stops the script. `-loglevel debug` logs every script line special and whether the engine accepted it.

@@ -7,6 +7,7 @@ using Cerulion.Models;
 using Cerulion.Util;
 using Cerulion.Util.Container;
 using Cerulion.World.Entities.Definition;
+using Cerulion.World.Entities.Cameras;
 using Cerulion.World.Entities.Definition.Composer;
 using Cerulion.World.Entities.Inventories;
 using Cerulion.World.Entities.Players;
@@ -101,10 +102,13 @@ public class EntityManager : IDisposable
         var sector = World.ToSubsector(position.X, position.Y).Sector;
 
         position.Z = GetPositionZ(sector, in position, zHeight);
-        var entity = 
-            definition.Type == EntityType.AmbientSound ? 
-            CreateAmbientSound(World.DataCache.EntityId++, tid, definition, position, angle, sector, World, editorId, args) :
-            World.DataCache.GetEntity(tid, definition, position, angle, sector, World, args);
+        var entity = definition.Type switch
+        {
+            EntityType.AmbientSound => CreateAmbientSound(World.DataCache.EntityId++, tid, definition, position, angle, sector, World, editorId, args),
+            EntityType.InterpolationPoint => CreateInterpolationPoint(World.DataCache.EntityId++, tid, definition, position, angle, sector, World, args),
+            EntityType.MovingCamera => CreatePathFollower<MovingCamera>(World.DataCache.EntityId++, tid, definition, position, angle, sector, World, args),
+            _ => World.DataCache.GetEntity(tid, definition, position, angle, sector, World, args)
+        };
 
         // Both are set before the entity links itself and before script code
         // runs, so an effect never enters the blockmap and its PostBeginPlay can
@@ -147,6 +151,26 @@ public class EntityManager : IDisposable
         return entity;
     }
 
+    /// <summary>
+    /// A camera path node or follower is not a pooled <see cref="Entity"/>, because it
+    /// carries path state that a reused entity would keep.
+    /// </summary>
+    private static InterpolationPoint CreateInterpolationPoint(int id, int thingId, EntityDefinition definition, in Vec3D position,
+        double angle, Sector sector, IWorld world, in SpecialArgs args)
+    {
+        var entity = new InterpolationPoint();
+        entity.Set(-1, id, thingId, definition, position, angle, sector, world, args);
+        return entity;
+    }
+
+    private static T CreatePathFollower<T>(int id, int thingId, EntityDefinition definition, in Vec3D position,
+        double angle, Sector sector, IWorld world, in SpecialArgs args) where T : PathFollower, new()
+    {
+        var entity = new T();
+        entity.Set(-1, id, thingId, definition, position, angle, sector, world, args);
+        return entity;
+    }
+
     private static void RemoveEntityFromThingLookup(Entity entity)
     {
         entity.ThingIdNode?.Unlink();
@@ -179,6 +203,14 @@ public class EntityManager : IDisposable
 
         if (entity.PlayerObj != null)
             Players.Remove(entity.PlayerObj);
+
+        // A script camera that vanishes must not stay the view source: the view falls
+        // back to the player, and the saved camera id and revert flag go with it.
+        for (int i = 0; i < Players.Count; i++)
+        {
+            if (ReferenceEquals(Players[i].CameraActor, entity))
+                Players[i].ClearCamera();
+        }
 
         EntityLookup.Set(entity.Id, null);
 
@@ -427,6 +459,16 @@ public class EntityManager : IDisposable
                 entity.Set(-1, entityModel, definition, World);
 
             }
+            else if (definition.Type == EntityType.InterpolationPoint)
+            {
+                entity = CreateInterpolationPoint(entityModel.Id, entityModel.ThingId, definition, default, 0, Sector.Default, World, entityModel.Args);
+                entity.Set(-1, entityModel, definition, World);
+            }
+            else if (definition.Type == EntityType.MovingCamera)
+            {
+                entity = CreatePathFollower<MovingCamera>(entityModel.Id, entityModel.ThingId, definition, default, 0, Sector.Default, World, entityModel.Args);
+                entity.Set(-1, entityModel, definition, World);
+            }
             else
             {
                 int index = World.DataCache.EntityLength++;
@@ -563,6 +605,11 @@ public class EntityManager : IDisposable
         // missing.
         foreach (Player player in Players)
             player.EnsureWeaponScriptEntities();
+
+        // The view camera is an ordinary entity, so it can appear after the player
+        // in the same save. Rebinding it last means every entity is linked.
+        foreach (Player player in Players)
+            player.ResolveSavedCamera(result.Entities);
 
         // The linked list is backwards so the starts have to be reversed
         SpawnLocations.ReversePlayerStarts();

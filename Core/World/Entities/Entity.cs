@@ -66,6 +66,24 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public int SubsectorId;
     public FrameState FrameState;
     public double AngleRadians;
+
+    /// <summary>
+    /// The actor's view pitch in radians, positive up. Only a view camera and a
+    /// player read it; every other actor leaves it at zero.
+    /// </summary>
+    public double PitchRadians;
+
+    /// <summary>
+    /// The angles at the start of this tic, captured before it runs. A camera actor
+    /// interpolates the rendered view from these, the way
+    /// <see cref="PrevPosition"/> does for its position. A player is the exception: it
+    /// turns in <c>HandleTickCommand</c> before its tick and keeps its own
+    /// <c>PrevAngle</c>.
+    /// </summary>
+    public double PrevAngleRadians;
+
+    public double PrevPitchRadians;
+
     public Vec3D Position;
     public Vec3D Velocity;
     public IAudioSource? AudioSource;
@@ -99,6 +117,14 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public Vec3D CenterPoint => new(Position.X, Position.Y, Position.Z + (Height / 2));
     public Vec3D ProjectileAttackPos => new(Position.X, Position.Y, Position.Z + 32);
     public Vec3D HitscanAttackPos => new(Position.X, Position.Y, Position.Z + (Height / 2) + 8);
+
+    /// <summary>
+    /// How far above the actor's origin a camera looking through it sits, matching
+    /// the reference's <c>AActor::GetCameraHeight</c>: the actor's
+    /// <c>CameraHeight</c> property when the definition set one, otherwise half its
+    /// height.
+    /// </summary>
+    public double GetCameraHeight() => Properties.CameraHeight ?? Height / 2;
     public Vec3D CalcLastVelocity() => Position - PrevPosition;
     public int FrozenTics;
     public int SectorId;
@@ -249,6 +275,9 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         ReactionTime = Properties.ReactionTime;
 
         AngleRadians = angleRadians;
+        PitchRadians = 0;
+        PrevAngleRadians = angleRadians;
+        PrevPitchRadians = 0;
         Height = definition.Properties.Height;
         Radius = definition.Properties.Radius;
         Position = position;
@@ -299,6 +328,9 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         Health = entityModel.Health;
 
         AngleRadians = entityModel.AngleRadians;
+        PitchRadians = 0;
+        PrevAngleRadians = entityModel.AngleRadians;
+        PrevPitchRadians = 0;
 
         Position = entityModel.Box.GetCenter();
         Height = entityModel.Box.Height;
@@ -524,6 +556,8 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
     public virtual void ResetInterpolation()
     {
         PrevPosition = Position;
+        PrevAngleRadians = AngleRadians;
+        PrevPitchRadians = PitchRadians;
     }
 
     /// <summary>
@@ -734,8 +768,24 @@ public partial class Entity : IDisposable, ITickable, ISoundSource, IFloorCeilin
         BlockRange.StartX = Constants.ClearBlock;
     }
 
+    /// <summary>
+    /// A script's <c>Thing_Activate</c> reaches the actor through here. The default
+    /// is the dormant monster wake the engine has always done; a camera path
+    /// follower overrides it to start moving.
+    /// </summary>
+    public virtual void Activate(Entity activator) => Flags.ClearDormant();
+
+    /// <summary>
+    /// A script's <c>Thing_Deactivate</c> reaches the actor through here, the
+    /// counterpart of <see cref="Activate"/>.
+    /// </summary>
+    public virtual void Deactivate(Entity activator) => Flags.SetDormant();
+
     public virtual void Tick()
     {
+        PrevAngleRadians = AngleRadians;
+        PrevPitchRadians = PitchRadians;
+
         Flags.ClearTeleported();
 
         if (Flags.Dormant())

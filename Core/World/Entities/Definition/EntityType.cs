@@ -1,4 +1,4 @@
-﻿namespace Cerulion.World.Entities.Definition;
+namespace Cerulion.World.Entities.Definition;
 
 public enum EntityType
 {
@@ -8,5 +8,11 @@ public enum EntityType
     AmbientSound,
     MusicChanger,
     MapSpot,
-    TeleporDest
+    TeleporDest,
+
+    /// <summary>A node of a camera path.</summary>
+    InterpolationPoint,
+
+    /// <summary>An actor that flies a camera path and can be looked through.</summary>
+    MovingCamera
 }

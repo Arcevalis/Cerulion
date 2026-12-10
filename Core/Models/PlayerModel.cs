@@ -17,6 +17,21 @@ public class PlayerModel : EntityModel
 
     public int Number;
     public double PitchRadians;
+
+    /// <summary>
+    /// The entity id of the actor the view was drawn from, or null for the player's
+    /// own body. This is the reference's <c>player_t::camera</c>. It cannot be
+    /// resolved while the player is restored, because the camera may be created
+    /// after the player in the same save, so
+    /// <c>Player.ResolveSavedCamera</c> rebinds it once every entity is linked.
+    /// </summary>
+    public int? Camera;
+
+    /// <summary>
+    /// The reference's <c>CF_REVERTPLEASE</c>, saved alongside the camera.
+    /// </summary>
+    public bool? RevertCamera;
+
     public int DamageCount;
     public int BonusCount;
     public int ExtraLight;

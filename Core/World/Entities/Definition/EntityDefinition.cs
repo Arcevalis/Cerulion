@@ -20,7 +20,9 @@ public class EntityDefinition
         { Constants.AmbientSound, EntityType.AmbientSound },
         { Constants.MusicChanger, EntityType.MusicChanger },
         { Constants.MapSpot, EntityType.MapSpot },
-        { Constants.TeleportDest, EntityType.TeleporDest }
+        { Constants.TeleportDest, EntityType.TeleporDest },
+        { Constants.InterpolationPoint, EntityType.InterpolationPoint },
+        { Constants.MovingCamera, EntityType.MovingCamera }
     };
 
     public static readonly EntityDefinition Default = new(-1, "DEFAULT-NULL", null, []);

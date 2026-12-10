@@ -9,6 +9,7 @@ using Cerulion.Util.Extensions;
 using Cerulion.World;
 using Cerulion.World.Acs;
 using Cerulion.World.Entities;
+using Cerulion.World.Entities.Players;
 using Cerulion.World.Geometry.Lines;
 using Cerulion.World.Geometry.Sectors;
 using Cerulion.World.Geometry.Sides;
@@ -239,7 +240,7 @@ public class WorldExecutor : Executor
         //AddCodeDataACS0V(341, "",        1, CF_SetMugState);
         AddCodeDataACS0I(342, "",        3, CF_ThingCountSector);
         AddCodeDataACS0I(343, "",        3, CF_ThingCountNameSector);
-        //AddCodeDataACS0I(344, "",        1, CF_GetPlayerCam);
+        AddCodeDataACS0I(344, "",        1, CF_CheckPlayerCamera);
         //AddCodeDataACS0I(345, "",        7, CF_MorphThing);
         //AddCodeDataACS0I(346, "",        2, CF_UnmorphThing);
         //AddCodeDataACS0I(347, "",        2, CF_GetPlayerInput);
@@ -628,6 +629,32 @@ public class WorldExecutor : Executor
         }
 
         return activator.ThingId;
+    }
+
+    /// <summary>
+    /// <c>CheckPlayerCamera(player)</c>: the tid of the actor that player's view is
+    /// drawn from, or -1 when the player is not in the game, has no camera, or the
+    /// view is another player's body. The reference keeps those three cases together
+    /// so a caller can only ever see a script camera.
+    /// </summary>
+    public int CF_CheckPlayerCamera(ThreadHandle thread, ReadOnlySpan<uint> args)
+    {
+        // The argument arrives as a uint, so a script's -1 must not reach the player
+        // table: the reference's `playernum >= MAXPLAYERS` test rejects it, and
+        // GetRealPlayer would index it.
+        int playerNumber = (int)args.Get(0);
+        if (playerNumber < 0)
+            return -1;
+
+        Player? player = m_world.EntityManager.GetRealPlayer(playerNumber);
+        if (player == null)
+            return -1;
+
+        Entity? camera = player.CameraActor;
+        if (camera == null || camera.IsDisposed || camera.PlayerObj != null)
+            return -1;
+
+        return camera.ThingId;
     }
 
     public void CF_ChangeFloor(ThreadHandle thread, ReadOnlySpan<uint> args)

@@ -256,30 +256,79 @@ public static class ActionSpecials
     {
         if (args.Arg0 == 0)
         {
-            activator.Flags.ClearDormant();
+            activator.Activate(activator);
             return true;
         }
 
+        bool found = false;
         var targets = GetActivatorOrEntities(activator, world, args.Arg0);
-        for (var target = targets.Current(); target != null; target = targets.Advance())
-            target.Flags.ClearDormant();
+        for (var target = targets.Current(); target != null;)
+        {
+            // Fetch the next target before activating this one: an override may remove
+            // its actor from the tid list, which is why the reference does the same.
+            Entity? next = targets.Advance();
+            target.Activate(activator);
+            found = true;
+            target = next;
+        }
 
-        return true;
+        return found;
     }
 
     public static bool ThingDeactivate(Entity activator, IWorld world, in SpecialArgs args)
     {
         if (args.Arg0 == 0)
         {
-            activator.Flags.SetDormant();
+            activator.Deactivate(activator);
             return true;
         }
 
+        bool found = false;
         var targets = GetActivatorOrEntities(activator, world, args.Arg0);
-        for (var target = targets.Current(); target != null; target = targets.Advance())
-            target.Flags.SetDormant();
+        for (var target = targets.Current(); target != null;)
+        {
+            Entity? next = targets.Advance();
+            target.Deactivate(activator);
+            found = true;
+            target = next;
+        }
+
+        return found;
+    }
+
+    /// <summary>
+    /// ChangeCamera (tid, who, revert?): draws the view through another actor, or
+    /// puts it back in the player's own body. A tid of zero, and a tid that names
+    /// nothing, both revert — the reference's <c>LS_ChangeCamera</c> treats an
+    /// unresolved camera as "no camera" rather than leaving the view where it was.
+    /// </summary>
+    public static bool ChangeCamera(Entity activator, IWorld world, in SpecialArgs args)
+    {
+        Entity? camera = args.Arg0 == 0 ? null : world.FindByTid(args.Arg0).Head?.Value;
+        bool revert = args.Arg2 != 0;
+
+        // who is not a player number: zero means the activator, anything else is
+        // every player in the game. A script with no player activator (ACS_Execute)
+        // always takes the every-player branch, as the reference does.
+        if (activator.PlayerObj == null || args.Arg1 != 0)
+        {
+            foreach (Player player in world.EntityManager.Players)
+                ApplyCamera(player, camera, revert);
+        }
+        else
+        {
+            ApplyCamera(activator.PlayerObj, camera, revert);
+        }
 
         return true;
+    }
+
+    private static void ApplyCamera(Player player, Entity? camera, bool revert)
+    {
+        if (camera == null)
+            player.ClearCamera();
+        else
+            player.SetCamera(camera, revert);
     }
 
     public static bool SetPlayerProperty(Entity activator, IWorld world, in SpecialArgs args)

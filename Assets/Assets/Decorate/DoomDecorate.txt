@@ -4,6 +4,7 @@
 #include "Actors/Items.txt"
 #include "Actors/Gibs.txt"
 #include "Actors/Markers.txt"
+#include "Actors/Cameras.txt"
 #include "Actors/Player.txt"
 #include "Actors/Teleport.txt"
 #include "Actors/Doom/Corpses.txt"

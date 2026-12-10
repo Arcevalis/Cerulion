@@ -513,7 +513,7 @@ public partial class WorldLayer
             oldCamera.PitchRadians * 180.0 / Math.PI,
             0,
             m_lastTickInfo.Fraction,
-            ZEntityRef.From(camera));
+            ZEntityRef.From(camera.ViewEntity));
     }
 
     private void SetHudPadding(IHudRenderContext hud)
@@ -804,6 +804,12 @@ public partial class WorldLayer
         if (!WorldStatic.World.DrawHud)
             return;
 
+        // A script camera is not the player's eyes, so the reference draws no weapon,
+        // flash or targeter while the view is elsewhere (hw_weapon.cpp requires the
+        // view camera to have a player).
+        if (Player.ViewEntity.PlayerObj == null)
+            return;
+
         // A mod can layer a sprite on a player that has no weapon at all, so only the
         // completely empty table is nothing to draw.
         if (Player.AnimationWeapon == null && Player.PSprites.Count == 0)
@@ -1057,7 +1063,9 @@ public partial class WorldLayer
     
     private void DrawCrosshair(IHudRenderContext hud)
     {
-        if (Player.IsChaseCamera())
+        // A chase camera has no crosshair, and neither does a view drawn from a camera
+        // that has no player: the reference's crosshair asks `CPlayer.camera.player`.
+        if (Player.IsChaseCamera() || Player.ViewEntity.PlayerObj == null)
             return;
 
         // A bar that draws its own crosshair owns it, the same way overriding Draw

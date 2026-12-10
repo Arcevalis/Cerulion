@@ -1531,6 +1531,9 @@ public sealed class SpecialManager : ITickable, IDisposable
             case ZDoomLineSpecialType.SetPlayerProperty:
                 return ActionSpecials.SetPlayerProperty(args.Entity, m_world, line.Args);
 
+            case ZDoomLineSpecialType.ChangeCamera:
+                return ActionSpecials.ChangeCamera(args.Entity, m_world, line.Args);
+
             case ZDoomLineSpecialType.ThingHate:
                 return ActionSpecials.ThingHate(args.Entity, world, line.Args);
 

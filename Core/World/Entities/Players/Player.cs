@@ -65,7 +65,6 @@ public class Player : Entity
     public double ViewPitchRadians;
 
     public int PlayerNumber;
-    public double PitchRadians;
     public double PrevAngle;
     public int DamageCount;
     public int BonusCount;
@@ -98,6 +97,34 @@ public class Player : Entity
     private int m_lastQuakeTick;
 
     private readonly OldCamera m_camera = new(Vec3F.Zero, Vec3F.Zero, 0, 0);
+
+    /// <summary>
+    /// The actor the rendered view comes from, or null for the player's own body.
+    /// This is the reference's <c>player_t::camera</c>: a script sets it with
+    /// <c>ChangeCamera</c> and the view follows that actor, while input, the HUD,
+    /// messages and the status bar stay on this player.
+    /// </summary>
+    public Entity? CameraActor { get; private set; }
+
+    /// <summary>
+    /// The reference's <c>CF_REVERTPLEASE</c>: the first tic the player actually
+    /// moves puts the view back in their own head.
+    /// </summary>
+    public bool RevertCamera;
+
+    /// <summary>
+    /// The entity the view is drawn from: the script camera when one is set and
+    /// still alive, otherwise this player.
+    /// </summary>
+    public Entity ViewEntity => ActiveCameraActor ?? this;
+
+    private Entity? ActiveCameraActor => CameraActor is { IsDisposed: false } actor ? actor : null;
+
+    /// <summary>
+    /// The saved camera entity id, held until every restored entity is linked. Zero
+    /// when there is nothing to resolve.
+    /// </summary>
+    private int m_pendingCameraId;
 
     public IAudioSource?[] SoundChannels = new IAudioSource[Constants.MaxSoundChannels];
 
@@ -296,6 +323,8 @@ public class Player : Entity
         PlayerNumber = playerModel.Number;
         AngleRadians = playerModel.AngleRadians;
         PitchRadians = playerModel.PitchRadians;
+        m_pendingCameraId = playerModel.Camera ?? 0;
+        RevertCamera = playerModel.RevertCamera ?? false;
         DamageCount = playerModel.DamageCount;
         BonusCount = playerModel.BonusCount;
         ExtraLight = playerModel.ExtraLight;
@@ -409,6 +438,8 @@ public class Player : Entity
     {
         playerModel.Number = PlayerNumber;
         playerModel.PitchRadians = PitchRadians;
+        playerModel.Camera = CameraActor?.Id;
+        playerModel.RevertCamera = RevertCamera;
         playerModel.DamageCount = DamageCount;
         playerModel.BonusCount = BonusCount;
         playerModel.ExtraLight = ExtraLight;
@@ -889,10 +920,68 @@ public class Player : Entity
         return cameraPos;
     }
 
-    public bool IsChaseCamera() => World.Config.Game.Chase.Value || (World.Config.Game.DeathCamera.Value && IsDead());
+    public bool IsChaseCamera() =>
+        ActiveCameraActor == null &&
+        (World.Config.Game.Chase.Value || (World.Config.Game.DeathCamera.Value && IsDead()));
+
+    /// <summary>
+    /// Points the view at another actor, or back at this player when
+    /// <paramref name="actor"/> is null. <paramref name="revert"/> arms the
+    /// reference's <c>CF_REVERTPLEASE</c>, which puts the view back the first time the
+    /// player moves; a false value leaves an already armed hand-back alone, which is
+    /// what the reference's <c>if (arg2)</c> does.
+    /// </summary>
+    public void SetCamera(Entity? actor, bool revert)
+    {
+        if (actor == null)
+        {
+            ClearCamera();
+            return;
+        }
+
+        CameraActor = actor;
+
+        if (revert)
+            RevertCamera = true;
+    }
+
+    /// <summary>
+    /// Puts the view back in the player's own body.
+    /// </summary>
+    public void ClearCamera()
+    {
+        CameraActor = null;
+        RevertCamera = false;
+    }
+
+    /// <summary>
+    /// Rebinds the saved view camera once every entity is linked. The camera can be
+    /// created after the player in the same save, so the id cannot be resolved while
+    /// the player itself is restored.
+    /// </summary>
+    public void ResolveSavedCamera(Dictionary<int, EntityModelPair> entities)
+    {
+        if (m_pendingCameraId != 0 && entities.TryGetValue(m_pendingCameraId, out var camera))
+            SetCamera(camera.Entity, RevertCamera);
+        else
+            ClearCamera();
+
+        m_pendingCameraId = 0;
+    }
 
     public OldCamera GetCamera(double t, CameraOptions options = CameraOptions.Default)
     {
+        if (ActiveCameraActor is { } viewActor && !ReferenceEquals(viewActor, this))
+        {
+            // A camera that is a player's body uses that player's own view, exactly as
+            // the reference's `camera->player` branch does; only a camera with no
+            // player takes the plain actor path below.
+            if (viewActor is Player viewPlayer)
+                return viewPlayer.GetCamera(t, options);
+
+            return GetActorCamera(viewActor, t);
+        }
+
         var originalPos = GetViewPosition();
         var currentPos = originalPos;
         var prevPos = GetPrevViewPosition();
@@ -949,19 +1038,7 @@ public class Player : Entity
         // interpolate in the wrong direction.
         if (m_interpolateAngle)
         {
-            double prev = MathHelper.GetPositiveAngle(PrevAngle);
-            double current = MathHelper.GetPositiveAngle(playerAngle);
-            double diff = Math.Abs(prev - current);
-
-            if (diff >= MathHelper.Pi)
-            {
-                if (prev > current)
-                    prev -= MathHelper.TwoPi;
-                else
-                    current -= MathHelper.TwoPi;
-            }
-
-            float yaw = (float)(prev + t * (current - prev));
+            float yaw = (float)InterpolateAngle(PrevAngle, playerAngle, t);
             float pitch = (float)(m_prevPitch + t * (playerPitch - m_prevPitch));
             m_camera.Set(position.Float, originalPos.Float, yaw, pitch);
         }
@@ -973,6 +1050,58 @@ public class Player : Entity
         }
 
         return m_camera;
+    }
+
+    /// <summary>
+    /// The view through another actor, which is what the reference's
+    /// <c>R_SetupFrame</c> does for a camera that has no player: the actor's origin
+    /// plus its camera height, its own angles, and none of the player-only terms
+    /// (bob, quake, wall clipping, mouse look offsets).
+    /// </summary>
+    private OldCamera GetActorCamera(Entity actor, double t)
+    {
+        double height = actor.GetCameraHeight();
+        var prevPos = new Vec3D(actor.PrevPosition.X, actor.PrevPosition.Y, actor.PrevPosition.Z + height);
+        var currentPos = new Vec3D(actor.Position.X, actor.Position.Y, actor.Position.Z + height);
+
+        // The camera actor has no player of its own, so the player's line clip must
+        // not leak in from the frame it last drew itself.
+        ViewLineClip = false;
+
+        var position = prevPos.Interpolate(currentPos, t);
+
+        // Keep the view between its own sector's floor and ceiling, the way
+        // R_SetupFrame clamps every camera and not only a player's.
+        Sector viewSector = World.ToSubsector(position.X, position.Y).Sector;
+        double floorZ = viewSector.ToFloorZ(position) + 4;
+        double ceilingZ = viewSector.ToCeilingZ(position) - 4;
+        currentPos.Z = Math.Min(Math.Max(currentPos.Z, floorZ), ceilingZ);
+        position.Z = Math.Min(Math.Max(position.Z, floorZ), ceilingZ);
+
+        float yaw = (float)InterpolateAngle(actor.PrevAngleRadians, actor.AngleRadians, t);
+        float pitch = (float)(actor.PrevPitchRadians + (t * (actor.PitchRadians - actor.PrevPitchRadians)));
+        m_camera.Set(position.Float, currentPos.Float, yaw, pitch);
+        return m_camera;
+    }
+
+    /// <summary>
+    /// Interpolates a yaw along the shortest arc, so a turn from 359 degrees to 2
+    /// degrees does not spin the view the long way round.
+    /// </summary>
+    private static double InterpolateAngle(double prevAngle, double currentAngle, double t)
+    {
+        double prev = MathHelper.GetPositiveAngle(prevAngle);
+        double current = MathHelper.GetPositiveAngle(currentAngle);
+
+        if (Math.Abs(prev - current) >= MathHelper.Pi)
+        {
+            if (prev > current)
+                prev -= MathHelper.TwoPi;
+            else
+                current -= MathHelper.TwoPi;
+        }
+
+        return prev + (t * (current - prev));
     }
 
     private Vec3D UpdateQuake(double t)
@@ -1290,6 +1419,12 @@ public class Player : Entity
             Velocity.Y += MathHelper.Clamp(movement.Y, -MaxMovement, MaxMovement);
             Velocity.Z += MathHelper.Clamp(movement.Z, -MaxMovement, MaxMovement);
         }
+
+        // CF_REVERTPLEASE: the first tic the player actually moves puts the view back
+        // in their own head, which is how a script hands control back without a
+        // second ChangeCamera.
+        if (RevertCamera && (TickCommand.ForwardMoveSpeed != 0 || TickCommand.SideMoveSpeed != 0))
+            ClearCamera();
 
         if (TickCommand.WeaponScroll != 0)
         {
