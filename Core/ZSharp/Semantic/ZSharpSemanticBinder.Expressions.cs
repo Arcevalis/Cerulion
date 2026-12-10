@@ -582,6 +582,13 @@ public sealed partial class ZSharpSemanticBinder
             ZSharpBoundExpression argument = BindExpression(arguments[i], scope, selfClass, inStatic);
 
             ZSharpParameterInfo parameter = method.Parameters[i];
+            if (RejectNullForValueStruct(parameter, argument, $"Argument {i + 1} of '{method.Name}'",
+                    arguments[i].Span))
+            {
+                bound.Add(argument);
+                continue;
+            }
+
             if (!argument.Type.IsError && !ZSharpConversions.CanImplicitlyConvert(argument.Type, parameter.Type))
             {
                 SemanticError(
@@ -939,6 +946,14 @@ public sealed partial class ZSharpSemanticBinder
 
         if (assignment.Operator == "=")
         {
+            // A struct value always exists, so it has no null state to be set to: assigning
+            // one would make the next field read fault instead of doing nothing.
+            if (value.Type.IsNull && target.Type.IsClass && target.Type.Class is { IsValueStruct: true } valueStruct)
+            {
+                SemanticError($"'{valueStruct.Name}' is a value, so it cannot be set to null", assignment.Span);
+                return ErrorExpression(assignment.Span);
+            }
+
             if (!ZSharpConversions.CanImplicitlyConvert(value.Type, target.Type))
             {
                 SemanticError(
@@ -1194,6 +1209,13 @@ public sealed partial class ZSharpSemanticBinder
             }
 
             ZSharpParameterInfo parameter = function.Parameters[i];
+            if (RejectNullForValueStruct(parameter, argument, $"Argument {i + 1} of '{name}'",
+                    call.Arguments[i].Span))
+            {
+                arguments.Add(argument);
+                continue;
+            }
+
             if (!ZSharpConversions.CanImplicitlyConvert(argument.Type, parameter.Type))
             {
                 SemanticError(

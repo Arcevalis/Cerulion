@@ -79,6 +79,7 @@ is available to ZScript as well.
 | `LevelLocals` | `ZLevelLocals` | The type of `Level`. Every member reads the live world, so `LevelLocals l = Level;` and `let l = Level;` are legal and a stale value can never describe a disposed map. |
 | `Sector`, `Line`, `Side` | `ZSector`, `ZLine`, `ZSide` | Handles to level geometry, not copies. A reference, so `if (sector)` and `sector == null` work. |
 | `SecPlane` | `ZSecPlane` | A sector's floor or ceiling plane, from `Sector.floorplane` / `ceilingplane`. |
+| `FLineTraceData` | `ZLineTraceData` | One trace's result, declared by a script and filled by `LineTrace`. The reference declares it as a struct; here it is a reference, so assigning one to another shares it instead of copying the fields, and a script field of the type is refused. |
 | `SectorTagIterator` | `ZSectorTagIterator` | The tag walk `Level.CreateSectorTagIterator(tag)` returns. |
 
 A `Color`, a `TextureID` and a `Font` are value types with no identity and no `null`: nothing a script can do
@@ -93,6 +94,23 @@ A class cast (`RadiusDebug(x)`, or the same thing written `x as RadiusDebug`) is
 object's class and yields the null handle when it does not match, so the reference's
 `let plr = MyPlayerPawn(e.Thing); if (plr)` idiom is safe. An upcast cannot fail and is compiled away; only a
 downcast, or a cast between classes that are not related, emits the check.
+
+#### `out` and `inout` parameters
+
+A function may declare `out` and `inout` parameters, and a call passes an object to one like any other
+argument. This engine implements them by sharing the object rather than by passing a reference to the caller's
+storage, so:
+
+- the parameter must be an object type — `Actor`, a wrapper class, or `FLineTraceData`. An `out int` or
+  `out double` is refused with `ZS0016` rather than accepted and silently losing the write;
+- the callee may read and write the object and the caller sees it, which is what `out FLineTraceData` needs. The
+  only `out` parameter this engine declares is `LineTrace`'s, and the object it fills is the engine's result, so
+  an `FLineTraceData`'s own members stay read only;
+- assigning the parameter itself (`data = other;`) rebinds only the callee's own local;
+- a null literal is only accepted for an `out` parameter, because a struct passed by value cannot be null. A
+  local, a return value and an ordinary argument of the type are refused with `ZS0016`.
+
+`in` is accepted and means nothing, exactly as in the reference.
 
 ### Native `Actor` surface
 
@@ -120,6 +138,71 @@ downcast, or a cast between classes that are not related, emits the check.
 | `PlayerInfo player` | The player whose body this is, or an invalid handle for a non player. `player.FindPSprite(PSP_WEAPON)` is how a script reaches its sprite layers. |
 | `A_Overlay(...)` and the rest of the psprites family | See "Player sprites". |
 | `ThinkerIterator` | `ThinkerIterator.Create("Actor")`, then `Actor(it.Next())` in a loop. |
+| `bool LineTrace(double angle, double distance, double pitch, int flags = 0, double offsetz = 0, double offsetforward = 0, double offsetside = 0, out FLineTraceData data = null)` | Casts a ray from the actor and fills `data` with what it hit; see "Ray casting". |
+
+### Ray casting
+
+`LineTrace` casts a ray from the actor and reports the first surface or actor it meets. The argument order and
+defaults are the reference's, and so are the conventions that are easy to get wrong:
+
+- `angle` is degrees, and `pitch` is degrees **positive downwards**, which is the reference's `pitch`; it is not
+  the same sign as the engine's internal pitch, and the conversion is inside the member.
+- `distance` is measured along the ray, so a steep ray covers less ground than a flat one.
+- The ray starts at the actor's own height (`pos.Z`, which is its feet) plus `offsetz`, so `offsetz: 32` aims
+  from 32 units up. `offsetforward` and `offsetside` move the start along the trace angle and to its right;
+  `FLineTraceData` positions are world coordinates when `TRF_ABSPOSITION` / `TRF_ABSOFFSET` say so.
+- The actor itself is never a hit.
+- `data` may be left out or passed as `null` when only the answer matters, and it may be reused for any number
+  of traces: every call refills it.
+
+`FLineTraceData` is a value a script declares and hands over, and reading it never reaches engine memory:
+
+```zscript
+FLineTraceData data;
+if (LineTrace(angle, 1024, 0, TRF_THRUACTORS, 32, 0, 0, data))
+{
+    if (data.HitType == TRACE_HitWall)
+        A_Log(data.HitTexture);
+    else if (data.HitType == TRACE_HitActor && data.HitActor)
+        data.HitActor.Health -= 10;
+}
+```
+
+| Member | Notes |
+|---|---|
+| `int HitType` | One of `TRACE_HitNone`, `TRACE_HitFloor`, `TRACE_HitCeiling`, `TRACE_HitWall`, `TRACE_HitActor`. The reference's `TRACE_CrossingPortal` and `TRACE_HasHitSky` are declared but never reported, because a trace here cannot cross a portal and `LineTrace` never asks for sky reporting. |
+| `Actor HitActor`, `Line HitLine`, `Sector HitSector` | What was hit. `HitLine` is only set for a wall hit, so `if (data.HitLine)` is how a mod guards it. `HitSector` is the sector the ray was travelling in for a wall or plane hit, and the actor's own sector for an actor hit; a hit on a 3D sector plane reports the control sector that owns the plane. |
+| `TextureID HitTexture` | The surface's texture: a wall's top, middle or bottom texture, or a sector's floor or ceiling flat. |
+| `Vector3 HitLocation`, `Vector3 HitDir`, `double Distance` | Where the ray stopped, the unit direction it travelled in, and how far along that it went. On a miss the location is the end of the ray and the distance is the whole length. |
+| `int LineSide` | 0 or 1, the side of `HitLine` that was hit. A one-sided line always reports 0, as the reference does. |
+| `int LinePart` | Which of the side's textures: 0 top, 1 middle, 2 bottom. It is 0 unless a wall was hit. |
+| `int SectorPlane` | 0 when a floor was hit, 1 when a ceiling was. |
+| `int NumPortals` | Always 0. This engine has no line or sector portals. |
+
+The members are read only: a write is `ZS0016` rather than a change to what the engine reported. `if (data)` is
+true while the result still belongs to the current world, which is a holder test and not a "did it hit" test —
+ask the call, or `HitType`.
+
+The flags are the reference's `TRF_*` mask, and every one of them is honoured:
+
+| Flag | Effect |
+|---|---|
+| `TRF_ABSPOSITION` | `offsetforward`, `offsetside` and `offsetz` are the ray's world position. |
+| `TRF_ABSOFFSET` | The two horizontal offsets are world axes instead of the trace's own frame. |
+| `TRF_THRUACTORS` | Passes every actor, so only a surface is reported. |
+| `TRF_THRUSPECIES` | Passes actors of the shooter's own class (the reference's default species). A mod declared `species` is not modelled. |
+| `TRF_THRUBLOCK` | Ignores `ML_BLOCKEVERYTHING`. |
+| `TRF_THRUHITSCAN` | Ignores `ML_BLOCKHITSCAN`. |
+| `TRF_NOSKY` | A sky surface is a miss, and the call returns false. |
+| `TRF_ALLACTORS` | Considers every actor, not only the shootable ones. |
+| `TRF_SOLIDACTORS` | Considers solid actors as well as shootable ones. |
+| `TRF_BLOCKUSE` | A line's `ML_BLOCKUSE` flag blocks the trace. |
+| `TRF_BLOCKSELF` | The lines that block the shooter itself (projectile, monster, player, floater) also block the trace. |
+
+The trace is the engine's own hit scan with damage turned off, so it stops exactly where a bullet would. That
+has three consequences worth knowing: a floor or ceiling is reported where the ray meets the plane of the sector
+it is travelling in (not of every sector it crosses), a 3D floor is reported as the plane it is rather than as an
+`F3DFloor` handle, and `Hit3DFloor` therefore does not exist here.
 
 ### Native `Weapon` surface
 
@@ -290,6 +373,8 @@ the same name wins, so these can be shadowed.
 | `PSP_WEAPON`, `PSP_FLASH`, `PSP_STRIFEHANDS`, `PSP_TARGET*` | The same layer ids under the names the actions use. |
 | `Sector.MOVE_OK`, `Sector.MOVE_CRUSHED`, `Sector.MOVE_PASTDEST` | What `MoveFloor` and `MoveCeiling` report. |
 | `SPAC_*` | The reference's line activation mask, which is the `type` argument of `Line.Activate`: `SPAC_Cross`, `SPAC_Use`, `SPAC_Impact`, `SPAC_AnyCross`, `SPAC_UseBack`, and the rest, with `SPAC_PlayerActivate` as their union. |
+| `TRF_*` | The reference's `ELineTraceFlags`, the `flags` argument of `LineTrace`: `TRF_ABSPOSITION`, `TRF_THRUACTORS`, `TRF_NOSKY`, `TRF_BLOCKSELF` and the rest. |
+| `TRACE_*` | The reference's `ETraceResult`, which is what `FLineTraceData.HitType` reports: `TRACE_HitNone`, `TRACE_HitFloor`, `TRACE_HitCeiling`, `TRACE_HitWall`, `TRACE_HitActor`, and the two this engine never reports. |
 | `WOF_*` | `A_OverlayOffset` / `A_OverlayScale` flags: `KEEPX`, `KEEPY`, `ADD`, `INTERPOLATE`, `RELATIVE`, `ZEROY`. |
 | `PSPF_*` | The psprite flags `A_OverlayFlags` sets. `ADDWEAPON`, `ADDBOB` and the alpha are the ones this engine draws. |
 | `Sector.floor`, `ceiling`, `walltop`, `wallbottom`, `sprites` | The plane position the sector methods take, as the reference's `EPlane` declares them. |
@@ -506,7 +591,9 @@ behavior, because a half applied class looks like an engine bug.
 | Array fields (`int values[8];`) and `new` | `ZS0016` / `ZS0002`, class does not execute |
 | `Array<T>` as a declared type (`Array<Sector> list`) | `ZS0002`, only a `T name[]` local or an inferred `let` can hold an array |
 | `is` against a handle or any wrapper class (`if (sector is Sector)`) | `ZS0016`, a handle is already typed |
-| A non-static field of a wrapper class that is not a geometry handle (`LevelLocals`, `PlayerInfo`, `PSprite`) | `ZS0016`, it has no serialized form; a status bar is exempt |
+| A non-static field of a wrapper class that is not a geometry handle (`LevelLocals`, `PlayerInfo`, `PSprite`, `FLineTraceData`) | `ZS0016`, it has no serialized form; a status bar is exempt |
+| `out` or `inout` on a value type (`void Foo(out int amount)`) | `ZS0016`, only an object can be passed by out here |
+| A local or assignment of a struct type set to `null` (`FLineTraceData data = null;`) | `ZS0016`, a struct value always exists |
 | `struct`, `mixin`, `properties`, `flagdef` | `ZS0006` |
 | `foreach`, `try` / `catch` | `ZS0002` or `ZS0016`, class does not execute |
 | `override void Initialize()` | `ZS0016` |
@@ -695,12 +782,19 @@ doomednums
 | M4b (done) | `LevelLocals` as a real typed value, the live `Level.Sectors` / `Lines` / `Sides` arrays, read-only `Sector` / `Line` / `Side` / `SecPlane` handles with save-as-index and inert invalid handles. Acceptance: `zslevel.zip` reads every member against the engine. |
 | M4c.1 (done) | Writable level state through the engine's own setters: a sector's light, friction, gravity, plane light, flats, plane offsets, scales, angles and fog; a line's special, arguments and health; a side's wall textures. Acceptance: `zsgeom.zip` writes all of them and the test compares the script's reading, the engine's state, the data change flags and a save round trip. |
 | M4c.2 (done) | One step of a plane move (`Sector.MoveFloor` / `MoveCeiling` with the reference's plane-distance destination and `MOVE_*` results) and `Line.Activate`, with the reference's `SPAC_*` mask mapped onto the engine's activation contexts. Acceptance: `zsmove.zip` moves both planes of the box map, fires a real walk-over light line, and refuses a repeat, a use activation and no activation type. |
-| M4d | `Actor.LineTrace` with `out FLineTraceData`, including `out` parameters in the language. |
+| M4d (done) | `Actor.LineTrace` with `out FLineTraceData`, including `out` and `inout` parameters in the language. Acceptance: `zstrace.zip` casts the wall, floor, ceiling, actor, miss, absolute position, sky and no-sky rays from the box map and the test compares the reported fields with the engine's own trace and the map's geometry, including a reused result and a missing result; `skyshowcase.zip` and `sector3d-physics.zip` cover a two-sided sky line and 3D sectors. |
 | M4e | A script state layout signature, so a save from a different version of a mod's class resets its fields instead of misreading them. |
 | M5 | Menus and parameterised weapon actions. |
 
 ### Known gaps worth knowing
 
+- `FLineTraceData` is the one struct type a script can declare, and it exists so `LineTrace` can fill it. It has
+  no `Hit3DFloor` (this engine has no such object), it cannot be constructed with `FLineTraceData()` (declare a
+  local instead), and a script field of the type is refused. The trace behind it is the engine's hit scan, so a
+  floor or ceiling is reported for the sector the ray travels in rather than for every sector it crosses, a
+  straight up or down ray sees only the start sector's own planes and not a 3D floor inside it, and a `species` a
+  mod declares is not modelled — `TRF_THRUSPECIES` compares actor definitions. A ray that passes *between* the two
+  ceilings of a sky hack line is a wall hit on the upper tier, exactly as in the reference.
 - The engine names the random stream, not the mod: `random()` and `Random()` are the same call, and the default
   stream is the one without a `[Name]` suffix. State durations written `random(a, b)` are still averaged at
   definition load rather than rolled, because the tic count is baked into the frame; a rolled duration needs a

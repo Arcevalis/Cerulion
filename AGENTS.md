@@ -18,7 +18,7 @@ files). The only `Helion` spellings left are third-party identifiers and upstrea
 | Compiler | `Compiler/` | The only Roslyn user: C# code generation plus `RoslynZSharpCompilerBackend` behind `IZSharpCompilerBackend`. Never referenced by AOT publishes. |
 | Layers | `Core/Layer/` | World, menus, console, options, intermission, endgame, endoom, titlepic, loading, IWAD selection. |
 | Client | `Client/` | Window/input/music, console commands, config persistence, startup. No engine logic; that stays in `Core`. |
-| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2332 tests). |
+| Tests | `Tests/` | xunit + FluentAssertions + NSubstitute; map-driven `GameActions` harness (~2353 tests). |
 | Benchmarks | `BenchmarkSuite/` | BenchmarkDotNet over `Core` + `Tests`; WADs in `Resources/`. |
 | Content | `Assets/Assets/**` | Game content packed into `assets.pk3` after Client build / Tests post-build. Edit these, never a generated `assets.pk3`. |
 | Logo | `Assets/Misc/Cerulion.png` | Canonical 1254² RGBA logo; all icons/art are generated from it (see Rebranding). |
@@ -54,10 +54,10 @@ dotnet publish -c Release -r linux-x64 -p:AOT=true        # must run on the targ
 | Goal | Command | Notes |
 |---|---|---|
 | Compile everything | `dotnet build` | ~5 s incremental, ~20 s clean. Must be 0 warnings/0 errors in Debug. |
-| Full test suite | `dotnet test` | ~2.5 min, 2332 tests. Needs `assets.pk3`, so build first if assets changed. |
+| Full test suite | `dotnet test` | ~2.5 min, 2353 tests. Needs `assets.pk3`, so build first if assets changed. |
 | One class | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~SectorFlood"` | Fastest feedback loop. |
 | ZScript frontend | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~Unit.ZSharp"` | Parsing, semantics, code generation, cache and runtime, no world, ~1 s. |
-| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom,zsmove}.zip`. |
+| ZScript end to end | `dotnet test Tests/Tests.csproj --filter "FullyQualifiedName~GameAction.ZScript"` | Real worlds: executes scripts and loads `Tests/Resources/{zscript,realworld,psprites,zsweapon,zshandlers,zslevel,zsgeom,zsmove,zstrace}.zip`. |
 | One test | `dotnet test Tests/Tests.csproj --filter "DisplayName~Player max jump"` | Filters on the `[Fact(DisplayName=…)]` text. |
 | Benchmarks | `dotnet run -c Release --project BenchmarkSuite -- --filter "*EntityCreate*"` | Uses `BenchmarkSuite/Resources` WADs. |
 | Run the game | `dotnet run --project Client -- -iwad /path/to/doom.wad` | IWADs are not bundled; `-portable` keeps user data beside the binary. |
@@ -390,6 +390,28 @@ public class MyTests
   move, finish — so a stepped mover rebuilds its static geometry once per call. `Line.Activate` goes through
   `IWorld.ActivateSpecialLine`, so the engine's activation bits, locks and repeat state gate it; the `SPAC_*` mask
   chooses the context, and a tag-based special needs the line's `args[0]` to be the target sector's tag.
+- **A script trace is the engine's hit scan with damage turned off, and its pitch is the reference's sign.**
+  `Actor.LineTrace` goes through `ZNative.LineTrace` → `IWorld.TraceLine` → `FireHitScan` with
+  `Constants.HitscanTestDamage`, so it stops exactly where a bullet would and the traversal, the blockmap and the
+  3D sector checks cannot drift between them; `WorldBase.DescribeLineTrace` then names the surface from the same
+  geometry (`GetOrderedSectors`, `GetLineOpening`, `ToFloorZ`/`ToCeilingZ`). Two conventions are easy to get
+  wrong: a script's `pitch` is degrees and **positive downwards** while `Entity.PitchRadians` is positive up, so
+  the wrapper negates it and the engine API takes radians; and the traversal moves the intersection onto a plane
+  when it clamps it, so a surface hit is the case where the reported height *equals* the plane (a ceiling hit is
+  `ceilingZ - Constants.CeilingPlaneOffset`, and a trace has to put it back on the plane). A ray with no
+  horizontal extent cannot be walked through the 2D blockmap at all, so it is traced against the start sector's
+  own planes; `HitScanOptions.NoIgnoreSky` is what makes a sky clip reportable at all, and `TRF_NOSKY` is a post
+  filter over the reported texture rather than a traversal option.
+- **`out` is an object convention, and a struct local is constructed when it is declared.** `FLineTraceData` is a
+  native struct in the reference and a CLR reference here, so `out` needs no ref plumbing: the callee writes the
+  object the caller made. Only an object type may be an `out`/`inout` parameter (`ZS0016` otherwise), an
+  `out FLineTraceData data = null` default is legal so a call may leave the argument out, and assigning the
+  parameter itself only rebinds the callee's local. `Compiler/CSharpCodeGenerator.LocalDefault` emits
+  `new ZLineTraceData()` for such a local: `= default` would be null and the first field read would fault the
+  behavior. Only an `out` argument may be null — a struct local, assignment, return value or ordinary argument is
+  `ZS0016` — for the same reason. A field of the type is refused as unserializable, like every other wrapper that
+  is not a geometry handle. `ZSharpParser` also refuses `null` as a `default` block property value, because a
+  null constant would otherwise have been emitted as the empty string.
 - **`Line.ObjectHealth` defaults to one shared instance.** `Line.ObjectHealth` starts as the static
   `ObjectHealth.Default`, so a write must give the line its own copy first or it changes every line in the map and flips
   every destructible check. `WorldBase.SetLineHealth` owns that (and turns on `m_explosionTraverseLines`, which is

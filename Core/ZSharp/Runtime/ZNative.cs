@@ -1,8 +1,10 @@
 using Cerulion.Geometry.Vectors;
+using Cerulion.Util;
 using Cerulion.World;
 using Cerulion.World.Entities;
 using Cerulion.World.Entities.Actions;
 using Cerulion.World.Entities.Definition.States;
+using Cerulion.ZSharp.Runtime.Map;
 
 namespace Cerulion.ZSharp.Runtime;
 
@@ -208,6 +210,25 @@ public static class ZNative
     {
         if (self.Resolve() is { } entity)
             entity.World.EntityManager.Destroy(entity);
+    }
+
+    /// <summary>
+    /// The reference's <c>Actor.LineTrace</c>: casts a ray from the actor and fills
+    /// <paramref name="data"/> with what it hit, which may be null when the caller only wants
+    /// the answer. The angle and pitch are degrees and the pitch is positive when the ray
+    /// points down, exactly as the reference declares them, so both are converted here.
+    /// </summary>
+    public static bool LineTrace(ZEntityRef self, double angle, double distance, double pitch, int flags,
+        double offsetZ, double offsetForward, double offsetSide, ZLineTraceData? data)
+    {
+        if (self.Resolve() is not { } entity)
+        {
+            data?.Data.Reset();
+            return false;
+        }
+
+        return WorldStatic.World.TraceLine(entity, MathHelper.ToRadians(angle), distance,
+            -MathHelper.ToRadians(pitch), (LineTraceOptions)flags, offsetZ, offsetForward, offsetSide, data?.Data);
     }
 
     /// <summary>Formats and prints a line to the console through the world.</summary>

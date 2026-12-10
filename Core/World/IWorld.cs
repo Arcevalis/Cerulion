@@ -177,6 +177,14 @@ public interface IWorld : IDisposable
     Entity? FireHitscan(Entity shooter, double angle, double pitch, double distance, int damage, HitScanOptions options = HitScanOptions.Default);
     BlockmapIntersect? FireHitScan(Entity shooter, Vec3D start, Vec3D end, double angle, double pitch, double distance, int damage,
         HitScanOptions options, double tanPitch, ref Vec3D intersect, out Sector? hitSector, out SectorPlane? hitPlane3D);
+
+    /// <summary>
+    /// Casts a ray from <paramref name="shooter"/> through the engine's own hit scan and
+    /// describes what it hit. The angle and pitch are radians and the pitch is positive up,
+    /// which is this engine's convention; <paramref name="result"/> may be null.
+    /// </summary>
+    bool TraceLine(Entity shooter, double angle, double distance, double pitch, LineTraceOptions options,
+        double offsetZ, double offsetForward, double offsetSide, LineTraceData? result);
     bool DamageEntity(Entity target, Entity? source, int damage, DamageType damageType, Thrust thrust = Thrust.HorizontalAndVertical, 
         Sector? sectorSource = null, DamageEntityOptions options = DamageEntityOptions.Default);
     void ApplyVelocity(Entity entity, Vec3D velocity);

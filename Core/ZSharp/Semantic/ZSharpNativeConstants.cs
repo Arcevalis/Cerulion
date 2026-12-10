@@ -355,7 +355,29 @@ public static class ZSharpNativeConstants
         // ── Side.ETexpart (mapdata.zs) ─────────────────────────────────────
         ["Side.top"] = Integer(0),
         ["Side.mid"] = Integer(1),
-        ["Side.bottom"] = Integer(2)
+        ["Side.bottom"] = Integer(2),
+
+        // ── ELineTraceFlags (constants.zs), the `flags` argument of LineTrace ──
+        ["TRF_ABSPOSITION"] = Integer(1),
+        ["TRF_ABSOFFSET"] = Integer(2),
+        ["TRF_THRUSPECIES"] = Integer(4),
+        ["TRF_THRUACTORS"] = Integer(8),
+        ["TRF_THRUBLOCK"] = Integer(16),
+        ["TRF_THRUHITSCAN"] = Integer(32),
+        ["TRF_NOSKY"] = Integer(64),
+        ["TRF_ALLACTORS"] = Integer(128),
+        ["TRF_SOLIDACTORS"] = Integer(256),
+        ["TRF_BLOCKUSE"] = Integer(512),
+        ["TRF_BLOCKSELF"] = Integer(1024),
+
+        // ── ETraceResult (doombase.zs), what FLineTraceData.HitType reports ──
+        ["TRACE_HitNone"] = Integer(0),
+        ["TRACE_HitFloor"] = Integer(1),
+        ["TRACE_HitCeiling"] = Integer(2),
+        ["TRACE_HitWall"] = Integer(3),
+        ["TRACE_HitActor"] = Integer(4),
+        ["TRACE_CrossingPortal"] = Integer(5),
+        ["TRACE_HasHitSky"] = Integer(6)
     };
 
     private static ZSharpConstantValue Integer(long value) => ZSharpConstantValue.FromInteger(value);

@@ -648,7 +648,7 @@ public sealed class CSharpCodeGenerator
                     if (local.Initializer != null)
                         WriteLine($"{type} {name} = {Expression(local.Initializer)};");
                     else
-                        WriteLine($"{type} {name} = default;");
+                        WriteLine($"{type} {name} = {LocalDefault(local.Local.Type)};");
                     break;
                 }
             case ZSharpBoundExpressionStatement expression:
@@ -781,7 +781,7 @@ public sealed class CSharpCodeGenerator
 
                 m_text.Append(LocalName(local.Local));
                 m_text.Append(" = ");
-                m_text.Append(local.Initializer != null ? Expression(local.Initializer) : "default");
+                m_text.Append(local.Initializer != null ? Expression(local.Initializer) : LocalDefault(local.Local.Type));
                 break;
             case ZSharpBoundExpressionStatement expression:
                 m_text.Append(StatementExpression(expression.Expression));
@@ -1354,6 +1354,8 @@ public sealed class CSharpCodeGenerator
                     return $"new ZThinkerIterator({arguments})";
                 case ZSharpNativeMethod.ThinkerIteratorNext:
                     return $"{TargetOf(call)}.Next()";
+                case ZSharpNativeMethod.LineTrace:
+                    return $"ZNative.LineTrace({TargetOf(call)}, {arguments})";
                 case ZSharpNativeMethod.Tick:
                     return call.IsSuperCall ? "base.OnTick()" : "this.OnTick()";
                 case ZSharpNativeMethod.PostBeginPlay:
@@ -1602,6 +1604,15 @@ public sealed class CSharpCodeGenerator
 
         return $"(({TypeName(cast.TargetType)})({operand}))";
     }
+
+    /// <summary>
+    /// The value a local declaration starts with. A native struct such as
+    /// <c>FLineTraceData</c> is constructed here rather than started at the CLR default (null),
+    /// because it is an object the engine fills and a null one would fault the first field
+    /// read.
+    /// </summary>
+    private static string LocalDefault(ZSharpTypeInfo type) =>
+        type.IsClass && type.Class is { IsValueStruct: true } ? $"new {TypeName(type)}()" : "default";
 
     public static string TypeName(ZSharpTypeInfo type) => type.Kind switch
     {

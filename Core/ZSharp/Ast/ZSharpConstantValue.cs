@@ -10,7 +10,13 @@ public sealed class ZSharpConstantValue
         Integer,
         Double,
         Boolean,
-        String
+        String,
+
+        /// <summary>
+        /// The <c>null</c> literal. It is a constant so a parameter default can be one, which
+        /// is how the reference declares optional object and struct arguments.
+        /// </summary>
+        Null
     }
 
     public readonly ValueKind Kind;
@@ -30,8 +36,11 @@ public sealed class ZSharpConstantValue
     public static ZSharpConstantValue FromDouble(double value) => new(ValueKind.Double, (long)value, value, string.Empty);
     public static ZSharpConstantValue FromBoolean(bool value) => new(ValueKind.Boolean, value ? 1 : 0, value ? 1 : 0, string.Empty);
     public static ZSharpConstantValue FromString(string value) => new(ValueKind.String, 0, 0, value);
+    public static ZSharpConstantValue FromNull() => new(ValueKind.Null, 0, 0, string.Empty);
 
     public bool IsNumeric => Kind is ValueKind.Integer or ValueKind.Boolean or ValueKind.Double;
+
+    public bool IsNull => Kind == ValueKind.Null;
 
     public double AsDouble() => Kind switch
     {
@@ -46,6 +55,7 @@ public sealed class ZSharpConstantValue
         ValueKind.String => Text,
         ValueKind.Boolean => Integer != 0 ? "true" : "false",
         ValueKind.Double => Real.ToString("0.0###############", System.Globalization.CultureInfo.InvariantCulture),
+        ValueKind.Null => "null",
         _ => Integer.ToString(System.Globalization.CultureInfo.InvariantCulture)
     };
 }

@@ -2005,7 +2005,7 @@ public abstract partial class WorldBase : IWorld
         var seg = new Seg2D(start.XY, end.XY);
         var intersections = WorldStatic.Intersections;
         intersections.Clear();
-        BlockmapTraverser.ShootTraverse(seg, intersections);
+        BlockmapTraverser.ShootTraverse(seg, intersections, ActorFilterFor(options));
 
         var data = intersections.Data;
         int length = intersections.Length;
@@ -2045,8 +2045,8 @@ public abstract partial class WorldBase : IWorld
                 }
 
                 double floorZ, ceilingZ;
-                // One-sided wall
-                if (line.BackSector == null || line.BlockFlags.Hitscan || line.BlockFlags.Everything)
+                // A one-sided wall, or a two-sided line whose own block flags stop a trace
+                if (line.BackSector == null || TraceBlockedByLineFlags(line, shooter, options))
                 {
                     floorZ = line.FrontSector.ToFloorZ(intersect);
                     ceilingZ = line.FrontSector.ToCeilingZ(intersect);
@@ -2059,7 +2059,11 @@ public abstract partial class WorldBase : IWorld
                         break;
                     }
 
-                    if (IsSkyClipOneSided(line.FrontSector, floorZ, ceilingZ, intersect))
+                    // A hit scan ignores a sky plane so a bullet cannot puff the sky. A trace
+                    // that asked for the sky reports the plane it passed, which is also where
+                    // the reference's own trace stops.
+                    if (IsSkyClipOneSided(line.FrontSector, floorZ, ceilingZ, intersect) &&
+                        (options & HitScanOptions.NoIgnoreSky) == 0)
                         break;
 
                     GetSectorPlaneIntersection(start, end, line.FrontSector, floorZ, ceilingZ, intersect.Z, ref intersect);
@@ -2075,8 +2079,23 @@ public abstract partial class WorldBase : IWorld
                 {
                     if (IsSkyClipTwoSided(front, back, intersect))
                     {
-                        if ((options & HitScanOptions.NoIgnoreSky) != 0)
-                            returnValue = bi;
+                        if ((options & HitScanOptions.NoIgnoreSky) == 0)
+                            break;
+
+                        // A trace that asked for the sky stops where the reference stops: on the
+                        // front sector's floor or ceiling when the ray has already passed one, and
+                        // on the upper tier when it is only above the far side's ceiling.
+                        double frontFloorZ = front.ToFloorZ(intersect);
+                        double frontCeilingZ = front.ToCeilingZ(intersect);
+                        if (intersect.Z > frontCeilingZ || intersect.Z < frontFloorZ)
+                        {
+                            GetSectorPlaneIntersection(start, end, front, frontFloorZ, frontCeilingZ, intersect.Z,
+                                ref intersect);
+                            hitSector = front;
+                            hitValues3D.ClearHit();
+                        }
+
+                        returnValue = bi;
                         break;
                     }
 
@@ -2137,6 +2156,14 @@ public abstract partial class WorldBase : IWorld
             if (!isLine && shooter.Index != index)
             {
                 var entity = DataCache.Entities[index];
+
+                // An actor of the shooter's own class does not stop the trace when it asked
+                // to pass its species. The reference compares GetSpecies(), which is the
+                // class name for every actor that does not declare one, so the definition is
+                // the closest thing this engine has.
+                if ((options & HitScanOptions.ThroughSpecies) != 0 && entity.Definition == shooter.Definition)
+                    continue;
+
                 if (entity.BoxIntersects(start, end, ref intersect))
                 {
                     if (WorldStatic.Sector3D)
@@ -2146,26 +2173,34 @@ public abstract partial class WorldBase : IWorld
                         if (currentDistanceSquared >= hitValues3D.MinDistanceSquared3D)
                             break;
 
-                        if (damage != Constants.HitscanTestDamage)
-                        {
-                            hitValues3D.ValidateEntityDistance3D = currentDistanceSquared;
-                            hitValues3D.ValidateEntity3D = entity;
-                            hitValues3D.ValidateEntityIntersect3D = intersect;
-                        }
+                        // A passed actor is skipped and the traversal keeps going, which is what
+                        // it does without 3D sectors. Anything else defers the decision to the 3D
+                        // plane comparison after the loop, which is where the hit is reported, so
+                        // it is recorded for a trace as well as for a real hit scan.
+                        if (passThrough)
+                            continue;
+
+                        hitValues3D.ValidateEntityDistance3D = currentDistanceSquared;
+                        hitValues3D.ValidateEntity3D = entity;
+                        hitValues3D.ValidateEntityIntersect3D = intersect;
                         break;
                     }
                     else
                     {
-                        returnValue = bi;
-
                         if (damage != Constants.HitscanTestDamage)
                         {
                             DamageEntity(entity, shooter, damage, DamageType.AlwaysApply, Thrust.Horizontal);
                             CreateBloodOrPulletPuff(entity, intersect, angle, distance, damage);
                         }
+
+                        // A passed actor is not the hit: the reference's trace callback skips it
+                        // and keeps the traversal going, so only a surface can be reported.
                         // TODO handle for 3D sectors
                         if (!passThrough)
+                        {
+                            returnValue = bi;
                             break;
+                        }
                     }
                 }
             }
@@ -2223,8 +2258,14 @@ public abstract partial class WorldBase : IWorld
 
                 if (hitEntity)
                 {
-                    DamageEntity(hitValues3D.ValidateEntity3D, shooter, damage, DamageType.AlwaysApply, Thrust.Horizontal);
-                    CreateBloodOrPulletPuff(hitValues3D.ValidateEntity3D, hitValues3D.ValidateEntityIntersect3D, angle, distance, damage);
+                    // A trace carries the damage free sentinel, so it reports the actor without
+                    // hurting it.
+                    if (damage != Constants.HitscanTestDamage)
+                    {
+                        DamageEntity(hitValues3D.ValidateEntity3D, shooter, damage, DamageType.AlwaysApply, Thrust.Horizontal);
+                        CreateBloodOrPulletPuff(hitValues3D.ValidateEntity3D, hitValues3D.ValidateEntityIntersect3D, angle, distance, damage);
+                    }
+
                     return new()
                     {
                         Index = hitValues3D.ValidateEntity3D.Index | BlockmapIntersect.EntityFlag
@@ -3945,6 +3986,65 @@ public abstract partial class WorldBase : IWorld
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// The actor filter a shoot traversal uses for these options. A trace can widen the mask
+    /// from shootable to solid or to everything, which is what the reference's
+    /// <c>TRF_SOLIDACTORS</c> and <c>TRF_ALLACTORS</c> do.
+    /// </summary>
+    private static BlockmapShootFilter ActorFilterFor(HitScanOptions options)
+    {
+        if ((options & HitScanOptions.AllActors) != 0)
+            return BlockmapShootFilter.All;
+
+        return (options & HitScanOptions.SolidActors) != 0
+            ? BlockmapShootFilter.ShootableOrSolid
+            : BlockmapShootFilter.Shootable;
+    }
+
+    /// <summary>
+    /// Whether a line's own block flags stop this trace. A hit scan stops at
+    /// <c>ML_BLOCKEVERYTHING</c> and <c>ML_BLOCKHITSCAN</c>, which is the reference's default
+    /// trace mask; the two <c>Through</c> options take those away, and <c>BlockUse</c> and
+    /// <c>BlockSelf</c> add flags a bullet does not care about.
+    /// </summary>
+    private static bool TraceBlockedByLineFlags(in BlockLine line, Entity shooter, HitScanOptions options)
+    {
+        LineBlockFlags flags = line.BlockFlags;
+        if (flags.Hitscan && (options & HitScanOptions.ThroughHitscanLines) == 0)
+            return true;
+
+        if (flags.Everything && (options & HitScanOptions.ThroughBlockingLines) == 0)
+            return true;
+
+        if (flags.Use && (options & HitScanOptions.BlockUse) != 0)
+            return true;
+
+        return (options & HitScanOptions.BlockSelf) != 0 && BlocksSelf(flags, shooter);
+    }
+
+    /// <summary>
+    /// The reference's block mask for the shooter itself: a missile is stopped by a
+    /// projectile blocking line, anything that is not a missile by a monster blocking one, a
+    /// player by a player blocking one, and a floating actor by a floater blocking one.
+    /// <c>ML_BLOCKING</c> needs no case of its own because the map loader folds it into the
+    /// monster and player flags. A <c>NOBLOCKMONST</c> actor, an MBF21 bounce projectile and an
+    /// <c>MF8_BLOCKASPLAYER</c> actor are not modelled, because this engine keeps no value for
+    /// them.
+    /// </summary>
+    private static bool BlocksSelf(in LineBlockFlags flags, Entity shooter)
+    {
+        bool projectile = shooter.Flags.Missile();
+        bool blocked = projectile ? flags.Projectiles : flags.Monsters;
+
+        if (shooter.PlayerObj != null)
+            blocked |= flags.Players;
+
+        if (!projectile && shooter.Flags.Float())
+            blocked |= flags.FloatMonsters;
+
+        return blocked;
     }
 
     private bool IsSkyClipOneSided(Sector sector, double floorZ, double ceilingZ, in Vec3D intersect)

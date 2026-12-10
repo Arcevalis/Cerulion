@@ -13,6 +13,22 @@ namespace Cerulion.World.Physics.Blockmap;
 
 public delegate bool BlockmapTraverseAction(DynamicArray<BlockmapIntersect> intersections);
 
+/// <summary>
+/// Which actors a shoot traversal collects. The reference's trace picks them with an
+/// actor flag mask, and a bullet only cares about the shootable ones.
+/// </summary>
+public enum BlockmapShootFilter
+{
+    /// <summary>Actors with <c>MF_SHOOTABLE</c>, which is what a hit scan wants.</summary>
+    Shootable,
+
+    /// <summary>Shootable or solid actors.</summary>
+    ShootableOrSolid,
+
+    /// <summary>Every actor, solid or not.</summary>
+    All
+}
+
 public class BlockmapTraverser(IWorld world, BlockMap blockmap)
 {
     public BlockMap Blockmap = blockmap;
@@ -106,7 +122,8 @@ public class BlockmapTraverser(IWorld world, BlockMap blockmap)
         }
     }
 
-    public void ShootTraverse(in Seg2D seg, DynamicArray<BlockmapIntersect> intersections)
+    public void ShootTraverse(in Seg2D seg, DynamicArray<BlockmapIntersect> intersections,
+        BlockmapShootFilter actorFilter = BlockmapShootFilter.Shootable)
     {
         Vec2D intersect = Vec2D.Zero;
         int checkCounter = ++WorldStatic.CheckCounter;
@@ -151,7 +168,7 @@ public class BlockmapTraverser(IWorld world, BlockMap blockmap)
                 var entity = m_dataCache.Entities[blockEntities.EntityIndices[i]];
                 if (entity.BlockmapCount == checkCounter)
                     continue;
-                if (!entity.Flags.Shootable())
+                if (!IsShootTarget(entity, actorFilter))
                     continue;
 
                 entity.BlockmapCount = checkCounter;
@@ -174,6 +191,18 @@ public class BlockmapTraverser(IWorld world, BlockMap blockmap)
         intersections.SetLength(length);
         intersections.Sort();
     }
+
+    /// <summary>
+    /// Whether a shoot traversal collects this entity. <c>MF_SOLID</c> is added to the
+    /// shootable mask rather than replacing it, so a solid actor that is not shootable is
+    /// still collected, which is the reference's own rule for its trace mask.
+    /// </summary>
+    private static bool IsShootTarget(Entity entity, BlockmapShootFilter filter) => filter switch
+    {
+        BlockmapShootFilter.All => true,
+        BlockmapShootFilter.ShootableOrSolid => entity.Flags.Shootable() || entity.Flags.Solid(),
+        _ => entity.Flags.Shootable()
+    };
 
     public void ExplosionTraverse(Box2D box, Action<Entity> action)
     {

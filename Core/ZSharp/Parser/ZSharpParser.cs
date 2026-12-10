@@ -612,7 +612,17 @@ public sealed partial class ZSharpParser
         ZSharpConstantEvaluator evaluator = new(m_context.LookupConstant);
         if (evaluator.TryEvaluate(expression!, out ZSharpConstantValue? constant, out string? evaluationError))
         {
-            value = ConvertConstant(constant!, startToken.Span);
+            // A null only makes sense as a parameter default, which is read by the binder
+            // rather than here; a property value has no null state, and emitting an empty
+            // string for one would silently change the definition.
+            if (constant!.IsNull)
+            {
+                m_diagnostics.Error(ZSharpDiagnosticCode.NonConstantExpression,
+                    "null is not a value here", startToken.Span);
+                return ValueParseResult.Invalid;
+            }
+
+            value = ConvertConstant(constant, startToken.Span);
             return ValueParseResult.Success;
         }
 

@@ -193,6 +193,14 @@ public sealed partial class ZSharpParser
         }
     }
 
+    /// <summary>
+    /// A parameter mode keyword (<c>in</c>, <c>out</c> or <c>inout</c>) followed by a type. A
+    /// parameter could in theory be named after one of them, so the keyword only counts when
+    /// another identifier follows it.
+    /// </summary>
+    private bool IsParameterMode(string keyword) =>
+        m_reader.Current.IsIdentifier(keyword) && m_reader.Peek(1).Kind == ZSharpTokenKind.Identifier;
+
     private void ParseMethod(ZSharpClassDecl declaration, string name, ZSharpTypeName returnType,
         ZSharpMemberModifier modifiers, bool unsupported, ZSharpSpan span)
     {
@@ -209,6 +217,21 @@ public sealed partial class ZSharpParser
             while (true)
             {
                 ZSharpToken parameterToken = m_reader.Current;
+
+                // The reference's parameter modes. Only out and inout change anything for a
+                // caller, and only for an object type, but all three spellings are accepted so
+                // a signature copied from the reference still parses.
+                bool isOut = false;
+                if (IsParameterMode("out") || IsParameterMode("inout"))
+                {
+                    isOut = true;
+                    m_reader.Advance();
+                }
+                else if (IsParameterMode("in"))
+                {
+                    m_reader.Advance();
+                }
+
                 ZSharpTypeName? parameterType = ParseTypeName();
                 if (parameterType == null)
                 {
@@ -245,7 +268,8 @@ public sealed partial class ZSharpParser
                 if (m_reader.TryConsumeSymbol("="))
                     defaultValue = ParseExpressionOrReport("a parameter default value");
 
-                parameters.Add(new ZSharpParameterDecl(parameterType, parameterName, defaultValue, parameterToken.Span));
+                parameters.Add(new ZSharpParameterDecl(parameterType, parameterName, defaultValue, parameterToken.Span,
+                    isOut));
 
                 if (!m_reader.TryConsumeSymbol(","))
                     break;

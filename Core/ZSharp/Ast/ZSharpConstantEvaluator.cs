@@ -71,6 +71,10 @@ public sealed class ZSharpConstantEvaluator(Func<string, ZSharpConstantValue?> l
                 return ZSharpConstantValue.FromString(literal.Text);
             case ZSharpLiteralExpression.LiteralKind.Boolean:
                 return ZSharpConstantValue.FromBoolean(literal.Boolean);
+            case ZSharpLiteralExpression.LiteralKind.Null:
+                // `null` is a constant, so it can be a parameter default: the reference
+                // declares its optional object and struct arguments that way.
+                return ZSharpConstantValue.FromNull();
             default:
                 return null;
         }

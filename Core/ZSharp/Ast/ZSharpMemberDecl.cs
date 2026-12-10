@@ -56,12 +56,21 @@ public sealed class ZSharpParameterDecl
     public readonly ZSharpExpression? DefaultValue;
     public readonly ZSharpSpan Span;
 
-    public ZSharpParameterDecl(ZSharpTypeName type, string name, ZSharpExpression? defaultValue, ZSharpSpan span)
+    /// <summary>
+    /// True when the parameter is declared <c>out</c> or <c>inout</c>. The callee may write
+    /// through such a parameter and the caller sees it, which this engine implements by
+    /// sharing the object rather than by passing its storage.
+    /// </summary>
+    public readonly bool IsOut;
+
+    public ZSharpParameterDecl(ZSharpTypeName type, string name, ZSharpExpression? defaultValue, ZSharpSpan span,
+        bool isOut = false)
     {
         Type = type;
         Name = name;
         DefaultValue = defaultValue;
         Span = span;
+        IsOut = isOut;
     }
 }
 

@@ -159,6 +159,16 @@ public sealed partial class ZSharpSemanticBinder
             type = ZSharpTypeInfo.Error;
         }
 
+        // A struct value is constructed when it is declared and always exists, so it has no
+        // null state. Allowing one would make the first field read fault the behavior.
+        if (type.IsClass && type.Class is { IsValueStruct: true } valueStruct &&
+            initializer is { Type.IsNull: true })
+        {
+            SemanticError($"Local '{declaration.Name}' is '{valueStruct.Name}', a value that cannot be null",
+                declaration.Span);
+            type = ZSharpTypeInfo.Error;
+        }
+
         ZSharpLocalInfo? local = scope.Declare(declaration.Name, type, isParameter: false, declaration.Span);
         if (local == null)
         {
@@ -410,6 +420,14 @@ public sealed partial class ZSharpSemanticBinder
         if (m_returnType.IsVoid)
         {
             SemanticError("A void function cannot return a value", @return.Span);
+            return new ZSharpBoundReturn(value, @return.Span);
+        }
+
+        // A struct value always exists, so returning null would hand the caller an object the
+        // first field read faults on.
+        if (value.Type.IsNull && m_returnType.IsClass && m_returnType.Class is { IsValueStruct: true } valueStruct)
+        {
+            SemanticError($"'{valueStruct.Name}' is a value, so a function cannot return null for it", @return.Span);
             return new ZSharpBoundReturn(value, @return.Span);
         }
 

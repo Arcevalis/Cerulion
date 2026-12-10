@@ -69,6 +69,14 @@ public static class ZSharpNativeClasses
     /// <summary>The iterator <c>Level.CreateSectorTagIterator</c> returns.</summary>
     public static ZSharpClassInfo SectorTagIterator { get; }
 
+    /// <summary>
+    /// <c>FLineTraceData</c>, what <c>Actor.LineTrace</c> reports. The reference declares it
+    /// as a struct and hands it out through an <c>out</c> parameter; here it is a wrapper
+    /// class with a CLR type of its own, because a script variable of it has to exist before
+    /// the engine can fill it.
+    /// </summary>
+    public static ZSharpClassInfo LineTraceData { get; }
+
     /// <summary>The type of <c>self</c> inside a script class.</summary>
     public static ZSharpTypeInfo ActorType => Actor.Type;
 
@@ -120,6 +128,10 @@ public static class ZSharpNativeClasses
         SectorTagIterator = new ZSharpClassInfo("SectorTagIterator", ZSharpSpan.None, Object, isNative: true,
             classIndex: 16, clrName: "ZSectorTagIterator");
 
+        LineTraceData = new ZSharpClassInfo("FLineTraceData", ZSharpSpan.None, Object, isNative: true,
+            classIndex: 17, clrName: "ZLineTraceData");
+        LineTraceData.IsValueStruct = true;
+
         LevelLocals = new ZSharpClassInfo("LevelLocals", ZSharpSpan.None, Object, isNative: true,
             classIndex: 11, clrName: "ZLevelLocals");
 
@@ -129,6 +141,7 @@ public static class ZSharpNativeClasses
         AddSecPlaneMembers();
         AddSectorTagIteratorMembers();
         AddLevelLocalsMembers();
+        AddLineTraceDataMembers();
 
         ThinkerIterator.TryAddMethod(new ZSharpMethodInfo("Create", ThinkerIterator, ThinkerIterator.Type,
             [new ZSharpParameterInfo("className", ZSharpTypeInfo.String, ZSharpSpan.None)], isStatic: true,
@@ -172,6 +185,24 @@ public static class ZSharpNativeClasses
         Actor.TryAddMethod(new ZSharpMethodInfo("A_Log", Actor, ZSharpTypeInfo.Void, logParameters, isStatic: false,
             isVirtual: false, isOverride: false, isFinal: false, isPrivate: false, isProtected: false, body: null,
             slot: -1, ZSharpNativeMethod.ALog, ZSharpSpan.None));
+
+        // The reference's ray cast: the result goes into an out parameter, which is null when
+        // the caller only wants to know whether something is there. Every argument after pitch
+        // has a default, as the reference declares it.
+        List<ZSharpParameterInfo> traceParameters =
+        [
+            Parameter("angle", ZSharpTypeInfo.Double),
+            Parameter("distance", ZSharpTypeInfo.Double),
+            Parameter("pitch", ZSharpTypeInfo.Double),
+            OptionalParameter("flags", ZSharpTypeInfo.Int, 0),
+            OptionalParameter("offsetz", ZSharpTypeInfo.Double, 0.0),
+            OptionalParameter("offsetforward", ZSharpTypeInfo.Double, 0.0),
+            OptionalParameter("offsetside", ZSharpTypeInfo.Double, 0.0),
+            OptionalOutParameter("data", LineTraceData.Type)
+        ];
+        Actor.TryAddMethod(new ZSharpMethodInfo("LineTrace", Actor, ZSharpTypeInfo.Bool, traceParameters,
+            isStatic: false, isVirtual: false, isOverride: false, isFinal: false, isPrivate: false,
+            isProtected: false, body: null, slot: -1, ZSharpNativeMethod.LineTrace, ZSharpSpan.None));
 
         // The rest of the action surface is the table of actions that have a real
         // implementation, so it cannot drift from the engine.
@@ -290,6 +321,41 @@ public static class ZSharpNativeClasses
 
     private static ZSharpParameterInfo OptionalParameter(string name, ZSharpTypeInfo type, bool defaultValue) =>
         new(name, type, ZSharpSpan.None, ZSharpConstantValue.FromBoolean(defaultValue));
+
+    private static ZSharpParameterInfo OptionalParameter(string name, ZSharpTypeInfo type, long defaultValue) =>
+        new(name, type, ZSharpSpan.None, ZSharpConstantValue.FromInteger(defaultValue));
+
+    private static ZSharpParameterInfo OptionalParameter(string name, ZSharpTypeInfo type, double defaultValue) =>
+        new(name, type, ZSharpSpan.None, ZSharpConstantValue.FromDouble(defaultValue));
+
+    /// <summary>
+    /// A parameter the reference declares <c>out</c> with a <c>null</c> default, so a call may
+    /// leave it out entirely. The object is shared with the callee, which is what makes the
+    /// result reach the caller.
+    /// </summary>
+    private static ZSharpParameterInfo OptionalOutParameter(string name, ZSharpTypeInfo type) =>
+        new(name, type, ZSharpSpan.None, ZSharpConstantValue.FromNull(), isOut: true);
+
+    /// <summary>
+    /// The members of <c>FLineTraceData</c>. They describe one trace's result, so they are
+    /// read only: a write would change what the script reads back and nothing else, which is
+    /// the same rule the other engine-filled wrappers follow.
+    /// </summary>
+    private static void AddLineTraceDataMembers()
+    {
+        AddWrapperField(LineTraceData, "HitType", ZSharpTypeInfo.Int, "HitType");
+        AddWrapperField(LineTraceData, "HitActor", Actor.Type, "HitActor");
+        AddWrapperField(LineTraceData, "HitLine", Line.Type, "HitLine");
+        AddWrapperField(LineTraceData, "HitSector", Sector.Type, "HitSector");
+        AddWrapperField(LineTraceData, "HitTexture", ZSharpTypeInfo.TextureId, "HitTexture");
+        AddWrapperField(LineTraceData, "HitLocation", ZSharpTypeInfo.Vector3, "HitLocation");
+        AddWrapperField(LineTraceData, "HitDir", ZSharpTypeInfo.Vector3, "HitDir");
+        AddWrapperField(LineTraceData, "Distance", ZSharpTypeInfo.Double, "Distance");
+        AddWrapperField(LineTraceData, "NumPortals", ZSharpTypeInfo.Int, "NumPortals");
+        AddWrapperField(LineTraceData, "LineSide", ZSharpTypeInfo.Int, "LineSide");
+        AddWrapperField(LineTraceData, "LinePart", ZSharpTypeInfo.Int, "LinePart");
+        AddWrapperField(LineTraceData, "SectorPlane", ZSharpTypeInfo.Int, "SectorPlane");
+    }
 
     /// <summary>
     /// The value members of <c>Sector</c>. The members the reference declares as plain
@@ -657,6 +723,9 @@ public static class ZSharpNativeClasses
         if (name.Equals("SectorTagIterator", StringComparison.OrdinalIgnoreCase))
             return SectorTagIterator.Type;
 
+        if (name.Equals("FLineTraceData", StringComparison.OrdinalIgnoreCase))
+            return LineTraceData.Type;
+
         return null;
     }
 
@@ -678,7 +747,8 @@ public static class ZSharpNativeClasses
         name.Equals("Line", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("Side", StringComparison.OrdinalIgnoreCase) ||
         name.Equals("SecPlane", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("SectorTagIterator", StringComparison.OrdinalIgnoreCase);
+        name.Equals("SectorTagIterator", StringComparison.OrdinalIgnoreCase) ||
+        name.Equals("FLineTraceData", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// True when <paramref name="info"/> owns the HUD rather than an entity. A

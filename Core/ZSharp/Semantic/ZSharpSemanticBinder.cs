@@ -334,8 +334,21 @@ public sealed partial class ZSharpSemanticBinder
                         continue;
                     }
 
+                    // An out parameter is written through by the callee, so it has to be an
+                    // object: this engine shares the object rather than passing a reference to
+                    // the caller's storage, which generated C# cannot name. A value type would
+                    // be a copy and the write would be lost, so it is refused instead.
+                    if (parameterDecl.IsOut && !parameterType.IsClass)
+                    {
+                        SemanticError(
+                            $"Parameter '{parameterDecl.Name}' is declared out, which this engine only supports for an object type, not '{parameterType.DisplayName}'",
+                            parameterDecl.Span);
+                        signatureOk = false;
+                        continue;
+                    }
+
                     parameters.Add(new ZSharpParameterInfo(parameterDecl.Name, parameterType, parameterDecl.Span,
-                        defaultValue));
+                        defaultValue, parameterDecl.IsOut));
                 }
 
                 if (!signatureOk)
@@ -908,6 +921,21 @@ public sealed partial class ZSharpSemanticBinder
         m_currentClassFailed = true;
     }
 
+    /// <summary>
+    /// Refuses a null literal where a struct value is expected. Only an <c>out</c> parameter
+    /// may take one (the reference's own <c>out FLineTraceData data = null</c>), because a
+    /// null passed by value would give the callee an object the first field read faults on.
+    /// </summary>
+    private bool RejectNullForValueStruct(ZSharpParameterInfo parameter, ZSharpBoundExpression argument,
+        string description, ZSharpSpan span)
+    {
+        if (!argument.Type.IsNull || parameter.IsOut || parameter.Type.Class is not { IsValueStruct: true } valueStruct)
+            return false;
+
+        SemanticError($"{description} is '{valueStruct.Name}', a value that cannot be null", span);
+        return true;
+    }
+
     private static ZSharpBoundError ErrorExpression(ZSharpSpan span) => new(span);
 
     private static ZSharpBoundLiteral LiteralFromConstant(ZSharpConstantValue constant, ZSharpSpan span) =>
@@ -916,6 +944,7 @@ public sealed partial class ZSharpSemanticBinder
             ZSharpConstantValue.ValueKind.Integer => ZSharpBoundLiteral.FromInteger(constant.Integer, span),
             ZSharpConstantValue.ValueKind.Double => ZSharpBoundLiteral.FromDouble(constant.Real, span),
             ZSharpConstantValue.ValueKind.Boolean => ZSharpBoundLiteral.FromBoolean(constant.Integer != 0, span),
+            ZSharpConstantValue.ValueKind.Null => ZSharpBoundLiteral.FromNull(span),
             _ => ZSharpBoundLiteral.FromString(constant.Text, span)
         };
 

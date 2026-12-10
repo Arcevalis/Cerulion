@@ -154,7 +154,10 @@ public enum ZSharpNativeMethod
     OverlayAlpha,
     OverlayScale,
     OverlayFlags,
-    ClearOverlays
+    ClearOverlays,
+
+    /// <summary><c>Actor.LineTrace</c>, which fills an <c>FLineTraceData</c>.</summary>
+    LineTrace
 }
 
 public abstract class ZSharpMemberInfo
@@ -247,13 +250,22 @@ public sealed class ZSharpParameterInfo
     /// </summary>
     public readonly ZSharpConstantValue? Default;
 
+    /// <summary>
+    /// True for the reference's <c>out</c> and <c>inout</c> parameters. Only an object type
+    /// can be one here: the callee writes through the object, so the caller sees the result
+    /// without the generated C# having to name the caller's storage. The binder refuses a
+    /// value type for that reason, rather than copying and losing the write.
+    /// </summary>
+    public readonly bool IsOut;
+
     public ZSharpParameterInfo(string name, ZSharpTypeInfo type, ZSharpSpan span,
-        ZSharpConstantValue? defaultValue = null)
+        ZSharpConstantValue? defaultValue = null, bool isOut = false)
     {
         Name = name;
         Type = type;
         Span = span;
         Default = defaultValue;
+        IsOut = isOut;
     }
 }
 
@@ -422,6 +434,14 @@ public sealed class ZSharpClassInfo
     /// <see cref="ZSharpHandleKind.None"/> for every other class.
     /// </summary>
     public ZSharpHandleKind Handle = ZSharpHandleKind.None;
+
+    /// <summary>
+    /// True when the class is a native struct a script can declare as a variable, such as
+    /// <c>FLineTraceData</c>. It is a CLR reference like every wrapper, but unlike a handle it
+    /// exists on its own: declaring one constructs it, it is never null, and an <c>out</c>
+    /// parameter of the type fills the caller's object.
+    /// </summary>
+    public bool IsValueStruct;
 
     /// <summary>
     /// False when the class cannot execute, for example because it declared a
